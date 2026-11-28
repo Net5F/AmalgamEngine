@@ -10,6 +10,8 @@
 #include "BanResponse.h"
 #include "UnbanResponse.h"
 #include "SetRoleResponse.h"
+#include "SilenceResponse.h"
+#include "UnsilenceResponse.h"
 #include "QueuedEvents.h"
 #include "entt/signal/sigh.hpp"
 #include <array>
@@ -77,7 +79,7 @@ public:
      * in.
      *
      * @param durationS How long the ban lasts. 0 means permanent. Must be at
-     *                  most BanRequest::MAX_DURATION_S.
+     *                  most BAN_MAX_DURATION_S.
      * @param reason (Optional) Why the ban was given.
      */
     bool requestBan(const std::string& targetUsername, Sint64 durationS,
@@ -100,6 +102,26 @@ public:
      */
     bool requestSetRole(const std::string& targetUsername,
                         const std::string& roleID, const std::string& reason);
+
+    /**
+     * Requests to silence the given account. Returns false if we aren't
+     * logged in.
+     *
+     * @param durationS How long the silence lasts. 0 means permanent. Must be
+     *                  at most BAN_MAX_DURATION_S.
+     * @param reason (Optional) Why the silence was given.
+     */
+    bool requestSilence(const std::string& targetUsername, Sint64 durationS,
+                        const std::string& reason);
+
+    /**
+     * Requests to lift the given account's active silence. Returns false if
+     * we aren't logged in.
+     *
+     * @param reason (Optional) Why the silence was lifted.
+     */
+    bool requestUnsilence(const std::string& targetUsername,
+                          const std::string& reason);
 
     LoginState getLoginState() const noexcept;
     bool isAuthenticated() const noexcept;
@@ -158,6 +180,8 @@ private:
     EventQueue<BanResponse> banResponseQueue;
     EventQueue<UnbanResponse> unbanResponseQueue;
     EventQueue<SetRoleResponse> setRoleResponseQueue;
+    EventQueue<SilenceResponse> silenceResponseQueue;
+    EventQueue<UnsilenceResponse> unsilenceResponseQueue;
     EventQueue<AccountConnectionEvent> connectionEventQueue;
 
     /** The current state of our various operations. */
@@ -167,11 +191,13 @@ private:
     /** Tracks which audiences have a service ticket request pending. */
     std::array<bool, static_cast<std::size_t>(ServiceTicketAudience::Count)>
         serviceTicketRequestPending;
-    /** The ban, unban, and set role requests that are awaiting a response,
-        stored as the responses to publish if the connection drops. */
+    /** The moderation requests that are awaiting a response, stored as the
+        responses to publish if the connection drops. */
     std::vector<BanResponse> pendingBanRequests;
     std::vector<UnbanResponse> pendingUnbanRequests;
     std::vector<SetRoleResponse> pendingSetRoleRequests;
+    std::vector<SilenceResponse> pendingSilenceRequests;
+    std::vector<UnsilenceResponse> pendingUnsilenceRequests;
 
     /** If we're logged in, these are our current session's info. */
     Sint64 accountID;
@@ -188,6 +214,8 @@ private:
     entt::sigh<void(const BanResponse&)> banRequestCompletedSig;
     entt::sigh<void(const UnbanResponse&)> unbanRequestCompletedSig;
     entt::sigh<void(const SetRoleResponse&)> setRoleRequestCompletedSig;
+    entt::sigh<void(const SilenceResponse&)> silenceRequestCompletedSig;
+    entt::sigh<void(const UnsilenceResponse&)> unsilenceRequestCompletedSig;
     entt::sigh<void()> requestConnectionFailedSig;
 
 public:
@@ -211,13 +239,17 @@ public:
     entt::sink<entt::sigh<void(const ServiceTicketResponse&)>>
         serviceTicketRequestCompleted;
 
-    /** A ban, unban, or set role request completed.
+    /** A ban, unban, set role, silence, or unsilence request completed.
         If the AccountServer connection is lost while a request is pending,
         these are published with result == InternalError. */
     entt::sink<entt::sigh<void(const BanResponse&)>> banRequestCompleted;
     entt::sink<entt::sigh<void(const UnbanResponse&)>> unbanRequestCompleted;
     entt::sink<entt::sigh<void(const SetRoleResponse&)>>
         setRoleRequestCompleted;
+    entt::sink<entt::sigh<void(const SilenceResponse&)>>
+        silenceRequestCompleted;
+    entt::sink<entt::sigh<void(const UnsilenceResponse&)>>
+        unsilenceRequestCompleted;
 
     /** An in-progress login, logout, registration, or recovery request lost
         its AccountServer connection. */

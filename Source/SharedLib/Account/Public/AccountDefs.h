@@ -36,6 +36,10 @@ inline constexpr std::size_t SERVICE_TICKET_BYTES{32};
     in the moderation log. */
 inline constexpr std::size_t MODERATION_REASON_MAX_LENGTH{200};
 
+/** The longest ban or silence that can be given, in seconds (10 years). For
+    anything longer, use a permanent one. */
+inline constexpr Sint64 BAN_MAX_DURATION_S{60LL * 60 * 24 * 365 * 10};
+
 //--------------------------------------------------------------------------
 // Secrets
 //--------------------------------------------------------------------------

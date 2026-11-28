@@ -42,6 +42,7 @@ AccountServiceEndpoint::AccountServiceEndpoint(asio::io_context& inIoContext,
 , messageFramer{MAX_WRITE_PAYLOAD_SIZE}
 , accountBannedHandler{}
 , accountRoleChangedHandler{}
+, accountSilenceChangedHandler{}
 , pendingRequests{}
 , nextRequestID{0}
 , reconnectDelayS{RECONNECT_MIN_DELAY_S}
@@ -114,6 +115,12 @@ void AccountServiceEndpoint::setAccountRoleChangedHandler(
     AccountRoleChangedHandler handler)
 {
     accountRoleChangedHandler = std::move(handler);
+}
+
+void AccountServiceEndpoint::setAccountSilenceChangedHandler(
+    AccountSilenceChangedHandler handler)
+{
+    accountSilenceChangedHandler = std::move(handler);
 }
 
 void AccountServiceEndpoint::consumeServiceTicketOnIOThread(
@@ -547,6 +554,11 @@ void AccountServiceEndpoint::onMessageReceived(
         case AccountServiceMessageType::AccountRoleChangedNotice: {
             handleNotice<AccountRoleChangedNotice>(messageBuffer,
                                                    accountRoleChangedHandler);
+            break;
+        }
+        case AccountServiceMessageType::AccountSilenceChangedNotice: {
+            handleNotice<AccountSilenceChangedNotice>(
+                messageBuffer, accountSilenceChangedHandler);
             break;
         }
         case AccountServiceMessageType::ServiceHeartbeatResponse: {

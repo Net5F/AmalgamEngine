@@ -4,7 +4,7 @@
 #include "Network.h"
 #include "AccountRoleHelpers.h"
 #include "AccountRoleConfig.h"
-#include "BanRequest.h"
+#include "AccountDefs.h"
 #include <algorithm>
 #include <cctype>
 #include <charconv>
@@ -36,6 +36,15 @@ void EngineChatCommands::registerCommands(ChatCommandRegistry& registry)
     registry.registerCommand(
         "/role", "/role <username> <role> [reason]", AccountPermission::SetRole,
         [this](std::string_view arguments) { return setRole(arguments); });
+    registry.registerCommand(
+        "/silence",
+        "/silence <username> [duration, e.g. 30m, 12h, 7d, 2w] [reason]",
+        AccountPermission::Silence,
+        [this](std::string_view arguments) { return silence(arguments); });
+    registry.registerCommand(
+        "/unsilence", "/unsilence <username> [reason]",
+        AccountPermission::Silence,
+        [this](std::string_view arguments) { return unsilence(arguments); });
 
     registry.registerCommand(
         "/tp", "/tp <player> [destination player], or /tp <player> <x> <y> [z]",
@@ -45,31 +54,15 @@ void EngineChatCommands::registerCommands(ChatCommandRegistry& registry)
 
 ChatCommandRegistry::Result EngineChatCommands::ban(std::string_view arguments)
 {
-    auto [targetUsername, remainingText]
-        = ChatCommandParser::splitFirstToken(arguments);
-    if (!isValidTargetUsername(targetUsername)) {
-        return {ChatCommandRegistry::Result::Status::InvalidUsage};
+    TimedActionArguments parsedArguments{};
+    if (std::optional<ChatCommandRegistry::Result> error{
+            parseTimedActionArguments(arguments, parsedArguments)}) {
+        return std::move(*error);
     }
 
-    // If the next token starts with a digit, it's a duration.
-    Sint64 durationS{0};
-    auto [durationToken, textAfterDuration]
-        = ChatCommandParser::splitFirstToken(remainingText);
-    if (!durationToken.empty()
-        && std::isdigit(static_cast<unsigned char>(durationToken[0]))) {
-        std::optional<Sint64> parsedDurationS{parseDuration(durationToken)};
-        if (!parsedDurationS) {
-            return {ChatCommandRegistry::Result::Status::Failed,
-                    "Invalid ban duration. Use a number followed by m, h, d, "
-                    "or w (e.g. 7d), up to 10 years."};
-        }
-
-        durationS = *parsedDurationS;
-        remainingText = textAfterDuration;
-    }
-
-    if (!(accountSession.requestBan(std::string{targetUsername}, durationS,
-                                    parseReason(remainingText)))) {
+    if (!(accountSession.requestBan(parsedArguments.targetUsername,
+                                    parsedArguments.durationS,
+                                    parsedArguments.reason))) {
         return getNotLoggedInResult();
     }
 
@@ -119,6 +112,41 @@ ChatCommandRegistry::Result
     if (!(accountSession.requestSetRole(std::string{targetUsername},
                                         normalizedRoleID,
                                         parseReason(textAfterRole)))) {
+        return getNotLoggedInResult();
+    }
+
+    return {};
+}
+
+ChatCommandRegistry::Result
+    EngineChatCommands::silence(std::string_view arguments)
+{
+    TimedActionArguments parsedArguments{};
+    if (std::optional<ChatCommandRegistry::Result> error{
+            parseTimedActionArguments(arguments, parsedArguments)}) {
+        return std::move(*error);
+    }
+
+    if (!(accountSession.requestSilence(parsedArguments.targetUsername,
+                                        parsedArguments.durationS,
+                                        parsedArguments.reason))) {
+        return getNotLoggedInResult();
+    }
+
+    return {};
+}
+
+ChatCommandRegistry::Result
+    EngineChatCommands::unsilence(std::string_view arguments)
+{
+    auto [targetUsername, remainingText]
+        = ChatCommandParser::splitFirstToken(arguments);
+    if (!isValidTargetUsername(targetUsername)) {
+        return {ChatCommandRegistry::Result::Status::InvalidUsage};
+    }
+
+    if (!(accountSession.requestUnsilence(std::string{targetUsername},
+                                          parseReason(remainingText)))) {
         return getNotLoggedInResult();
     }
 
@@ -194,6 +222,41 @@ bool EngineChatCommands::parseTeleportArguments(
     return true;
 }
 
+std::optional<ChatCommandRegistry::Result>
+    EngineChatCommands::parseTimedActionArguments(
+        std::string_view arguments, TimedActionArguments& outArguments)
+{
+    auto [targetUsername, remainingText]
+        = ChatCommandParser::splitFirstToken(arguments);
+    if (!isValidTargetUsername(targetUsername)) {
+        return ChatCommandRegistry::Result{
+            ChatCommandRegistry::Result::Status::InvalidUsage};
+    }
+
+    // If the next token starts with a digit, it's a duration.
+    Sint64 durationS{0};
+    auto [durationToken, textAfterDuration]
+        = ChatCommandParser::splitFirstToken(remainingText);
+    if (!durationToken.empty()
+        && std::isdigit(static_cast<unsigned char>(durationToken[0]))) {
+        std::optional<Sint64> parsedDurationS{parseDuration(durationToken)};
+        if (!parsedDurationS) {
+            return ChatCommandRegistry::Result{
+                ChatCommandRegistry::Result::Status::Failed,
+                "Invalid duration. Use a number followed by m, h, d, or w "
+                "(e.g. 7d), up to 10 years."};
+        }
+
+        durationS = *parsedDurationS;
+        remainingText = textAfterDuration;
+    }
+
+    outArguments.targetUsername = targetUsername;
+    outArguments.durationS = durationS;
+    outArguments.reason = parseReason(remainingText);
+    return std::nullopt;
+}
+
 std::string EngineChatCommands::parseReason(std::string_view text)
 {
     while (!text.empty() && (text.back() == ' ')) {
@@ -249,7 +312,7 @@ std::optional<Sint64> EngineChatCommands::parseDuration(std::string_view token)
     }
 
     // Note: We check before multiplying, to avoid overflow.
-    if (amount > (BanRequest::MAX_DURATION_S / unitS)) {
+    if (amount > (BAN_MAX_DURATION_S / unitS)) {
         return std::nullopt;
     }
 

@@ -43,6 +43,14 @@ struct ConsumeServiceTicketResponse {
         AccountRoleConfig.h). */
     std::string roleID{};
 
+    /** If result == success, this is true if the account has a silence
+        that's in effect. Only set for ChatServer tickets. */
+    bool isSilenced{false};
+
+    /** If isSilenced, this is the Unix timestamp at which the silence will
+        expire. 0 if the silence is permanent. */
+    Sint64 silenceExpiresAt{0};
+
     /** If result == success and the request set includeAccountData, this is
         true if the account has saved AccountData (i.e. it has played on some
         world before). */
@@ -66,6 +74,8 @@ void serialize(S& serializer,
                       USERNAME_MAX_LENGTH);
     serializer.text1b(consumeServiceTicketResponse.roleID,
                       ACCOUNT_ROLE_ID_MAX_LENGTH);
+    serializer.value1b(consumeServiceTicketResponse.isSilenced);
+    serializer.value8b(consumeServiceTicketResponse.silenceExpiresAt);
     serializer.value1b(consumeServiceTicketResponse.hasAccountData);
     serializer.object(consumeServiceTicketResponse.accountData);
 }

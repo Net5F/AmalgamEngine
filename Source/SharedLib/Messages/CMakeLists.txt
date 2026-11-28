@@ -53,6 +53,7 @@ target_sources(SharedLib
         Public/Account/AccountClientMessageType.h
         Public/Account/AccountBannedNotice.h
         Public/Account/AccountRoleChangedNotice.h
+        Public/Account/AccountSilenceChangedNotice.h
         Public/Account/AccountData.h
         Public/Account/AccountServiceMessageType.h
         Public/Account/ConsumeServiceTicketRequest.h
@@ -67,6 +68,10 @@ target_sources(SharedLib
         Public/Account/UnbanResponse.h
         Public/Account/SetRoleRequest.h
         Public/Account/SetRoleResponse.h
+        Public/Account/SilenceRequest.h
+        Public/Account/SilenceResponse.h
+        Public/Account/UnsilenceRequest.h
+        Public/Account/UnsilenceResponse.h
         Public/Account/RecoverAccountRequest.h
         Public/Account/RecoverAccountResponse.h
         Public/Account/RegisterRequest.h

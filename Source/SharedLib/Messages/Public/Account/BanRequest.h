@@ -25,10 +25,6 @@ struct BanRequest {
     /** This message holds secrets, so its buffers are wiped. */
     static constexpr bool IS_SENSITIVE{true};
 
-    /** The longest ban that can be given, in seconds (10 years). For anything
-        longer, use a permanent ban. */
-    static constexpr Sint64 MAX_DURATION_S{60LL * 60 * 24 * 365 * 10};
-
     /** The client's current account session token. Identifies the
         requester. */
     SessionToken accountSessionToken{};
@@ -37,7 +33,7 @@ struct BanRequest {
     std::string targetUsername{};
 
     /** How long the ban lasts, in seconds. 0 means permanent.
-        Must be at most MAX_DURATION_S. */
+        Must be at most BAN_MAX_DURATION_S. */
     Sint64 durationS{0};
 
     /** (Optional) Why the ban was given. Recorded in the moderation log. */

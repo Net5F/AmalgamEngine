@@ -33,6 +33,7 @@ struct AccountRoleConfig {
             .displayName{"Mod"},
             .rank{2},
             .permissions{makePermissions(AccountPermission::Ban,
+                                         AccountPermission::Silence,
                                          AccountPermission::Teleport)}},
         AccountRoleDef{
             .id{"admin"},
@@ -40,14 +41,16 @@ struct AccountRoleConfig {
             .rank{3},
             .permissions{makePermissions(
                 AccountPermission::Ban, AccountPermission::Build,
-                AccountPermission::SetRole, AccountPermission::Teleport)}},
+                AccountPermission::SetRole, AccountPermission::Silence,
+                AccountPermission::Teleport)}},
         AccountRoleDef{
             .id{"superadmin"},
             .displayName{"SuperAdmin"},
             .rank{4},
             .permissions{makePermissions(
                 AccountPermission::Ban, AccountPermission::Build,
-                AccountPermission::SetRole, AccountPermission::Teleport)}},
+                AccountPermission::SetRole, AccountPermission::Silence,
+                AccountPermission::Teleport)}},
     };
 };
 

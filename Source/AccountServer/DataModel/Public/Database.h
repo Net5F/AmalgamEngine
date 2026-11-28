@@ -6,6 +6,8 @@
 #include "BanResponse.h"
 #include "UnbanResponse.h"
 #include "SetRoleResponse.h"
+#include "SilenceResponse.h"
+#include "UnsilenceResponse.h"
 #include "SQLiteCpp/SQLiteCpp.h"
 #include <SDL3/SDL_stdinc.h>
 #include <memory>
@@ -21,8 +23,8 @@ namespace AccountServer
  * Interface for interacting with the account database (Accounts.db).
  *
  * We use the database to persist accounts, account sessions, service
- * tickets, characters (each account's AccountData), bans, and the moderation
- * log.
+ * tickets, characters (each account's AccountData), bans, silences, and the
+ * moderation log.
  *
  * Secrets (recovery keys, session tokens, service tickets) are never stored
  * directly. Instead, we store their hashes (see CryptoHelpers::hashSecret()).
@@ -206,12 +208,20 @@ public:
         std::string username{};
         std::string roleID{};
         Sint64 consumedAt{0};
+        /** True if the account has a silence that's in effect. Only set for
+            ChatServer tickets. */
+        bool isSilenced{false};
+        /** If isSilenced, this is the Unix timestamp at which the silence
+            will expire. 0 if the silence is permanent. */
+        Sint64 silenceExpiresAt{0};
     };
     /**
      * Atomically validates and consumes a service ticket.
      *
      * The ticket must be unconsumed, unrevoked, unexpired, and bound to the
      * given audience. Its account session and account must also remain valid.
+     *
+     * If the audience is ChatServer, also gets the account's active silence.
      */
     ConsumedServiceTicketInfo
         consumeServiceTicket(const std::string& tokenHash,
@@ -299,6 +309,25 @@ public:
     ModerationOutcome<SetRoleResponse::Result>
         setRole(Sint64 actorAccountID, const std::string& targetUsername,
                 const std::string& roleID, const std::string& reason);
+
+    /**
+     * Lifts the target's existing silence (if any) and adds the new one.
+     *
+     * @param durationS How long the silence lasts. 0 means permanent.
+     * @param outExpiresAt If successful, set to the Unix timestamp at which
+     *                     the silence will expire. 0 if it's permanent.
+     */
+    ModerationOutcome<SilenceResponse::Result>
+        silence(Sint64 actorAccountID, const std::string& targetUsername,
+                Sint64 durationS, const std::string& reason,
+                Sint64& outExpiresAt);
+
+    /**
+     * Lifts the target's active silence.
+     */
+    ModerationOutcome<UnsilenceResponse::Result>
+        unsilence(Sint64 actorAccountID, const std::string& targetUsername,
+                  const std::string& reason);
 
     struct ConsoleSetRoleResult {
         enum class Result { Success, AccountNotFound, DatabaseError };
@@ -402,6 +431,9 @@ protected:
     std::unique_ptr<SQLite::Statement> setRoleQuery;
     std::unique_ptr<SQLite::Statement> liftBansQuery;
     std::unique_ptr<SQLite::Statement> insertBanQuery;
+    std::unique_ptr<SQLite::Statement> liftSilencesQuery;
+    std::unique_ptr<SQLite::Statement> insertSilenceQuery;
+    std::unique_ptr<SQLite::Statement> getActiveSilenceQuery;
     std::unique_ptr<SQLite::Statement> insertModerationLogQuery;
 };
 

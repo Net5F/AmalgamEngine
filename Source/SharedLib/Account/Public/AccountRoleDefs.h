@@ -25,6 +25,9 @@ enum class AccountPermission : Uint8 {
     SetRole = 1 << 2,
     /** Teleport yourself, or a lower-ranked player. */
     Teleport = 1 << 3,
+    /** Silence or unsilence a lower-ranked account, preventing them from
+        sending chat. */
+    Silence = 1 << 4,
 };
 
 /**
@@ -55,6 +58,9 @@ constexpr std::string_view
         }
         case AccountPermission::Teleport: {
             return "Teleport";
+        }
+        case AccountPermission::Silence: {
+            return "Silence";
         }
     }
 

@@ -25,6 +25,10 @@ class Network;
  *     no duration is given, the ban is permanent.
  *   /unban <username> [reason]
  *   /role <username> <roleID> [reason]
+ *   /silence <username> [duration] [reason]
+ *     Prevents the account from sending chat. Duration works the same as
+ *     /ban.
+ *   /unsilence <username> [reason]
  *
  * World commands, sent to the world server:
  *   /tp <player>
@@ -69,6 +73,16 @@ private:
     ChatCommandRegistry::Result setRole(std::string_view arguments);
 
     /**
+     * Handles /silence <username> [duration] [reason].
+     */
+    ChatCommandRegistry::Result silence(std::string_view arguments);
+
+    /**
+     * Handles /unsilence <username> [reason].
+     */
+    ChatCommandRegistry::Result unsilence(std::string_view arguments);
+
+    /**
      * Handles /tp <player> [destination player], or
      * /tp <player> <x> <y> [z].
      */
@@ -81,6 +95,26 @@ private:
      */
     bool parseTeleportArguments(std::string_view arguments,
                                 TeleportRequest& teleportRequest);
+
+    /** The parsed arguments of a timed moderation command (e.g. /ban). */
+    struct TimedActionArguments {
+        std::string targetUsername{};
+        /** 0 means permanent. */
+        Sint64 durationS{0};
+        std::string reason{};
+    };
+
+    /**
+     * Parses the arguments of a timed moderation command:
+     * <username> [duration] [reason].
+     *
+     * @param outArguments If successful, set to the parsed arguments.
+     * @return If the arguments are invalid, a result that describes why.
+     *         Otherwise, nullopt.
+     */
+    std::optional<ChatCommandRegistry::Result>
+        parseTimedActionArguments(std::string_view arguments,
+                                  TimedActionArguments& outArguments);
 
     /**
      * Returns the given text as a moderation action's reason: trailing spaces
@@ -97,7 +131,7 @@ private:
      * Parses the given duration (e.g. "30m", "12h", "7d", "2w") into seconds.
      *
      * @return The duration in seconds, or nullopt if it's invalid or longer
-     *         than BanRequest::MAX_DURATION_S.
+     *         than BAN_MAX_DURATION_S.
      */
     std::optional<Sint64> parseDuration(std::string_view token);
 

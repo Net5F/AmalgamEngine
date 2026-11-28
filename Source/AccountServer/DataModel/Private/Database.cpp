@@ -50,6 +50,9 @@ Database::Database(const std::string& databasePath)
 , setRoleQuery{nullptr}
 , liftBansQuery{nullptr}
 , insertBanQuery{nullptr}
+, liftSilencesQuery{nullptr}
+, insertSilenceQuery{nullptr}
+, getActiveSilenceQuery{nullptr}
 , insertModerationLogQuery{nullptr}
 {
     // Enforce our REFERENCES constraints, including their ON DELETE CASCADE.
@@ -333,6 +336,37 @@ Database::Database(const std::string& databasePath)
                 (:account_id, :banned_by, :reason, unixepoch(),
                  CASE WHEN :duration_s > 0 THEN unixepoch() + :duration_s
                       ELSE NULL END)
+        )");
+
+    liftSilencesQuery = std::make_unique<SQLite::Statement>(database, R"(
+            UPDATE account_silences
+            SET lifted_at = unixepoch(),
+                lifted_by = :lifted_by
+            WHERE account_id = :account_id
+              AND lifted_at IS NULL
+              AND (expires_at IS NULL OR expires_at > unixepoch())
+        )");
+
+    // Note: A duration of 0 means the silence is permanent.
+    insertSilenceQuery = std::make_unique<SQLite::Statement>(database, R"(
+            INSERT INTO account_silences
+                (account_id, silenced_by, reason, created_at, expires_at)
+            VALUES
+                (:account_id, :silenced_by, :reason, unixepoch(),
+                 CASE WHEN :duration_s > 0 THEN unixepoch() + :duration_s
+                      ELSE NULL END)
+            RETURNING expires_at
+        )");
+
+    getActiveSilenceQuery = std::make_unique<SQLite::Statement>(database, R"(
+            -- The latest-expiring active silence. Null if permanent.
+            SELECT expires_at
+            FROM account_silences
+            WHERE account_id = :account_id
+              AND lifted_at IS NULL
+              AND (expires_at IS NULL OR expires_at > unixepoch())
+            ORDER BY (expires_at IS NULL) DESC, expires_at DESC
+            LIMIT 1
         )");
 
     insertModerationLogQuery = std::make_unique<SQLite::Statement>(database, R"(
@@ -679,10 +713,24 @@ Database::ConsumedServiceTicketInfo
             = consumeServiceTicketQuery->getColumn(5).getInt64();
 
         consumeServiceTicketQuery->reset();
+
+        // If this ticket is for ChatServer, get the account's active silence.
+        if (audience == ServiceTicketAudience::ChatServer) {
+            getActiveSilenceQuery->bind(":account_id", ticketInfo.accountID);
+            if (getActiveSilenceQuery->executeStep()) {
+                SQLite::Column expiresAt{getActiveSilenceQuery->getColumn(0)};
+                ticketInfo.isSilenced = true;
+                ticketInfo.silenceExpiresAt
+                    = expiresAt.isNull() ? 0 : expiresAt.getInt64();
+            }
+            getActiveSilenceQuery->reset();
+        }
+
         ticketInfo.result = ConsumedServiceTicketInfo::Result::Success;
         return ticketInfo;
     } catch (std::exception& e) {
         consumeServiceTicketQuery->tryReset();
+        getActiveSilenceQuery->tryReset();
         LOG_ERROR("Failed to consume service ticket: %s", e.what());
         ticketInfo.result = ConsumedServiceTicketInfo::Result::DatabaseError;
         return ticketInfo;
@@ -828,6 +876,58 @@ Database::ModerationOutcome<SetRoleResponse::Result>
             details = std::string{participants.targetRole.id} + " -> "
                       + std::string{newRole->id};
             return SetRoleResponse::Success;
+        });
+}
+
+Database::ModerationOutcome<SilenceResponse::Result>
+    Database::silence(Sint64 actorAccountID, const std::string& targetUsername,
+                      Sint64 durationS, const std::string& reason,
+                      Sint64& outExpiresAt)
+{
+    return moderate<SilenceResponse::Result>(
+        actorAccountID, AccountPermission::Silence, targetUsername, "silence",
+        reason,
+        [&](const ModerationParticipants& participants, std::string& details) {
+            // Replace any existing silence.
+            liftSilencesQuery->bind(":account_id",
+                                    participants.targetAccountID);
+            liftSilencesQuery->bind(":lifted_by", actorAccountID);
+            liftSilencesQuery->exec();
+            liftSilencesQuery->reset();
+
+            insertSilenceQuery->bind(":account_id",
+                                     participants.targetAccountID);
+            insertSilenceQuery->bind(":silenced_by", actorAccountID);
+            insertSilenceQuery->bind(":reason", reason);
+            insertSilenceQuery->bind(":duration_s", durationS);
+            insertSilenceQuery->executeStep();
+            SQLite::Column expiresAt{insertSilenceQuery->getColumn(0)};
+            outExpiresAt = expiresAt.isNull() ? 0 : expiresAt.getInt64();
+            insertSilenceQuery->reset();
+
+            details = (durationS > 0) ? (std::to_string(durationS) + "s")
+                                      : "permanent";
+            return SilenceResponse::Success;
+        });
+}
+
+Database::ModerationOutcome<UnsilenceResponse::Result>
+    Database::unsilence(Sint64 actorAccountID,
+                        const std::string& targetUsername,
+                        const std::string& reason)
+{
+    return moderate<UnsilenceResponse::Result>(
+        actorAccountID, AccountPermission::Silence, targetUsername,
+        "unsilence", reason,
+        [&](const ModerationParticipants& participants, std::string&) {
+            liftSilencesQuery->bind(":account_id",
+                                    participants.targetAccountID);
+            liftSilencesQuery->bind(":lifted_by", actorAccountID);
+            int liftedCount{liftSilencesQuery->exec()};
+            liftSilencesQuery->reset();
+
+            return (liftedCount > 0) ? UnsilenceResponse::Success
+                                     : UnsilenceResponse::NotSilenced;
         });
 }
 
@@ -1099,6 +1199,46 @@ void Database::initTables()
             )");
         }
 
+        // Account silences. A silenced account can't send chat. A silence is
+        // in effect until it expires or is lifted. Lifted and expired
+        // silences are kept as a history.
+        if (!database.tableExists("account_silences")) {
+            database.exec(R"(
+                CREATE TABLE account_silences
+                (
+                    silence_id   INTEGER PRIMARY KEY,
+
+                    account_id   INTEGER NOT NULL
+                        REFERENCES accounts(account_id)
+                        ON DELETE CASCADE,
+
+                    -- The account that issued the silence.
+                    silenced_by  INTEGER
+                        REFERENCES accounts(account_id)
+                        ON DELETE SET NULL,
+
+                    reason       TEXT NOT NULL,
+
+                    created_at   INTEGER NOT NULL,
+                    -- If null, the silence is permanent.
+                    expires_at   INTEGER,
+
+                    -- Set when the silence is lifted early (unsilenced or
+                    -- replaced by a newer silence).
+                    lifted_at    INTEGER,
+                    lifted_by    INTEGER
+                        REFERENCES accounts(account_id)
+                        ON DELETE SET NULL,
+
+                    CHECK (expires_at IS NULL OR expires_at > created_at),
+                    CHECK (lifted_at IS NULL OR lifted_at >= created_at)
+                ) STRICT;
+
+                CREATE INDEX account_silences_account_id_idx
+                    ON account_silences(account_id);
+            )");
+        }
+
         // A record of every moderation action.
         // Note: Names are stored alongside IDs so that entries stay readable
         //       if an account is deleted.
@@ -1123,7 +1263,9 @@ void Database::initTables()
                         CHECK (action IN (
                             'ban',
                             'unban',
-                            'set_role'
+                            'set_role',
+                            'silence',
+                            'unsilence'
                         )),
                     -- Action-specific info, e.g. a ban's duration or a role
                     -- change.
@@ -1224,6 +1366,8 @@ Database::ModerationOutcome<Result>
         insertBanQuery->tryReset();
         revokeAllSessionsQuery->tryReset();
         setRoleQuery->tryReset();
+        liftSilencesQuery->tryReset();
+        insertSilenceQuery->tryReset();
         insertModerationLogQuery->tryReset();
         LOG_ERROR("Failed to apply moderation action (%s): %s", logAction,
                   e.what());

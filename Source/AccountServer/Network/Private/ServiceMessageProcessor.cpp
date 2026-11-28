@@ -197,6 +197,8 @@ ConsumeServiceTicketResponse ServiceMessageProcessor::consumeServiceTicket(
     response.accountStatus = std::move(ticketInfo.accountStatus);
     response.username = std::move(ticketInfo.username);
     response.roleID = std::move(ticketInfo.roleID);
+    response.isSilenced = ticketInfo.isSilenced;
+    response.silenceExpiresAt = ticketInfo.silenceExpiresAt;
     response.result = ConsumeServiceTicketResponse::Success;
     return response;
 }

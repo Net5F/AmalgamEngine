@@ -21,6 +21,8 @@ enum class AccountClientMessageType : Uint8 {
     BanRequest,
     UnbanRequest,
     SetRoleRequest,
+    SilenceRequest,
+    UnsilenceRequest,
 
     // Server -> Client Messages
     RegisterResponse,
@@ -31,6 +33,8 @@ enum class AccountClientMessageType : Uint8 {
     BanResponse,
     UnbanResponse,
     SetRoleResponse,
+    SilenceResponse,
+    UnsilenceResponse,
 };
 
 } // End namespace AM

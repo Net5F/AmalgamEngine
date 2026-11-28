@@ -13,6 +13,8 @@
 #include "BanResponse.h"
 #include "UnbanResponse.h"
 #include "SetRoleResponse.h"
+#include "SilenceResponse.h"
+#include "UnsilenceResponse.h"
 #include "asio/error_code.hpp"
 #include "asio/thread_pool.hpp"
 #include "asio/io_context.hpp"
@@ -35,6 +37,8 @@ struct ServiceTicketRequest;
 struct BanRequest;
 struct UnbanRequest;
 struct SetRoleRequest;
+struct SilenceRequest;
+struct UnsilenceRequest;
 
 namespace AccountServer
 {
@@ -102,6 +106,11 @@ private:
     void handleMessage(ConnectionHandle handle, const UnbanRequest& message);
 
     void handleMessage(ConnectionHandle handle, const SetRoleRequest& message);
+
+    void handleMessage(ConnectionHandle handle, const SilenceRequest& message);
+
+    void handleMessage(ConnectionHandle handle,
+                       const UnsilenceRequest& message);
 
     //-------------------------------------------------------------------------
     // Helpers

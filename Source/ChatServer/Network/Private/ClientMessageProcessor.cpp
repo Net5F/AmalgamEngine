@@ -14,9 +14,11 @@
 #include "ChatHelpers.h"
 #include "Shared/AccountServiceEndpoint.h"
 #include "AccountBannedNotice.h"
+#include "AccountSilenceChangedNotice.h"
 #include "Log.h"
 #include "asio/error.hpp"
 #include <algorithm>
+#include <chrono>
 #include <utility>
 #include <vector>
 
@@ -42,6 +44,10 @@ ClientMessageProcessor::ClientMessageProcessor(
     accountEndpoint.setAccountBannedHandler(
         [this](const AccountBannedNotice& notice) {
             handleAccountBannedNotice(notice);
+        });
+    accountEndpoint.setAccountSilenceChangedHandler(
+        [this](const AccountSilenceChangedNotice& notice) {
+            handleAccountSilenceChangedNotice(notice);
         });
 }
 
@@ -144,8 +150,16 @@ void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
         return;
     }
 
+    // If the client is silenced, reject the message.
+    if (isSilenceActive(session)) {
+        sendCallback(handle, messageFramer.frameMessage(
+                                 ChatError{.type{ChatError::Silenced}}));
+        return;
+    }
+
     // If the client is sending too quickly, reject the message.
-    // Note: We check this first, so all requests count against the limit.
+    // Note: We check this before validating the text, so all requests count
+    //       against the limit.
     if (!tryUseMessage(session)) {
         sendCallback(handle, messageFramer.frameMessage(
                                  ChatError{.type{ChatError::RateLimited}}));
@@ -210,6 +224,21 @@ void ClientMessageProcessor::handleAccountBannedNotice(
                                               asio::error::connection_aborted));
 }
 
+void ClientMessageProcessor::handleAccountSilenceChangedNotice(
+    const AccountSilenceChangedNotice& notice)
+{
+    // If the account isn't connected, there's nothing to do. If it connects
+    // later, its ticket response will tell us whether it's silenced.
+    auto accountIt{accountClients.find(notice.accountID)};
+    if (accountIt == accountClients.end()) {
+        return;
+    }
+
+    ClientSession& session{sessions.at(accountIt->second)};
+    session.isSilenced = notice.isSilenced;
+    session.silenceExpiresAt = notice.expiresAt;
+}
+
 void ClientMessageProcessor::handleTicketResponse(
     ConnectionHandle handle, const ConsumeServiceTicketResponse& response)
 {
@@ -258,6 +287,8 @@ void ClientMessageProcessor::handleTicketResponse(
     session.state = ClientSession::State::Authenticated;
     session.accountID = response.accountID;
     session.username = response.username;
+    session.isSilenced = response.isSilenced;
+    session.silenceExpiresAt = response.silenceExpiresAt;
     session.availableMessages = Config::CHAT_MESSAGE_BURST_LIMIT;
     session.lastRefillTime = std::chrono::steady_clock::now();
     accountClients[response.accountID] = handle;
@@ -287,6 +318,32 @@ bool ClientMessageProcessor::tryUseMessage(ClientSession& session)
         return false;
     }
     session.availableMessages -= 1;
+    return true;
+}
+
+bool ClientMessageProcessor::isSilenceActive(ClientSession& session)
+{
+    if (!(session.isSilenced)) {
+        return false;
+    }
+
+    // Permanent silences never expire.
+    if (session.silenceExpiresAt == 0) {
+        return true;
+    }
+
+    // Note: silenceExpiresAt is a Unix timestamp, so we compare against
+    //       the system clock.
+    Sint64 currentUnixTime{static_cast<Sint64>(
+        std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::system_clock::now().time_since_epoch())
+            .count())};
+    if (currentUnixTime >= session.silenceExpiresAt) {
+        session.isSilenced = false;
+        session.silenceExpiresAt = 0;
+        return false;
+    }
+
     return true;
 }
 

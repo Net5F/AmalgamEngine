@@ -6,6 +6,7 @@
 #include "SaveAccountDataResponse.h"
 #include "AccountBannedNotice.h"
 #include "AccountRoleChangedNotice.h"
+#include "AccountSilenceChangedNotice.h"
 #include "AccountData.h"
 #include "SimpleConnection.h"
 #include "SimpleMessageFramer.h"
@@ -83,8 +84,8 @@ public:
         = std::function<void(const SaveAccountDataResponse&)>;
 
     /**
-     * Called when AccountServer tells us that an account was banned, or had
-     * its role changed.
+     * Called when AccountServer tells us that an account was banned, had its
+     * role changed, or was silenced or unsilenced.
      *
      * Note: These are called on the network IO thread. Callers should forward
      *       the notice to their own thread rather than doing work here.
@@ -93,6 +94,8 @@ public:
         = std::function<void(const AccountBannedNotice&)>;
     using AccountRoleChangedHandler
         = std::function<void(const AccountRoleChangedNotice&)>;
+    using AccountSilenceChangedHandler
+        = std::function<void(const AccountSilenceChangedNotice&)>;
 
     /**
      * @param inSSLContext Must present the service's certificate, and verify
@@ -164,6 +167,15 @@ public:
      * Must be called before start().
      */
     void setAccountRoleChangedHandler(AccountRoleChangedHandler handler);
+
+    /**
+     * Sets the handler that's called when AccountServer tells us that an
+     * account was silenced or unsilenced. If no handler is set, these notices
+     * are ignored.
+     *
+     * Must be called before start().
+     */
+    void setAccountSilenceChangedHandler(AccountSilenceChangedHandler handler);
 
 private:
     using Connection = SimpleConnection<AccountServiceMessageType>;
@@ -313,6 +325,9 @@ private:
 
     /** If set, called when we receive an AccountRoleChangedNotice. */
     AccountRoleChangedHandler accountRoleChangedHandler;
+
+    /** If set, called when we receive an AccountSilenceChangedNotice. */
+    AccountSilenceChangedHandler accountSilenceChangedHandler;
 
     /** Maps request IDs to the callback that's waiting on a response. */
     std::unordered_map<Uint32, PendingCallback> pendingRequests;

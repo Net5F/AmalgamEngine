@@ -20,7 +20,9 @@ struct ChatError {
             characters. */
         InvalidText,
         /** Local chat requires the sender to be in the world. */
-        NotInWorld
+        NotInWorld,
+        /** The sender's account is silenced. */
+        Silenced
     };
     Type type{Type::InvalidText};
 };

@@ -8,6 +8,8 @@
 #include "BanResponse.h"
 #include "UnbanResponse.h"
 #include "SetRoleResponse.h"
+#include "SilenceResponse.h"
+#include "UnsilenceResponse.h"
 #include "Deserialize.h"
 #include "QueuedEvents.h"
 #include "Log.h"
@@ -60,6 +62,14 @@ void AccountMessageProcessor::processReceivedMessage(
         }
         case AccountClientMessageType::SetRoleResponse: {
             dispatchMessage<SetRoleResponse>(messageBuffer);
+            break;
+        }
+        case AccountClientMessageType::SilenceResponse: {
+            dispatchMessage<SilenceResponse>(messageBuffer);
+            break;
+        }
+        case AccountClientMessageType::UnsilenceResponse: {
+            dispatchMessage<UnsilenceResponse>(messageBuffer);
             break;
         }
         default: {

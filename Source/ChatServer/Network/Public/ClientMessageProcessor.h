@@ -18,6 +18,7 @@ struct ChatConnectionRequest;
 struct ChatSendRequest;
 struct ChatHeartbeat;
 struct AccountBannedNotice;
+struct AccountSilenceChangedNotice;
 class AccountServiceEndpoint;
 
 namespace ChatServer
@@ -37,7 +38,8 @@ class PlayerLocator;
  * messages, and will be disconnected if it tries.
  *
  * If AccountServer tells us that an account was banned, we disconnect its
- * client.
+ * client. If it tells us that an account was silenced, we reject its chat
+ * until the silence expires or is lifted.
  *
  * To add a message:
  *   1. Add #include "MyNewMessage.h" to ClientMessageProcessor.cpp.
@@ -97,6 +99,14 @@ private:
         /** If authenticated, the client's username. */
         std::string username{};
 
+        /** If true, the client's account is silenced and can't send chat.
+            Note: This may be stale. Use isSilenceActive() to check it. */
+        bool isSilenced{false};
+
+        /** If isSilenced, this is the Unix timestamp at which the silence
+            will expire. 0 if the silence is permanent. */
+        Sint64 silenceExpiresAt{0};
+
         /** How many messages the client can currently send before being rate
             limited. */
         double availableMessages{0};
@@ -126,6 +136,13 @@ private:
     void handleAccountBannedNotice(const AccountBannedNotice& notice);
 
     /**
+     * Handles AccountServer's notice that an account was silenced or
+     * unsilenced.
+     */
+    void handleAccountSilenceChangedNotice(
+        const AccountSilenceChangedNotice& notice);
+
+    /**
      * Handles AccountServer's response to the given client's ticket.
      */
     void handleTicketResponse(ConnectionHandle handle,
@@ -137,6 +154,12 @@ private:
      *         sending too quickly).
      */
     bool tryUseMessage(ClientSession& session);
+
+    /**
+     * Returns true if the given session's account is silenced. If its
+     * silence has expired, clears it.
+     */
+    bool isSilenceActive(ClientSession& session);
 
     /**
      * Sends the given message to every authenticated client.

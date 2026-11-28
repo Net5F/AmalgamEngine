@@ -24,6 +24,7 @@ enum class AccountServiceMessageType : Uint8 {
     SaveAccountDataResponse,
     AccountBannedNotice,
     AccountRoleChangedNotice,
+    AccountSilenceChangedNotice,
 };
 
 } // End namespace AM

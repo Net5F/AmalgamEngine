@@ -8,6 +8,8 @@
 #include "BanRequest.h"
 #include "UnbanRequest.h"
 #include "SetRoleRequest.h"
+#include "SilenceRequest.h"
+#include "UnsilenceRequest.h"
 #include "Log.h"
 #include <utility>
 
@@ -27,6 +29,8 @@ AccountSession::AccountSession(Network& inNetwork,
 , banResponseQueue{networkEventDispatcher}
 , unbanResponseQueue{networkEventDispatcher}
 , setRoleResponseQueue{networkEventDispatcher}
+, silenceResponseQueue{networkEventDispatcher}
+, unsilenceResponseQueue{networkEventDispatcher}
 , connectionEventQueue{networkEventDispatcher}
 , loginState{LoginState::LoggedOut}
 , registrationPending{false}
@@ -35,6 +39,8 @@ AccountSession::AccountSession(Network& inNetwork,
 , pendingBanRequests{}
 , pendingUnbanRequests{}
 , pendingSetRoleRequests{}
+, pendingSilenceRequests{}
+, pendingUnsilenceRequests{}
 , accountID{0}
 , sessionToken{}
 , idleExpiresAt{0}
@@ -47,6 +53,8 @@ AccountSession::AccountSession(Network& inNetwork,
 , banRequestCompletedSig{}
 , unbanRequestCompletedSig{}
 , setRoleRequestCompletedSig{}
+, silenceRequestCompletedSig{}
+, unsilenceRequestCompletedSig{}
 , requestConnectionFailedSig{}
 , loginCompleted{loginCompletedSig}
 , registrationCompleted{registrationCompletedSig}
@@ -56,6 +64,8 @@ AccountSession::AccountSession(Network& inNetwork,
 , banRequestCompleted{banRequestCompletedSig}
 , unbanRequestCompleted{unbanRequestCompletedSig}
 , setRoleRequestCompleted{setRoleRequestCompletedSig}
+, silenceRequestCompleted{silenceRequestCompletedSig}
+, unsilenceRequestCompleted{unsilenceRequestCompletedSig}
 , requestConnectionFailed{requestConnectionFailedSig}
 {
 }
@@ -108,6 +118,18 @@ void AccountSession::tick()
     while (setRoleResponseQueue.pop(setRoleResponse)) {
         handleTrackedResponse(setRoleResponse, pendingSetRoleRequests,
                               setRoleRequestCompletedSig);
+    }
+
+    SilenceResponse silenceResponse{};
+    while (silenceResponseQueue.pop(silenceResponse)) {
+        handleTrackedResponse(silenceResponse, pendingSilenceRequests,
+                              silenceRequestCompletedSig);
+    }
+
+    UnsilenceResponse unsilenceResponse{};
+    while (unsilenceResponseQueue.pop(unsilenceResponse)) {
+        handleTrackedResponse(unsilenceResponse, pendingUnsilenceRequests,
+                              unsilenceRequestCompletedSig);
     }
 
     AccountConnectionEvent connectionEvent{};
@@ -237,6 +259,32 @@ bool AccountSession::requestSetRole(const std::string& targetUsername,
                                    .roleID{roleID}};
     return sendTrackedRequest(request, std::move(failedResponse),
                               pendingSetRoleRequests);
+}
+
+bool AccountSession::requestSilence(const std::string& targetUsername,
+                                    Sint64 durationS,
+                                    const std::string& reason)
+{
+    SilenceRequest request{.targetUsername{targetUsername},
+                           .durationS{durationS},
+                           .reason{reason}};
+    SilenceResponse failedResponse{.result{SilenceResponse::InternalError},
+                                   .targetUsername{targetUsername},
+                                   .durationS{durationS}};
+    return sendTrackedRequest(request, std::move(failedResponse),
+                              pendingSilenceRequests);
+}
+
+bool AccountSession::requestUnsilence(const std::string& targetUsername,
+                                      const std::string& reason)
+{
+    UnsilenceRequest request{.targetUsername{targetUsername},
+                             .reason{reason}};
+    UnsilenceResponse failedResponse{
+        .result{UnsilenceResponse::InternalError},
+        .targetUsername{targetUsername}};
+    return sendTrackedRequest(request, std::move(failedResponse),
+                              pendingUnsilenceRequests);
 }
 
 AccountSession::LoginState AccountSession::getLoginState() const noexcept
@@ -371,10 +419,13 @@ void AccountSession::handleConnectionEvent(const AccountConnectionEvent& event)
         }
     }
 
-    // Fail any pending ban, unban, and set role requests.
+    // Fail any pending moderation requests.
     failPendingRequests(pendingBanRequests, banRequestCompletedSig);
     failPendingRequests(pendingUnbanRequests, unbanRequestCompletedSig);
     failPendingRequests(pendingSetRoleRequests, setRoleRequestCompletedSig);
+    failPendingRequests(pendingSilenceRequests, silenceRequestCompletedSig);
+    failPendingRequests(pendingUnsilenceRequests,
+                        unsilenceRequestCompletedSig);
 
     bool requestWasPending{(loginState == LoginState::LoggingIn)
                            || (loginState == LoginState::LoggingOut)
@@ -407,6 +458,8 @@ void AccountSession::clearSession() noexcept
     pendingBanRequests.clear();
     pendingUnbanRequests.clear();
     pendingSetRoleRequests.clear();
+    pendingSilenceRequests.clear();
+    pendingUnsilenceRequests.clear();
     loginState = LoginState::LoggedOut;
 }
 

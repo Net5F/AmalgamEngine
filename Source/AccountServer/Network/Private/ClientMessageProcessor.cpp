@@ -11,8 +11,11 @@
 #include "BanRequest.h"
 #include "UnbanRequest.h"
 #include "SetRoleRequest.h"
+#include "SilenceRequest.h"
+#include "UnsilenceRequest.h"
 #include "AccountBannedNotice.h"
 #include "AccountRoleChangedNotice.h"
+#include "AccountSilenceChangedNotice.h"
 #include "AccountHelpers.h"
 #include "Log.h"
 #include "asio/error.hpp"
@@ -99,6 +102,14 @@ void ClientMessageProcessor::processReceivedMessage(
         }
         case AccountClientMessageType::SetRoleRequest: {
             handleMessage<SetRoleRequest>(handle, messageBuffer);
+            break;
+        }
+        case AccountClientMessageType::SilenceRequest: {
+            handleMessage<SilenceRequest>(handle, messageBuffer);
+            break;
+        }
+        case AccountClientMessageType::UnsilenceRequest: {
+            handleMessage<UnsilenceRequest>(handle, messageBuffer);
             break;
         }
         default: {
@@ -214,7 +225,7 @@ void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
 {
     BanResponse response{.targetUsername{message.targetUsername},
                          .durationS{std::clamp(message.durationS, Sint64{0},
-                                               BanRequest::MAX_DURATION_S)}};
+                                               BAN_MAX_DURATION_S)}};
     moderateFromDatabasePool(
         handle, message.accountSessionToken, std::move(response),
         [this, reason = message.reason](Sint64 actorAccountID,
@@ -265,6 +276,53 @@ void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
                 broadcastNotice(AccountRoleChangedNotice{
                     .accountID{outcome.targetAccountID},
                     .roleID{response.roleID}});
+            }
+        });
+}
+
+void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
+                                           const SilenceRequest& message)
+{
+    SilenceResponse response{
+        .targetUsername{message.targetUsername},
+        .durationS{std::clamp(message.durationS, Sint64{0},
+                              BAN_MAX_DURATION_S)}};
+    moderateFromDatabasePool(
+        handle, message.accountSessionToken, std::move(response),
+        [this, reason = message.reason](Sint64 actorAccountID,
+                                        SilenceResponse& response) {
+            Sint64 expiresAt{0};
+            auto outcome{database.silence(actorAccountID,
+                                          response.targetUsername,
+                                          response.durationS, reason,
+                                          expiresAt)};
+            response.result = outcome.result;
+            if (outcome.result == SilenceResponse::Success) {
+                response.targetUsername = std::move(outcome.targetUsername);
+                broadcastNotice(AccountSilenceChangedNotice{
+                    .accountID{outcome.targetAccountID},
+                    .isSilenced{true},
+                    .expiresAt{expiresAt}});
+            }
+        });
+}
+
+void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
+                                           const UnsilenceRequest& message)
+{
+    UnsilenceResponse response{.targetUsername{message.targetUsername}};
+    moderateFromDatabasePool(
+        handle, message.accountSessionToken, std::move(response),
+        [this, reason = message.reason](Sint64 actorAccountID,
+                                        UnsilenceResponse& response) {
+            auto outcome{database.unsilence(actorAccountID,
+                                            response.targetUsername, reason)};
+            response.result = outcome.result;
+            if (outcome.result == UnsilenceResponse::Success) {
+                response.targetUsername = std::move(outcome.targetUsername);
+                broadcastNotice(AccountSilenceChangedNotice{
+                    .accountID{outcome.targetAccountID},
+                    .isSilenced{false}});
             }
         });
 }
