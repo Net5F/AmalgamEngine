@@ -25,6 +25,13 @@ public:
      */
     int get() const;
 
+    /**
+     * Resets this offset to its initial value.
+     * Used when we disconnect, so the next session doesn't inherit our old
+     * adjustments.
+     */
+    void reset();
+
 private:
     /** How far into the past to replicate at.
         e.g. If offset == -5, on tick 15 we'll replicate data for tick 10.

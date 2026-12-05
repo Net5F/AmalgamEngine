@@ -27,5 +27,10 @@ int ReplicationTickOffset::get() const
     return offset;
 }
 
+void ReplicationTickOffset::reset()
+{
+    offset = Config::INITIAL_REPLICATION_OFFSET;
+}
+
 } // End namespace Client
 } // End namespace AM
