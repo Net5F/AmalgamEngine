@@ -39,15 +39,21 @@ private:
     /**
      * Adds constructed or destroyed components from the given list to
      * componentUpdateMap.
+     *
+     * @tparam PlayersOnly If true, components on non-player entities are
+     *                     skipped. Self updates need this, since they're sent
+     *                     to the entity's own client.
      */
-    template<typename ComponentTypeList>
+    template<typename ComponentTypeList, bool PlayersOnly>
     void addConstructDestroyComponents(auto& constructObservers,
                                        auto& destroyObservers);
 
     /**
-     * Adds updated components from the given list to * componentUpdateMap.
+     * Adds updated components from the given list to componentUpdateMap.
+     *
+     * @tparam PlayersOnly See addConstructDestroyComponents().
      */
-    template<typename ComponentTypeList>
+    template<typename ComponentTypeList, bool PlayersOnly>
     void addUpdateComponents(auto& updateObservers);
 
     /**

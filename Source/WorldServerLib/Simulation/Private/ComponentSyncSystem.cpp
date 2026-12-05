@@ -146,9 +146,11 @@ void ComponentSyncSystem::sendSelfUpdates()
     entt::registry& registry{world.registry};
 
     // Add components to the each entity's ComponentUpdate.
-    addConstructDestroyComponents<SelfInitComponentTypes>(
+    // Note: Self components are sent to the entity's own client, so we only
+    //       care about player entities.
+    addConstructDestroyComponents<SelfInitComponentTypes, true>(
         selfConstructObservers, selfDestroyObservers);
-    addUpdateComponents<SelfUpdateComponentTypes>(selfUpdateObservers);
+    addUpdateComponents<SelfUpdateComponentTypes, true>(selfUpdateObservers);
     addAttachedClientComponents();
 
     // Send the update to the each entity's client.
@@ -225,9 +227,12 @@ void ComponentSyncSystem::sendInRangeUpdates()
     //       There may be ways to optimize by making it client-by-client like
     //       MovementSyncSystem.
     // Add components to the each entity's ComponentUpdate.
-    addConstructDestroyComponents<InRangeInitComponentTypes>(
+    // Note: In-range components are sent to nearby clients, so we include
+    //       non-player entities.
+    addConstructDestroyComponents<InRangeInitComponentTypes, false>(
         inRangeConstructObservers, inRangeDestroyObservers);
-    addUpdateComponents<InRangeUpdateComponentTypes>(inRangeUpdateObservers);
+    addUpdateComponents<InRangeUpdateComponentTypes, false>(
+        inRangeUpdateObservers);
 
     // Send each update to all nearby clients.
     auto view{registry.view<Position, ClientSimData>()};
@@ -271,7 +276,7 @@ void ComponentSyncSystem::sendInRangeUpdates()
     componentUpdateMap.clear();
 }
 
-template<typename ComponentTypeList>
+template<typename ComponentTypeList, bool PlayersOnly>
 void ComponentSyncSystem::addConstructDestroyComponents(
     auto& constructObservers, auto& destroyObservers)
 {
@@ -288,10 +293,13 @@ void ComponentSyncSystem::addConstructDestroyComponents(
         // For each entity that has a constructed component of this type, push
         // the component into the entity's message.
         for (entt::entity entity : constructObservers[observedTypeIndex]) {
-            // If the entity isn't a player entity, skip it.
+            // If we only want player entities and this isn't one, skip it.
             // If the entity no longer has this component (it was constructed/
             // destructed on the same tick), don't send it.
-            if (!registry.all_of<IsPlayerEntity, ComponentType>(entity)) {
+            if (PlayersOnly && !registry.all_of<IsPlayerEntity>(entity)) {
+                continue;
+            }
+            if (!registry.all_of<ComponentType>(entity)) {
                 continue;
             }
 
@@ -310,8 +318,10 @@ void ComponentSyncSystem::addConstructDestroyComponents(
         // For each entity that has a destroyed component of this type, push
         // the component into the entity's message.
         for (entt::entity entity : destroyObservers[observedTypeIndex]) {
-            // If the entity isn't a player entity, skip it.
-            if (!registry.all_of<IsPlayerEntity>(entity)) {
+            // If we only want player entities and this isn't one, skip it.
+            // Note: If the whole entity was destroyed, the send step will
+            //       skip it.
+            if (PlayersOnly && !registry.all_of<IsPlayerEntity>(entity)) {
                 continue;
             }
 
@@ -325,7 +335,7 @@ void ComponentSyncSystem::addConstructDestroyComponents(
     });
 }
 
-template<typename ComponentTypeList>
+template<typename ComponentTypeList, bool PlayersOnly>
 void ComponentSyncSystem::addUpdateComponents(auto& updateObservers)
 {
     entt::registry& registry{world.registry};
@@ -341,10 +351,13 @@ void ComponentSyncSystem::addUpdateComponents(auto& updateObservers)
         // For each entity that has an updated component of this type, push
         // the component into the entity's message.
         for (entt::entity entity : updateObservers[observedTypeIndex]) {
-            // If the entity isn't a player entity, skip it.
+            // If we only want player entities and this isn't one, skip it.
             // If the entity no longer has this component (it was constructed/
             // destructed on the same tick), don't send it.
-            if (!registry.all_of<IsPlayerEntity, ComponentType>(entity)) {
+            if (PlayersOnly && !registry.all_of<IsPlayerEntity>(entity)) {
+                continue;
+            }
+            if (!registry.all_of<ComponentType>(entity)) {
                 continue;
             }
 
