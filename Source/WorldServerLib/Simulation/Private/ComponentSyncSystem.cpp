@@ -126,8 +126,8 @@ ComponentSyncSystem::ComponentSyncSystem(const SimulationContext& inSimContext)
             boost::mp11::mp_find<InRangeUpdateComponentTypes,
                                  ComponentType>::value};
 
-        inRangeConstructObservers[typeIndex].bind(world.registry);
-        inRangeConstructObservers[typeIndex]
+        inRangeUpdateObservers[typeIndex].bind(world.registry);
+        inRangeUpdateObservers[typeIndex]
             .template on_update<ComponentType>();
     });
 }
