@@ -156,6 +156,15 @@ void CastSystem::processCastRequest(const CastRequest& castRequest)
             castRequest.clientHandle,
             {playerEntity, castRequest.castableID, result});
     }
+    // If it's an instant cast, resolve it now.
+    // Note: If we waited for updateCasts(), the cast would still be in
+    //       progress when the next request is processed, causing it to fail
+    //       with AlreadyCasting (e.g. two requests on the same tick).
+    else if (CastState
+             * castState{world.registry.try_get<CastState>(playerEntity)};
+             castState && (castState->castInfo.castable->castTime == 0)) {
+        startCast(*castState);
+    }
 }
 
 void CastSystem::updateCasts()

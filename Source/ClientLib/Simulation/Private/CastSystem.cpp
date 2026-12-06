@@ -68,6 +68,19 @@ void CastSystem::processUICasts()
     //       type so we can signal failures.
 
     CastHelper& castHelper{world.castHelper};
+
+    // If the local player just started an instant cast, resolve it now.
+    // Note: If we waited for updateCasts(), the cast would still be in
+    //       progress when the next queued cast is checked, causing it to fail
+    //       with AlreadyCasting (e.g. two keys pressed on the same frame).
+    auto startIfInstant{[&]() {
+        ClientCastState& castState{
+            world.registry.get<ClientCastState>(world.localPlayerEntity)};
+        if (castState.castInfo.castable->castTime == 0) {
+            startCast(castState);
+        }
+    }};
+
     auto& castItemInteractionQueue{castHelper.castItemInteractionQueue};
     for (; !(castItemInteractionQueue.empty());
          castItemInteractionQueue.pop()) {
@@ -76,6 +89,9 @@ void CastSystem::processUICasts()
         if (failureType != CastFailureType::None) {
             simEventDispatcher.trigger(CastFailed{
                 world.localPlayerEntity, params.interactionType, failureType});
+        }
+        else {
+            startIfInstant();
         }
     }
 
@@ -88,6 +104,9 @@ void CastSystem::processUICasts()
             simEventDispatcher.trigger(CastFailed{
                 world.localPlayerEntity, params.interactionType, failureType});
         }
+        else {
+            startIfInstant();
+        }
     }
 
     auto& castSpellQueue{castHelper.castSpellQueue};
@@ -97,6 +116,9 @@ void CastSystem::processUICasts()
         if (failureType != CastFailureType::None) {
             simEventDispatcher.trigger(CastFailed{
                 world.localPlayerEntity, params.interactionType, failureType});
+        }
+        else {
+            startIfInstant();
         }
     }
 }
