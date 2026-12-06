@@ -132,12 +132,15 @@ void CastSystem::handleCastFailed(const CastFailed& castFailed)
             if (castFailed.castFailureType != CastFailureType::AlreadyCasting) {
                 world.registry.erase<ClientCastState>(castFailed.casterEntity);
             }
-
-            // If this is for the local player, signal it to the UI.
-            if (castFailed.casterEntity == world.localPlayerEntity) {
-                simEventDispatcher.trigger(castFailed);
-            }
         }
+    }
+
+    // If this is for the local player, signal it to the UI.
+    // Note: We do this even if there's no matching cast. Instant casts with
+    //       no "cast complete" graphic end on the tick they start, so their
+    //       state is gone by the time the server's failure arrives.
+    if (castFailed.casterEntity == world.localPlayerEntity) {
+        simEventDispatcher.trigger(castFailed);
     }
 }
 
