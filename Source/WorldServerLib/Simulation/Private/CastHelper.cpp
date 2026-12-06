@@ -238,7 +238,7 @@ CastFailureType CastHelper::performSharedChecks(const Castable& castable,
 
         // Check that the target entity is in the caster's line of sight.
         if (!isInLineOfSight(casterEntity, targetEntity, casterPosition,
-                             targetPosition)) {
+                             targetEntityPos)) {
             return CastFailureType::LineOfSight;
         }
     }
