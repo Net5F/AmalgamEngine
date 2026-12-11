@@ -1,4 +1,5 @@
 #include "ServerConnectionSystem.h"
+#include "EntityInitHelpers.h"
 #include "SimulationContext.h"
 #include "Simulation.h"
 #include "World.h"
@@ -190,7 +191,8 @@ void ServerConnectionSystem::initSimState(
     ConnectionResponse& connectionResponse)
 {
     LOG_INFO("Received connection response. ID: %u, tick: %u",
-             connectionResponse.entity, connectionResponse.tickNum);
+             connectionResponse.localPlayer.entity,
+             connectionResponse.tickNum);
 
     // Resize the world's tile map.
     world.tileMap.setMapSize(connectionResponse.mapXLengthChunks,
@@ -210,7 +212,13 @@ void ServerConnectionSystem::initSimState(
     currentTick = connectionResponse.tickNum + Config::INITIAL_TICK_OFFSET;
 
     // Save the local player's entity ID so we can treat it differently.
-    world.localPlayerEntity = connectionResponse.entity;
+    world.localPlayerEntity = connectionResponse.localPlayer.entity;
+
+    // Construct the local player.
+    EntityInitHelpers::createEntity(world, graphicData,
+                                    connectionResponse.localPlayer);
+    EntityInitHelpers::finishLocalPlayer(world);
+    LOG_INFO("Local player added: %u", world.localPlayerEntity);
 }
 
 void ServerConnectionSystem::initMockSimState()

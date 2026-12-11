@@ -32,7 +32,10 @@ struct ClientSimData {
     /** The username of the account that this client is logged in to. */
     std::string username{};
 
-    /** Tracks the entities that are in range of this client's player entity. */
+    /** Tracks the entities that are in range of this client's player entity.
+        Note: This always includes the player entity itself, to avoid it being
+              seen as a new entry and an EntityInit being sent for it (it's
+              already handled by ConnectionResponse). */
     std::vector<entt::entity> entitiesInAOI{};
 };
 

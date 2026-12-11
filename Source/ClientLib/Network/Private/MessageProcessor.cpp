@@ -221,7 +221,7 @@ void MessageProcessor::handleConnectionResponse(Uint8* messageBuffer,
 
     // Save our player entity so we can determine which update messages are for
     // the player.
-    localPlayerEntity = connectionResponse.entity;
+    localPlayerEntity = connectionResponse.localPlayer.entity;
 
     // Initialize lastReceivedTick.
     lastReceivedTick = connectionResponse.tickNum;

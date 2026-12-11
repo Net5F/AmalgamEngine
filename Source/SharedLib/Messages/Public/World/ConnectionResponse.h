@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EngineMessageType.h"
+#include "EntityInit.h"
 #include "entt/entity/registry.hpp"
 #include <SDL3/SDL_stdinc.h>
 
@@ -31,9 +32,12 @@ struct ConnectionResponse {
     /** The tick that the server is telling the client to assume. */
     Uint32 tickNum{0};
 
-    /** The sim ID that the server has assigned to this client's player entity.
-     */
-    entt::entity entity{entt::null};
+    /** The client's player entity: its sim ID, Position, and client-relevant
+        components.
+        Note: This is sent here instead of in an EntityInit, so the client has
+              its player entity as soon as it's connected. The server doesn't
+              send it in an EntityInit. */
+    EntityInit::EntityData localPlayer{};
 
     /** The length, in chunks, of the tile map's X axis. */
     Uint16 mapXLengthChunks{0};
@@ -50,7 +54,7 @@ void serialize(S& serializer, ConnectionResponse& connectionResponse)
 {
     serializer.value1b(connectionResponse.result);
     serializer.value4b(connectionResponse.tickNum);
-    serializer.value4b(connectionResponse.entity);
+    serializer.object(connectionResponse.localPlayer);
     serializer.value2b(connectionResponse.mapXLengthChunks);
     serializer.value2b(connectionResponse.mapYLengthChunks);
     serializer.value2b(connectionResponse.mapZLengthChunks);

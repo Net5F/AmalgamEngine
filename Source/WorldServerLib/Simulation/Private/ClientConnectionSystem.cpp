@@ -1,4 +1,5 @@
 #include "ClientConnectionSystem.h"
+#include "AOIHelpers.h"
 #include "SimulationContext.h"
 #include "Simulation.h"
 #include "ISimulationExtension.h"
@@ -265,8 +266,12 @@ entt::entity ClientConnectionSystem::createPlayerEntity(
     // Note: We do this last, so anything that reacts to these sees the
     //       entity's loaded state.
     registry.emplace<IsPlayerEntity>(newEntity);
-    registry.emplace<ClientSimData>(newEntity, clientConnected.clientHandle,
-                                    accountID, clientConnected.username);
+    // Note: The AOI list starts with the player entity itself, to avoid it
+    //       being seen as a new entry and an EntityInit being sent for it (it's
+    //       already handled by ConnectionResponse).
+    registry.emplace<ClientSimData>(
+        newEntity, clientConnected.clientHandle, accountID,
+        clientConnected.username, std::vector<entt::entity>{newEntity});
 
     // Add the new player entity to the client handle map.
     world.clientHandleMap[clientConnected.clientHandle] = newEntity;
@@ -311,9 +316,12 @@ void ClientConnectionSystem::attachClientToEntity(
     // list, and causes the systems that observe ClientSimData to send it its
     // initial state (inventory, self components, etc).
     registry.erase<ClientSimData>(entity);
-    registry.emplace<ClientSimData>(entity, clientConnected.clientHandle,
-                                    clientConnected.accountID,
-                                    clientConnected.username);
+    // Note: The AOI list starts with the player entity itself, to avoid it
+    //       being seen as a new entry and an EntityInit being sent for it (it's
+    //       already handled by ConnectionResponse).
+    registry.emplace<ClientSimData>(
+        entity, clientConnected.clientHandle, clientConnected.accountID,
+        clientConnected.username, std::vector<entt::entity>{entity});
 
     world.clientHandleMap[clientConnected.clientHandle] = entity;
 
@@ -506,7 +514,8 @@ void ClientConnectionSystem::sendConnectionResponse(
     ConnectionResponse connectionResponse{};
     Uint32 currentTick{simulation.getCurrentTick()};
     connectionResponse.result = ConnectionResponse::Success;
-    connectionResponse.entity = newEntity;
+    connectionResponse.localPlayer
+        = AOIHelpers::getEntityData(world.registry, newEntity);
     connectionResponse.tickNum = currentTick;
 
     // Fill in the map's size.

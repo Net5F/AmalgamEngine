@@ -4,7 +4,6 @@
 #include "EntityInit.h"
 #include "EntityDelete.h"
 #include "QueuedEvents.h"
-#include <queue>
 
 namespace AM
 {
@@ -42,13 +41,6 @@ private:
      * Processes waiting EntityInit messages, up to desiredTick.
      */
     void processEntityInits(Uint32 desiredTick);
-    void processEntityData(Uint32 tickNum,
-                           const EntityInit::EntityData& entityData);
-
-    /**
-     * Handles any processing that's specific to the local player.
-     */
-    void finishLocalPlayer();
 
     /** Used to get the current tick number. */
     Simulation& simulation;
@@ -56,11 +48,6 @@ private:
     World& world;
     /** Used to get graphics data when constructing entities. */
     GraphicData& graphicData;
-
-    /** We pop messages off entityInitQueue and push them into here, so
-        we can find and immediately process any messages for the local player.
-        */
-    std::queue<EntityInit> entityInitSecondaryQueue;
 
     EventQueue<EntityInit> entityInitQueue;
     EventQueue<EntityDelete> entityDeleteQueue;

@@ -1,4 +1,5 @@
 #include "ClientAOISystem.h"
+#include "AOIHelpers.h"
 #include "SimulationContext.h"
 #include "Simulation.h"
 #include "Network.h"
@@ -54,32 +55,6 @@ void onComponentDestroyed(entt::registry& registry, entt::entity entity)
     if (auto replicatedComponents
         = registry.try_get<InRangeInitComponentList>(entity)) {
         std::erase(replicatedComponents->typeIndices, index);
-    }
-}
-
-/**
- * Retrieves the types in componentIndices for the given entity and pushes
- * them into componentVec.
- *
- * Note: This is a free function to reduce includes in the header.
- */
-void addComponentsToVector(entt::registry& registry, entt::entity entity,
-                           const std::vector<Uint8>& componentIndices,
-                           std::vector<ReplicatedComponent>& componentVec)
-{
-    for (Uint8 componentIndex : componentIndices) {
-        boost::mp11::mp_with_index<boost::mp11::mp_size<ReplicatedComponent>>(
-            componentIndex, [&](auto I) {
-                using ComponentType
-                    = boost::mp11::mp_at_c<ReplicatedComponentTypes, I>;
-                if constexpr (std::is_empty_v<ComponentType>) {
-                    // Note: Can't registry.get() empty types.
-                    componentVec.push_back(ComponentType{});
-                }
-                else {
-                    componentVec.push_back(registry.get<ComponentType>(entity));
-                }
-            });
     }
 }
 
@@ -169,19 +144,13 @@ void ClientAOISystem::processEntitiesThatEntered(ClientSimData& client)
     // AOI.
     EntityInit entityInit{simulation.getCurrentTick()};
     for (entt::entity entityThatEntered : entitiesThatEntered) {
-        const auto& inRangeInitComponentList{
-            registry.get<InRangeInitComponentList>(entityThatEntered)};
-
         // Add the entity and all of its client-relevant components to the
         // message.
         // Note: We send the entity, even if it has no client-relevant
         //       component, because there may be a build mode that cares about
         //       it.
-        EntityInit::EntityData& entityData{entityInit.entityData.emplace_back(
-            entityThatEntered, registry.get<Position>(entityThatEntered))};
-        addComponentsToVector(registry, entityThatEntered,
-                              inRangeInitComponentList.typeIndices,
-                              entityData.components);
+        entityInit.entityData.emplace_back(
+            AOIHelpers::getEntityData(registry, entityThatEntered));
     }
 
     // Send the message.

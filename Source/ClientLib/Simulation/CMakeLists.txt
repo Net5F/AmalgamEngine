@@ -7,6 +7,7 @@ target_sources(ClientLib
         Private/CastSystem.cpp
         Private/ChunkUpdateSystem.cpp
         Private/ComponentUpdateSystem.cpp
+        Private/EntityInitHelpers.cpp
         Private/EntityLifetimeSystem.cpp
         Private/GraphicHelpers.cpp
         Private/GraphicSystem.cpp
@@ -33,6 +34,7 @@ target_sources(ClientLib
         Public/CastSystem.h
         Public/ChunkUpdateSystem.h
         Public/ComponentUpdateSystem.h
+        Public/EntityInitHelpers.h
         Public/EntityLifetimeSystem.h
         Public/EnttGroups.h
         Public/GraphicHelpers.h

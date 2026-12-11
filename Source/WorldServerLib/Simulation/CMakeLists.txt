@@ -3,6 +3,7 @@ target_sources(WorldServerLib
         Private/AccountRoleSystem.cpp
         Private/AccountSaveQueue.cpp
         Private/AISystem.cpp
+        Private/AOIHelpers.cpp
         Private/CastHelper.cpp
         Private/CastSystem.cpp
         Private/ChatPositionSyncSystem.cpp
@@ -39,6 +40,7 @@ target_sources(WorldServerLib
         Public/AccountSaveQueue.h
         Public/AILogic.h
         Public/AISystem.h
+        Public/AOIHelpers.h
         Public/CastHelper.h
         Public/CastSystem.h
         Public/ChatPositionSyncSystem.h

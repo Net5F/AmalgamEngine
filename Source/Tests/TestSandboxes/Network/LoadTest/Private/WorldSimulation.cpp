@@ -42,7 +42,7 @@ void WorldSimulation::connect(const ServiceTicket& worldTicket)
     }
 
     // Get our info from the connection response.
-    localPlayerEntity = connectionResponse.entity;
+    localPlayerEntity = connectionResponse.localPlayer.entity;
     LOG_INFO("Received connection response. ID: %u, tick: %u",
              localPlayerEntity, connectionResponse.tickNum);
 
