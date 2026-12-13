@@ -119,21 +119,16 @@ bool AVSystem::incrementPhaseIfNecessary(AVEntityState& avEntityState,
                                          ClientGraphicState& clientGraphicState,
                                          double currentTime)
 {
-    // Determine the target's position.
     const AVEntity& avEntity{avEntityState.avEntity.get()};
     const AVEntity::Phase& lastPhase{
         avEntity.phases.at(avEntityState.currentPhaseIndex)};
-    std::optional<Position> lastTargetOpt{AVEntityHelpers::getTargetPosition(
-        lastPhase.behavior, avEntityState.targetEntity,
-        static_cast<Position>(avEntityState.targetPosition), position,
-        world.registry, false)};
-    if (!lastTargetOpt) {
-        return false;
-    }
-    Position lastTargetPosition{lastTargetOpt.value()};
 
     // If the entity has reached the completion condition for this phase,
     // move to the next phase.
+    // Note: We check this before checking the target, so that e.g. a
+    //       projectile that reached its target still moves on to its impact
+    //       phase if the target was destroyed on the same tick. If the new
+    //       phase needs the missing target, updateAVEntity() will fail.
     const EntityGraphicSet& lastGraphicSet{
         graphicData.getEntityGraphicSet(graphicState.graphicSetID)};
     GraphicRef lastGraphic{
@@ -142,9 +137,9 @@ bool AVSystem::incrementPhaseIfNecessary(AVEntityState& avEntityState,
     if (AVEntityHelpers::timeElapsed(
             lastPhase.behavior, avEntityState.phaseStartTime,
             lastPhase.durationS, currentTime, lastGraphic)
-        || AVEntityHelpers::positionReached(lastPhase.behavior, position,
-                                            lastTargetPosition)) {
+        || avEntityState.targetReached) {
         avEntityState.currentPhaseIndex++;
+        avEntityState.targetReached = false;
 
         // If all phases have completed, exit early.
         if (avEntityState.currentPhaseIndex == avEntity.phases.size()) {
@@ -159,12 +154,23 @@ bool AVSystem::incrementPhaseIfNecessary(AVEntityState& avEntityState,
         if (lastPhase.graphicSetID != newPhase.graphicSetID) {
             clientGraphicState.setStartTime = true;
         }
+
+        return true;
+    }
+
+    // This phase is still running. If it's a target-based phase and the
+    // target is gone (e.g. the target entity was destroyed), fail.
+    if (!AVEntityHelpers::getTargetPosition(
+            lastPhase.behavior, avEntityState.targetEntity,
+            static_cast<Position>(avEntityState.targetPosition), position,
+            world.registry, false)) {
+        return false;
     }
 
     return true;
 }
 
-bool AVSystem::updateAVEntity(const AVEntityState& avEntityState,
+bool AVSystem::updateAVEntity(AVEntityState& avEntityState,
                               Position& position,
                               PreviousPosition& previousPosition,
                               GraphicState& graphicState,
@@ -188,6 +194,12 @@ bool AVSystem::updateAVEntity(const AVEntityState& avEntityState,
 
     // Move the entity towards the target.
     position = position.moveTowards(targetPosition, phase.movementSpeed);
+
+    // Record whether we reached the target this tick.
+    // Note: We need to check this here, since a moving target will have moved
+    //       away by the time incrementPhaseIfNecessary is next called.
+    avEntityState.targetReached = AVEntityHelpers::positionReached(
+        phase.behavior, position, targetPosition);
 
     // Get the entity's desired graphic state.
     auto graphicStateOpt{AVEntityHelpers::getGraphicState(

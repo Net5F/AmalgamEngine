@@ -69,7 +69,7 @@ private:
      * Updates the given A/V entity to the next tick.
      * @return false if the update was invalid and the entity should be deleted.
      */
-    bool updateAVEntity(const AVEntityState& avEntityState, Position& position,
+    bool updateAVEntity(AVEntityState& avEntityState, Position& position,
                         PreviousPosition& previousPosition,
                         GraphicState& graphicState,
                         ClientGraphicState& clientGraphicState);

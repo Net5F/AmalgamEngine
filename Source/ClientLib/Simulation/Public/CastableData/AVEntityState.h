@@ -32,6 +32,10 @@ struct AVEntityState {
         on the first tick of the new phase. */
     bool phaseWasIncremented{false};
 
+    /** If true, the entity reached its target position during the last
+        update. This is the completion condition for MoveTo* phases. */
+    bool targetReached{false};
+
     //-------------------------------------------------------------------------
     // Timing state (managed by WorldSpriteSorter)
     //-------------------------------------------------------------------------
