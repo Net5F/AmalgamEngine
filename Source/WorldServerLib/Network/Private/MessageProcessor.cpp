@@ -81,13 +81,15 @@ Sint64 MessageProcessor::processReceivedMessage(ConnectionHandle clientHandle,
             break;
         }
         case EngineMessageType::EntityNameChangeRequest: {
-            dispatchMessage<EntityNameChangeRequest>(messageBuffer, messageSize,
-                                                     networkEventDispatcher);
+            dispatchWithClientHandle<EntityNameChangeRequest>(
+                clientHandle, {messageBuffer, messageSize},
+                networkEventDispatcher);
             break;
         }
         case EngineMessageType::GraphicStateChangeRequest: {
-            dispatchMessage<GraphicStateChangeRequest>(
-                messageBuffer, messageSize, networkEventDispatcher);
+            dispatchWithClientHandle<GraphicStateChangeRequest>(
+                clientHandle, {messageBuffer, messageSize},
+                networkEventDispatcher);
             break;
         }
         case EngineMessageType::ChunkDataRequest: {
@@ -103,8 +105,9 @@ Sint64 MessageProcessor::processReceivedMessage(ConnectionHandle clientHandle,
             break;
         }
         case EngineMessageType::EntityDeleteRequest: {
-            dispatchMessage<EntityDeleteRequest>(messageBuffer, messageSize,
-                                                 networkEventDispatcher);
+            dispatchWithClientHandle<EntityDeleteRequest>(
+                clientHandle, {messageBuffer, messageSize},
+                networkEventDispatcher);
             break;
         }
         case EngineMessageType::EntityInitScriptRequest: {
