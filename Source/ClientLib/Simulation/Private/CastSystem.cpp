@@ -289,8 +289,10 @@ void CastSystem::finishCast(ClientCastState& castState)
                                             castTimeTicks);
     }
 
-    // If the caster has a valid graphic, mark the cast as complete and
-    // play its audio/visual effects.
+    // Play any AV effects and create any AV entities.
+    playAVEffects(castState.castInfo);
+
+    // If the caster has a valid graphic, mark the cast as complete.
     if (Uint32 castCompleteEndTick{getCastCompleteEndTick(
             castState.castInfo.casterEntity, *(castState.castInfo.castable))}) {
         castState.state = ClientCastState::State::CastComplete;
@@ -298,11 +300,9 @@ void CastSystem::finishCast(ClientCastState& castState)
     }
     else {
         // No valid graphic, end the cast.
+        // Note: castState is invalid after this.
         world.registry.erase<ClientCastState>(castState.castInfo.casterEntity);
     }
-
-    // Play any AV effects and create any AV entities.
-    playAVEffects(castState.castInfo);
 }
 
 Uint32 CastSystem::getCastCompleteEndTick(entt::entity entity,
