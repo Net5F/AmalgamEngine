@@ -4,6 +4,7 @@
 #include <SDL3/SDL_rect.h>
 
 struct SDL_Texture;
+struct SDL_Renderer;
 
 namespace AM
 {
@@ -32,9 +33,18 @@ public:
     /**
      * Generates a sprite sheet texture containing all of the sheet's sprites,
      * placed at their current textureExtents.
+     *
+     * Any renderer may be used, including a software renderer (e.g. for
+     * headless use). The sprites are copied without blending or scaling, so
+     * the result is the same on every renderer.
+     *
+     * @param renderer The renderer to create the texture with.
+     * @return The generated texture. The caller is responsible for
+     *         destroying it.
      */
     static SDL_Texture*
-        generateSpriteSheetTexture(const DataModel& dataModel,
+        generateSpriteSheetTexture(SDL_Renderer* renderer,
+                                   const DataModel& dataModel,
                                    const EditorSpriteSheet& spriteSheet);
 
 private:
@@ -48,7 +58,8 @@ private:
      * @return A valid texture if successful, else nullptr (loading failed).
      */
     static SDL_Texture*
-        loadAndPremultiplyTexture(const std::string& fullImagePath);
+        loadAndPremultiplyTexture(SDL_Renderer* renderer,
+                                  const std::string& fullImagePath);
 };
 
 } // End namespace ResourceImporter

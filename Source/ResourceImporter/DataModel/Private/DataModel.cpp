@@ -1,7 +1,6 @@
 #include "DataModel.h"
 #include "Log.h"
 #include "AMAssert.h"
-#include "AUI/Core.h"
 #include "nlohmann/json.hpp"
 #include <SDL3/SDL_render.h>
 #include <SDL3_image/SDL_image.h>

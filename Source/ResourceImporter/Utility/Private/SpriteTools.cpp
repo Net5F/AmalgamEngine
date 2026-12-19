@@ -5,7 +5,6 @@
 #include "Transforms.h"
 #include "Camera.h"
 #include "Log.h"
-#include "AUI/Core.h"
 #include <SDL3/SDL_render.h>
 #include <SDL3_image/SDL_image.h>
 
@@ -57,12 +56,13 @@ BoundingBox
 }
 
 SDL_Texture* SpriteTools::generateSpriteSheetTexture(
-    const DataModel& dataModel, const EditorSpriteSheet& spriteSheet)
+    SDL_Renderer* renderer, const DataModel& dataModel,
+    const EditorSpriteSheet& spriteSheet)
 {
     // Create an empty texture to hold the sprite sheet.
     // Note: We check that ARGB8888 is supported in SpriteModel.
     SDL_Texture* spriteSheetTexture{
-        SDL_CreateTexture(AUI::Core::getRenderer(), SDL_PIXELFORMAT_ARGB8888,
+        SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
                           SDL_TEXTUREACCESS_TARGET, spriteSheet.textureWidth,
                           spriteSheet.textureHeight)};
 
@@ -70,9 +70,18 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
     SDL_SetTextureBlendMode(spriteSheetTexture, SDL_BLENDMODE_BLEND);
 
     // Set the texture as the render target.
-    SDL_Texture* previousRenderTarget{
-        SDL_GetRenderTarget(AUI::Core::getRenderer())};
-    SDL_SetRenderTarget(AUI::Core::getRenderer(), spriteSheetTexture);
+    SDL_Texture* previousRenderTarget{SDL_GetRenderTarget(renderer)};
+    SDL_SetRenderTarget(renderer, spriteSheetTexture);
+
+    // Clear the texture to fully transparent (a new texture's contents are
+    // undefined).
+    Uint8 previousR{}, previousG{}, previousB{}, previousA{};
+    SDL_GetRenderDrawColor(renderer, &previousR, &previousG, &previousB,
+                           &previousA);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+    SDL_RenderClear(renderer);
+    SDL_SetRenderDrawColor(renderer, previousR, previousG, previousB,
+                           previousA);
 
     // Copy all of the sprites into the sprite sheet texture.
     std::string fullImagePath{};
@@ -84,11 +93,11 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
         fullImagePath += sprite.imagePath;
         SDL_Texture* spriteTexture{};
         if (sprite.premultiplyAlpha) {
-            spriteTexture = loadAndPremultiplyTexture(fullImagePath);
+            spriteTexture
+                = loadAndPremultiplyTexture(renderer, fullImagePath);
         }
         else {
-            spriteTexture = IMG_LoadTexture(AUI::Core::getRenderer(),
-                                            fullImagePath.c_str());
+            spriteTexture = IMG_LoadTexture(renderer, fullImagePath.c_str());
         }
 
         if (!spriteTexture) {
@@ -102,7 +111,7 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
         // Copy the sprite into the sheet texture;
         SDL_FRect sourceRect{0, 0, sprite.textureExtent.w,
                              sprite.textureExtent.h};
-        SDL_RenderTexture(AUI::Core::getRenderer(), spriteTexture, &sourceRect,
+        SDL_RenderTexture(renderer, spriteTexture, &sourceRect,
                           &(sprite.textureExtent));
 
         // Clean up the sprite texture.
@@ -110,13 +119,14 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
     }
 
     // Set the render target back to what it was.
-    SDL_SetRenderTarget(AUI::Core::getRenderer(), previousRenderTarget);
+    SDL_SetRenderTarget(renderer, previousRenderTarget);
 
     return spriteSheetTexture;
 }
 
 SDL_Texture*
-    SpriteTools::loadAndPremultiplyTexture(const std::string& fullImagePath)
+    SpriteTools::loadAndPremultiplyTexture(SDL_Renderer* renderer,
+                                           const std::string& fullImagePath)
 {
     // Load the image as a surface so we can manipulate it.
     SDL_Surface* spriteSurface{IMG_Load(fullImagePath.c_str())};
@@ -139,7 +149,7 @@ SDL_Texture*
 
     // Turn the surface into a texture and return it.
     SDL_Texture* spriteTexture{
-        SDL_CreateTextureFromSurface(AUI::Core::getRenderer(), spriteSurface)};
+        SDL_CreateTextureFromSurface(renderer, spriteSurface)};
     SDL_DestroySurface(spriteSurface);
     return spriteTexture;
 }

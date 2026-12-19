@@ -185,8 +185,8 @@ void SpriteModel::exportSpriteSheetImages()
 
     // Generate a texture for each sprite sheet and save it to a png file.
     for (auto& [spriteSheetID, spriteSheet] : spriteSheetMap) {
-        SDL_Texture* spriteSheetTexture{
-            SpriteTools::generateSpriteSheetTexture(dataModel, spriteSheet)};
+        SDL_Texture* spriteSheetTexture{SpriteTools::generateSpriteSheetTexture(
+            sdlRenderer, dataModel, spriteSheet)};
 
         std::string filePath{spriteSheetsPath};
         filePath += "/" + spriteSheet.displayName + ".png";
@@ -194,6 +194,8 @@ void SpriteModel::exportSpriteSheetImages()
             LOG_WARN("Failed to generate image for sprite sheet: %s",
                      spriteSheet.displayName.c_str());
         }
+
+        SDL_DestroyTexture(spriteSheetTexture);
     }
 }
 

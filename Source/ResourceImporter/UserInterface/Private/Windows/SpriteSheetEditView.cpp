@@ -129,8 +129,8 @@ void SpriteSheetEditView::refreshSpriteSheetImage(
     }
 
     // Generate the sheet's texture and load it into the Image widget.
-    SDL_Texture* spriteSheetTexture{
-        SpriteTools::generateSpriteSheetTexture(dataModel, spriteSheet)};
+    SDL_Texture* spriteSheetTexture{SpriteTools::generateSpriteSheetTexture(
+        AUI::Core::getRenderer(), dataModel, spriteSheet)};
     spriteSheetImage.setSimpleImage(spriteSheetTexture, "GenSpriteSheet");
 
     // Calc a scaled texture extent that fits inside the max image bounds
