@@ -2,6 +2,7 @@
 #include "DataModel.h"
 #include "StringTools.h"
 #include "nlohmann/json.hpp"
+#include <algorithm>
 
 namespace AM
 {
@@ -172,16 +173,19 @@ void EntityGraphicSetModel::setEntitySlot(EntityGraphicSetID graphicSetID,
     if (newGraphicID) {
         graphicSet.graphicIDs[graphicType].at(direction) = newGraphicID;
     }
-    // newGraphicID is null. Clear the map entry.
-    else {
-        // Never erase Idle, just set it to the null graphic.
-        if (graphicType == EntityGraphicType::Idle) {
-            for (GraphicID& id : graphicSet.graphicIDs.at(graphicType)) {
-                id = NULL_GRAPHIC_ID;
-            }
-        }
-        else {
-            graphicSet.graphicIDs.erase(graphicType);
+    // newGraphicID is null. Clear the slot.
+    else if (auto graphicIDsIt{graphicSet.graphicIDs.find(graphicType)};
+             graphicIDsIt != graphicSet.graphicIDs.end()) {
+        auto& graphicIDArr{graphicIDsIt->second};
+        graphicIDArr.at(direction) = NULL_GRAPHIC_ID;
+
+        // If a non-Idle array is now empty, erase this type from the map.
+        // Note: Idle is never erased, since it's always expected to exist.
+        if ((graphicType != EntityGraphicType::Idle)
+            && std::ranges::all_of(graphicIDArr, [](GraphicID id) {
+                   return id == NULL_GRAPHIC_ID;
+               })) {
+            graphicSet.graphicIDs.erase(graphicIDsIt);
         }
     }
 
