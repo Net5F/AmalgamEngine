@@ -60,6 +60,9 @@ public:
     /**
      * Removes the bounding box with the given ID from the associated map.
      *
+     * Any sprites or animations that use the bounding box are switched to
+     * custom bounds with the same values.
+     *
      * Error if the given ID isn't present in the map.
      */
     void remBoundingBox(BoundingBoxID boundingBoxID);

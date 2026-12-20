@@ -131,6 +131,39 @@ void BoundingBoxModel::remBoundingBox(BoundingBoxID boundingBoxID)
         LOG_FATAL("Invalid ID while removing bounding box.");
     }
 
+    // Switch any sprites and animations that use this bounding box over to
+    // custom bounds with the same values, so their bounds don't change.
+    // Note: We set the custom bounds before clearing the ID, so the UI shows
+    //       the right bounds when it reacts to the ID change.
+    // Note: We copy the bounds, since the bounding box gets erased below.
+    BoundingBox removedBounds{boundingBoxIt->second.modelBounds};
+    SpriteModel& spriteModel{dataModel.spriteModel};
+    std::vector<SpriteID> spriteIDs{};
+    for (const auto& [spriteID, sprite] : spriteModel.getSpriteMap()) {
+        if (sprite.modelBoundsID == boundingBoxID) {
+            spriteIDs.push_back(spriteID);
+        }
+    }
+    for (SpriteID spriteID : spriteIDs) {
+        spriteModel.setSpriteCustomModelBounds(spriteID, removedBounds);
+        spriteModel.setSpriteModelBoundsID(spriteID, NULL_BOUNDING_BOX_ID);
+    }
+
+    AnimationModel& animationModel{dataModel.animationModel};
+    std::vector<AnimationID> animationIDs{};
+    for (const auto& [animationID, animation] :
+         animationModel.getAnimationMap()) {
+        if (animation.modelBoundsID == boundingBoxID) {
+            animationIDs.push_back(animationID);
+        }
+    }
+    for (AnimationID animationID : animationIDs) {
+        animationModel.setAnimationCustomModelBounds(animationID,
+                                                     removedBounds);
+        animationModel.setAnimationModelBoundsID(animationID,
+                                                 NULL_BOUNDING_BOX_ID);
+    }
+
     // Free the boundingBox's ID.
     boundingBoxIDPool.freeID(boundingBoxID);
 
