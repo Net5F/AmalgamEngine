@@ -46,9 +46,15 @@ public:
 
     /**
      * Generates images for each sprite sheet and saves them to the SpriteSheets
-     * directory.
+     * directory, replacing any files that are already there.
+     *
+     * Sheets without any sprites are skipped.
+     *
+     * @return true if every sheet was fully exported. If false,
+     *         getErrorString() will return more information (any sheets that
+     *         could be exported still are).
      */
-    void exportSpriteSheetImages();
+    bool exportSpriteSheetImages();
 
     /**
      * Adds a new empty sprite sheet and loads it.

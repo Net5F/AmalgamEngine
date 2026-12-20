@@ -83,7 +83,7 @@ bool DataModel::open(std::string_view resourcesPath)
     return true;
 }
 
-void DataModel::save()
+bool DataModel::save()
 {
     // Save each part of the model to a json object.
     nlohmann::json json;
@@ -97,11 +97,19 @@ void DataModel::save()
     // Write the json to our working file.
     std::ofstream workingFile(workingJsonPath, std::ios::trunc);
     if (!(workingFile.is_open())) {
-        LOG_FATAL("File failed to open: %s.", workingJsonPath.c_str());
+        errorString = "Failed to open file for writing: " + workingJsonPath;
+        return false;
     }
 
     std::string jsonDump{json.dump(4)};
     workingFile << jsonDump;
+    workingFile.close();
+    if (workingFile.fail()) {
+        errorString = "Failed to write file: " + workingJsonPath;
+        return false;
+    }
+
+    return true;
 }
 
 EditorGraphicRef DataModel::getGraphic(GraphicID graphicID)

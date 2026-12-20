@@ -57,14 +57,17 @@ BoundingBox
 
 SDL_Texture* SpriteTools::generateSpriteSheetTexture(
     SDL_Renderer* renderer, const DataModel& dataModel,
-    const EditorSpriteSheet& spriteSheet)
+    const EditorSpriteSheet& spriteSheet,
+    std::vector<std::string>* failedImagePaths)
 {
     // Create an empty texture to hold the sprite sheet.
     // Note: We check that ARGB8888 is supported in SpriteModel.
-    SDL_Texture* spriteSheetTexture{
-        SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
-                          SDL_TEXTUREACCESS_TARGET, spriteSheet.textureWidth,
-                          spriteSheet.textureHeight)};
+    SDL_Texture* spriteSheetTexture{SDL_CreateTexture(
+        renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
+        spriteSheet.textureWidth, spriteSheet.textureHeight)};
+    if (!spriteSheetTexture) {
+        return nullptr;
+    }
 
     // Set the blend mode (default is NONE, which causes black backgrounds).
     SDL_SetTextureBlendMode(spriteSheetTexture, SDL_BLENDMODE_BLEND);
@@ -93,16 +96,20 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
         fullImagePath += sprite.imagePath;
         SDL_Texture* spriteTexture{};
         if (sprite.premultiplyAlpha) {
-            spriteTexture
-                = loadAndPremultiplyTexture(renderer, fullImagePath);
+            spriteTexture = loadAndPremultiplyTexture(renderer, fullImagePath);
         }
         else {
             spriteTexture = IMG_LoadTexture(renderer, fullImagePath.c_str());
         }
 
         if (!spriteTexture) {
-            LOG_WARN("Failed to load texture: %s", fullImagePath.c_str());
-            break;
+            if (failedImagePaths) {
+                failedImagePaths->push_back(fullImagePath);
+            }
+            else {
+                LOG_WARN("Failed to load texture: %s", fullImagePath.c_str());
+            }
+            continue;
         }
 
         // Disable blending, so the sprite's pixels are copied exactly as-is.

@@ -173,30 +173,74 @@ void SpriteModel::save(nlohmann::json& json)
     }
 }
 
-void SpriteModel::exportSpriteSheetImages()
+bool SpriteModel::exportSpriteSheetImages()
 {
-    // Delete all of the existing files in the SpriteSheets directory.
+    errorString.clear();
+
+    // Delete all of the existing files in the SpriteSheets directory (creating
+    // it if it doesn't exist).
     std::string spriteSheetsPath{dataModel.getWorkingTexturesDir()
                                  + "SpriteSheets"};
-    for (const std::filesystem::directory_entry& entry :
-         std::filesystem::directory_iterator(spriteSheetsPath)) {
-        std::filesystem::remove_all(entry.path());
+    // Note: If creating the directory fails, opening it below will fail too,
+    //       so we only report that.
+    std::error_code directoryError{};
+    std::filesystem::create_directories(spriteSheetsPath, directoryError);
+    std::filesystem::directory_iterator directoryIt{spriteSheetsPath,
+                                                    directoryError};
+    if (directoryError) {
+        errorString += "Failed to open directory: " + spriteSheetsPath + "\n";
+    }
+    while (!directoryError
+           && (directoryIt != std::filesystem::directory_iterator{})) {
+        std::error_code removeError{};
+        std::filesystem::remove_all(directoryIt->path(), removeError);
+        if (removeError) {
+            errorString += "Failed to delete old file: "
+                           + directoryIt->path().string() + "\n";
+        }
+
+        // Note: We use the error_code overload, since operator++ throws.
+        directoryIt.increment(directoryError);
+        if (directoryError) {
+            errorString
+                += "Failed to read directory: " + spriteSheetsPath + "\n";
+        }
     }
 
     // Generate a texture for each sprite sheet and save it to a png file.
     for (auto& [spriteSheetID, spriteSheet] : spriteSheetMap) {
+        if (spriteSheet.spriteIDs.empty()) {
+            continue;
+        }
+
+        std::vector<std::string> failedImagePaths{};
         SDL_Texture* spriteSheetTexture{SpriteTools::generateSpriteSheetTexture(
-            sdlRenderer, dataModel, spriteSheet)};
+            sdlRenderer, dataModel, spriteSheet, &failedImagePaths)};
+        for (const std::string& failedImagePath : failedImagePaths) {
+            errorString += "Sheet \"" + spriteSheet.displayName
+                           + "\": Failed to load sprite image: "
+                           + failedImagePath + "\n";
+        }
 
         std::string filePath{spriteSheetsPath};
         filePath += "/" + spriteSheet.displayName + ".png";
-        if (!(SDLHelpers::savePng(filePath, sdlRenderer, spriteSheetTexture))) {
-            LOG_WARN("Failed to generate image for sprite sheet: %s",
-                     spriteSheet.displayName.c_str());
+        if (!spriteSheetTexture
+            || !(SDLHelpers::savePng(filePath, sdlRenderer,
+                                     spriteSheetTexture))) {
+            errorString
+                += "Failed to save sprite sheet image: " + filePath + "\n";
         }
 
         SDL_DestroyTexture(spriteSheetTexture);
     }
+
+    // Trim the trailing newline.
+    if (!(errorString.empty())) {
+        errorString.pop_back();
+        return false;
+    }
+
+    return true;
 }
 
 bool SpriteModel::addSpriteSheet()

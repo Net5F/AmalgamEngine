@@ -102,7 +102,19 @@ MainScreen::MainScreen(DataModel& inDataModel)
     styleDialogButton(confirmationDialog.cancelButton, {940, 604, 120, 50});
     confirmationDialog.cancelButton.text.setText("Cancel");
 
-    // Set up the dialog's cancel button callback.
+    // Set up the dialog's button callbacks.
+    confirmationDialog.confirmButton.setOnPressed([this]() {
+        // Close the dialog before calling the user's callback, so the
+        // callback is free to open another dialog (e.g. to report an error).
+        // Note: We move the callback out first, since opening another dialog
+        //       will overwrite userOnConfirmation.
+        confirmationDialog.setIsVisible(false);
+        std::function<void(void)> onConfirmation{std::move(userOnConfirmation)};
+        userOnConfirmation = nullptr;
+        if (onConfirmation) {
+            onConfirmation();
+        }
+    });
     confirmationDialog.cancelButton.setOnPressed([this]() {
         // Close the dialog.
         confirmationDialog.setIsVisible(false);
@@ -140,16 +152,23 @@ MainScreen::MainScreen(DataModel& inDataModel)
 
     /* Hamburger menu. */
     hamburgerMenu.saveButton.setOnPressed([this]() {
-        openConfirmationDialog("Save over existing ResourceData.json?", "Save",
-                               [&]() { dataModel.save(); });
+        openConfirmationDialog(
+            "Save over existing ResourceData.json?", "Save", [&]() {
+                if (!(dataModel.save())) {
+                    openErrorDialog(dataModel.getErrorString());
+                }
+            });
         dropFocus();
     });
     hamburgerMenu.exportButton.setOnPressed([this]() {
         openConfirmationDialog(
             "This will export sprite sheet image files into the SpriteSheets "
             "directory, overwriting any files currently present.\n\nProceed?",
-            "Export",
-            [&]() { dataModel.spriteModel.exportSpriteSheetImages(); });
+            "Export", [&]() {
+                if (!(dataModel.spriteModel.exportSpriteSheetImages())) {
+                    openErrorDialog(dataModel.spriteModel.getErrorString());
+                }
+            });
         dropFocus();
     });
 
@@ -195,13 +214,6 @@ void MainScreen::openConfirmationDialog(
 
     // Set the dialog's confirmation callback.
     userOnConfirmation = std::move(onConfirmation);
-    confirmationDialog.confirmButton.setOnPressed([&]() {
-        // Call the user's callback.
-        userOnConfirmation();
-
-        // Close the dialog.
-        confirmationDialog.setIsVisible(false);
-    });
 
     // Open the dialog.
     confirmationDialog.setIsVisible(true);
@@ -212,13 +224,11 @@ void MainScreen::openErrorDialog(const std::string& bodyText)
     // Note: We just repurpose the confirmationDialog by hiding the cancel
     //       button and using the confirm button to cancel.
 
-    // Hide the "Cancel" button and repurpose the "Confirm" button for closing.
+    // Hide the "Cancel" button and repurpose the "Confirm" button for closing
+    // (with no confirmation callback, it just closes the dialog).
     confirmationDialog.cancelButton.setIsVisible(false);
     confirmationDialog.confirmButton.text.setText("Okay");
-    confirmationDialog.confirmButton.setOnPressed([&]() {
-        // Close the dialog.
-        confirmationDialog.setIsVisible(false);
-    });
+    userOnConfirmation = nullptr;
 
     // Set the dialog's text.
     confirmationDialog.bodyText.setText(bodyText);

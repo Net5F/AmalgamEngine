@@ -55,8 +55,11 @@ public:
     /**
      * Saves the current state of this data model into the ResourceData.json
      * file at the previously loaded path.
+     *
+     * @return true if successful. If false, getErrorString() will return more
+     *         information.
      */
-    void save();
+    bool save();
 
     /**
      * Returns a reference to the graphic with the given ID.

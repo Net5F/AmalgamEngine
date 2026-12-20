@@ -2,6 +2,8 @@
 
 #include "BoundingBox.h"
 #include <SDL3/SDL_rect.h>
+#include <string>
+#include <vector>
 
 struct SDL_Texture;
 struct SDL_Renderer;
@@ -38,14 +40,22 @@ public:
      * headless use). The sprites are copied without blending or scaling, so
      * the result is the same on every renderer.
      *
+     * If a sprite's image fails to load, its area is left empty and the
+     * remaining sprites are still copied.
+     *
      * @param renderer The renderer to create the texture with.
-     * @return The generated texture. The caller is responsible for
+     * @param failedImagePaths If non-null, the full path of each sprite image
+     *                         that failed to load is added to this vector.
+     *                         If null, each failure is logged as a warning
+     *                         instead.
+     * @return The generated texture, or nullptr if it couldn't be created
+     *         (e.g. the sheet has no sprites). The caller is responsible for
      *         destroying it.
      */
-    static SDL_Texture*
-        generateSpriteSheetTexture(SDL_Renderer* renderer,
-                                   const DataModel& dataModel,
-                                   const EditorSpriteSheet& spriteSheet);
+    static SDL_Texture* generateSpriteSheetTexture(
+        SDL_Renderer* renderer, const DataModel& dataModel,
+        const EditorSpriteSheet& spriteSheet,
+        std::vector<std::string>* failedImagePaths = nullptr);
 
 private:
     /**
