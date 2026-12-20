@@ -50,7 +50,8 @@
 namespace AM
 {
 /**
- * Facilitates logging info and errors to stdout or a log file.
+ * Facilitates logging info and errors to the console (stdout or stderr, see
+ * setConsoleOutput()) and/or a log file.
  *
  * Our logging system has 5 levels:
  *   LOG_INFO: Print the given string in release and debug.
@@ -76,28 +77,52 @@ public:
         registerCurrentTickPtr(const std::atomic<Uint32>* inCurrentTickPtr);
 
     /**
-     * Prints the given info to stdout (and a file, if enableFileLogging() was
-     * called.), then flushes the buffer.
+     * Prints the given info to the console (see setConsoleOutput()) and a
+     * file (if enableFileLogging() was called), then flushes the buffer.
      */
     static void info(const char* expression, ...);
 
     /**
-     * Prints "Warning: " followed by the given info to stdout (and a file, if
-     * enableFileLogging() was called.), then flushes the buffer.
+     * Prints "Warning: " followed by the given info to the console (see
+     * setConsoleOutput()) and a file (if enableFileLogging() was called), then
+     * flushes the buffer.
      */
     static void warn(const char* expression, ...);
 
     /**
-     * Prints the given info to stdout (and a file, if enableFileLogging() was
-     * called.), then flushes the buffer.
+     * Prints the given info to the console (see setConsoleOutput()) and a
+     * file (if enableFileLogging() was called), then flushes the buffer.
      */
     static void error(const char* fileName, int line, const char* expression,
                       ...);
 
     /**
      * Opens a file with the given file name and enables file logging.
+     *
+     * Note: This isn't thread-safe. Call it once at startup, before any other
+     *       threads may log.
      */
     static void enableFileLogging(const std::string& fileName);
+
+    /** Where console log output should go. */
+    enum class ConsoleOutput : Uint8 {
+        /** Write to stdout (the default). */
+        Stdout,
+        /** Write to stderr (e.g. so command line tools can keep stdout for
+            their own output). */
+        Stderr,
+        /** Only write errors (LOG_ERROR, LOG_FATAL), to stderr. Info and
+            warnings aren't written to the console. */
+        StderrErrorsOnly
+    };
+
+    /**
+     * Sets where console log output should go. File logging is unaffected.
+     *
+     * Note: This isn't thread-safe. Call it at startup, before any other
+     *       threads may log.
+     */
+    static void setConsoleOutput(ConsoleOutput newConsoleOutput);
 
 private:
     /**
@@ -116,7 +141,7 @@ private:
 
     /**
      * Prints "Tick <tick>: <prefix>", followed by the given expression, to
-     * stdout (and a file, if enabled).
+     * the console (and a file, if enabled).
      */
     static void print(const char* prefix, const char* expression,
                       std::va_list arg);

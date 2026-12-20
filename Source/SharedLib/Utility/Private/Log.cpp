@@ -8,6 +8,39 @@ const std::atomic<Uint32>* Log::currentTickPtr = nullptr;
 std::atomic<bool> Log::tickPtrIsRegistered = false;
 FILE* logFilePtr = nullptr;
 
+namespace
+{
+/** Where console output should go. See setConsoleOutput().
+    Note: We store the setting instead of a FILE*, since stdout/stderr aren't
+          constants and this may be used during static initialization. */
+Log::ConsoleOutput consoleOutput{Log::ConsoleOutput::Stdout};
+
+/**
+ * Returns the stream that console info and warnings should be written to, or
+ * nullptr if they shouldn't be written to the console.
+ */
+FILE* getConsoleStream()
+{
+    switch (consoleOutput) {
+        case Log::ConsoleOutput::Stdout:
+            return stdout;
+        case Log::ConsoleOutput::Stderr:
+            return stderr;
+        case Log::ConsoleOutput::StderrErrorsOnly:
+            return nullptr;
+    }
+    return stdout;
+}
+
+/**
+ * Returns the stream that console errors should be written to.
+ */
+FILE* getConsoleErrorStream()
+{
+    return (consoleOutput == Log::ConsoleOutput::Stdout) ? stdout : stderr;
+}
+} // namespace
+
 void Log::registerCurrentTickPtr(const std::atomic<Uint32>* inCurrentTickPtr)
 {
     currentTickPtr = inCurrentTickPtr;
@@ -54,12 +87,14 @@ void Log::error(const char* fileName, int line, const char* expression, ...)
         va_end(argCopy);
     }
 
-    // Write to stdout.
-    std::printf("Error at file: %s, line: %d, during tick: %u\n", fileName,
-                line, currentTick);
-    std::vprintf(expression, arg);
-    std::printf("\n");
-    std::fflush(stdout);
+    // Write to the console.
+    FILE* consoleErrorStream{getConsoleErrorStream()};
+    std::fprintf(consoleErrorStream,
+                 "Error at file: %s, line: %d, during tick: %u\n", fileName,
+                 line, currentTick);
+    std::vfprintf(consoleErrorStream, expression, arg);
+    std::fprintf(consoleErrorStream, "\n");
+    std::fflush(consoleErrorStream);
 
     va_end(arg);
 }
@@ -67,10 +102,19 @@ void Log::error(const char* fileName, int line, const char* expression, ...)
 void Log::enableFileLogging(const std::string& fileName)
 {
     // Open the log file.
-    logFilePtr = fopen(fileName.c_str(), "w");
+    logFilePtr = std::fopen(fileName.c_str(), "w");
     if (logFilePtr == nullptr) {
-        std::printf("Failed to open log file for writing.\n");
+        FILE* consoleErrorStream{getConsoleErrorStream()};
+        std::fprintf(consoleErrorStream,
+                     "Failed to open log file for writing: %s\n",
+                     fileName.c_str());
+        std::fflush(consoleErrorStream);
     }
+}
+
+void Log::setConsoleOutput(ConsoleOutput newConsoleOutput)
+{
+    consoleOutput = newConsoleOutput;
 }
 
 Uint32 Log::getCurrentTick()
@@ -100,11 +144,13 @@ void Log::print(const char* prefix, const char* expression, std::va_list arg)
         va_end(argCopy);
     }
 
-    // Write to stdout.
-    std::printf("Tick %u: %s", currentTick, prefix);
-    std::vprintf(expression, arg);
-    std::printf("\n");
-    std::fflush(stdout);
+    // If enabled, write to the console.
+    if (FILE* consoleStream{getConsoleStream()}) {
+        std::fprintf(consoleStream, "Tick %u: %s", currentTick, prefix);
+        std::vfprintf(consoleStream, expression, arg);
+        std::fprintf(consoleStream, "\n");
+        std::fflush(consoleStream);
+    }
 }
 
 } // namespace AM
