@@ -1,11 +1,11 @@
-target_sources(ResourceImporter
+target_sources(ResourceImporterLib
     PRIVATE
         Private/SpriteTools.cpp
     PUBLIC
         Public/SpriteTools.h
 )
 
-target_include_directories(ResourceImporter
+target_include_directories(ResourceImporterLib
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/Private
     PUBLIC

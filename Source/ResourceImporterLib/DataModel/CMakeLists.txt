@@ -1,4 +1,4 @@
-target_sources(ResourceImporter
+target_sources(ResourceImporterLib
     PRIVATE
         Private/AnimationModel.cpp
         Private/BoundingBoxModel.cpp
@@ -34,7 +34,7 @@ target_sources(ResourceImporter
         Public/SpriteSheetID.h
 )
 
-target_include_directories(ResourceImporter
+target_include_directories(ResourceImporterLib
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/Private
     PUBLIC

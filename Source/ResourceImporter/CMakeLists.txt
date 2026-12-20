@@ -25,6 +25,7 @@ target_link_libraries(ResourceImporter
         nfd
         nlohmann_json::nlohmann_json
         SharedLib
+        ResourceImporterLib
 )
 
 # Compile with C++23.
@@ -55,11 +56,9 @@ endif()
 
 # Build all of the subdirectories
 add_subdirectory(Config)
-add_subdirectory(DataModel)
 add_subdirectory(Launch)
 add_subdirectory(Renderer)
 add_subdirectory(UserInterface)
-add_subdirectory(Utility)
 
 ###############################################################################
 # Install Step (Packaging the application)
