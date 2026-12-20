@@ -452,7 +452,11 @@ void AnimationModel::clearAnimationFrame(AnimationID animationID,
 void AnimationModel::resetModelState()
 {
     animationMap.clear();
+    animationNameMap.clear();
     animationIDPool.freeAllIDs();
+
+    // Re-reserve the null ID (the constructor reserved it).
+    animationIDPool.reserveID();
 }
 
 const std::string& AnimationModel::getErrorString()
@@ -473,7 +477,7 @@ bool AnimationModel::parseAnimation(const nlohmann::json& animationJson)
     std::string displayName{animationJson.at("displayName").get<std::string>()};
     if (!animationNameIsUnique(animationID, displayName)) {
         errorString = "Animation display name isn't unique: ";
-        errorString += animation.displayName.c_str();
+        errorString += displayName;
         return false;
     }
     animationNameMap.emplace(displayName, animationID);

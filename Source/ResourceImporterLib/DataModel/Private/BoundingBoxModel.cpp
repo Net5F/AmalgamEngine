@@ -233,7 +233,11 @@ void BoundingBoxModel::setBoundingBoxBounds(BoundingBoxID boundingBoxID,
 void BoundingBoxModel::resetModelState()
 {
     boundingBoxMap.clear();
+    boundingBoxNameMap.clear();
     boundingBoxIDPool.freeAllIDs();
+
+    // Re-reserve the null ID (the constructor reserved it).
+    boundingBoxIDPool.reserveID();
 }
 
 const std::string& BoundingBoxModel::getErrorString()
@@ -255,7 +259,7 @@ bool BoundingBoxModel::parseBoundingBox(const nlohmann::json& boundsJson)
     std::string displayName{boundsJson.at("displayName").get<std::string>()};
     if (!boundingBoxNameIsUnique(boundingBoxID, displayName)) {
         errorString = "Bounding box display name isn't unique: ";
-        errorString += boundingBox.displayName.c_str();
+        errorString += displayName;
         return false;
     }
     boundingBoxNameMap.emplace(displayName, boundingBoxID);

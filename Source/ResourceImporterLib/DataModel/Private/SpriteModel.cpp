@@ -567,8 +567,14 @@ void SpriteModel::resetModelState()
 {
     spriteSheetMap.clear();
     spriteMap.clear();
+    spriteSheetNameMap.clear();
+    spriteNameMap.clear();
     sheetIDPool.freeAllIDs();
     spriteIDPool.freeAllIDs();
+
+    // Re-reserve the null IDs (the constructor reserved them).
+    spriteIDPool.reserveID();
+    sheetIDPool.reserveID();
 }
 
 const std::string& SpriteModel::getErrorString()
@@ -606,7 +612,7 @@ bool SpriteModel::parseSpriteSheet(const nlohmann::json& sheetJson)
     std::string displayName{sheetJson.at("displayName").get<std::string>()};
     if (!spriteSheetNameIsUnique(sheetID, displayName)) {
         errorString = "Sprite sheet display name isn't unique: ";
-        errorString += spriteSheet.displayName.c_str();
+        errorString += displayName;
         return false;
     }
     spriteSheetNameMap.emplace(displayName, sheetID);
@@ -660,7 +666,7 @@ bool SpriteModel::parseSprite(const nlohmann::json& spriteJson,
     std::string displayName{spriteJson.at("displayName").get<std::string>()};
     if (!spriteNameIsUnique(spriteID, displayName)) {
         errorString = "Sprite display name isn't unique: ";
-        errorString += sprite.displayName.c_str();
+        errorString += displayName;
         return false;
     }
     spriteNameMap.emplace(displayName, spriteID);

@@ -391,6 +391,12 @@ void GraphicSetModel::resetModelState()
     floorIDPool.freeAllIDs();
     wallIDPool.freeAllIDs();
     objectIDPool.freeAllIDs();
+
+    // Re-reserve the null IDs (the constructor reserved them).
+    terrainIDPool.reserveID();
+    floorIDPool.reserveID();
+    wallIDPool.reserveID();
+    objectIDPool.reserveID();
 }
 
 void GraphicSetModel::removeGraphicIDFromSets(GraphicID graphicID)

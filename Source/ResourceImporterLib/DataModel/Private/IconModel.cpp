@@ -262,6 +262,9 @@ void IconModel::resetModelState()
     iconMap.clear();
     sheetIDPool.freeAllIDs();
     iconIDPool.freeAllIDs();
+
+    // Re-reserve the null ID (the constructor reserved it).
+    iconIDPool.reserveID();
 }
 
 const std::string& IconModel::getErrorString()
@@ -311,7 +314,7 @@ bool IconModel::parseIcon(const nlohmann::json& iconJson,
     std::string displayName{iconJson.at("displayName").get<std::string>()};
     if (!iconNameIsUnique(iconID, displayName)) {
         errorString = "Icon display name isn't unique: ";
-        errorString += icon.displayName.c_str();
+        errorString += displayName;
         return false;
     }
 

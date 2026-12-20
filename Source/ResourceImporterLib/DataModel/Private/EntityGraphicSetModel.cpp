@@ -198,6 +198,9 @@ void EntityGraphicSetModel::resetModelState()
 {
     entityMap.clear();
     entityIDPool.freeAllIDs();
+
+    // Re-reserve the null ID (the constructor reserved it).
+    entityIDPool.reserveID();
 }
 
 void EntityGraphicSetModel::removeGraphicIDFromSets(GraphicID graphicID)
