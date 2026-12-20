@@ -8,6 +8,7 @@
 #include "nlohmann/json_fwd.hpp"
 #include <map>
 #include <string>
+#include <string_view>
 
 struct SDL_Renderer;
 
@@ -82,6 +83,17 @@ public:
     void remIcon(IconID iconID);
 
     const EditorIcon& getIcon(IconID iconID);
+
+    /**
+     * Returns the icon with the given display name, or nullptr if there
+     * isn't one.
+     */
+    const EditorIcon* getIcon(std::string_view displayName) const;
+
+    /** Returns all icon sheets (keyed by an editor-only ID)/icons, ordered by
+        numeric ID. */
+    const std::map<int, EditorIconSheet>& getIconSheetMap() const;
+    const std::map<IconID, EditorIcon>& getIconMap() const;
 
     // Icon properties.
     void setIconDisplayName(IconID iconID, const std::string& newDisplayName);

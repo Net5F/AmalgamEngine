@@ -579,5 +579,11 @@ const EditorAnimation&
     return animation;
 }
 
+const std::map<AnimationID, EditorAnimation>&
+    AnimationModel::getAnimationMap() const
+{
+    return animationMap;
+}
+
 } // End namespace ResourceImporter
 } // End namespace AM

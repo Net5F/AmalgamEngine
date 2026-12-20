@@ -435,6 +435,8 @@ void SpriteModel::setSpriteSheetDisplayName(SpriteSheetID spriteSheetID,
     }
 
     EditorSpriteSheet& spriteSheet{spriteSheetPair->second};
+    spriteSheetNameMap.erase(spriteSheet.displayName);
+    spriteSheetNameMap.emplace(uniqueDisplayName, spriteSheetID);
     spriteSheet.displayName = uniqueDisplayName;
 
     // Signal the change.
@@ -563,7 +565,7 @@ bool SpriteModel::parseSpriteSheet(const nlohmann::json& sheetJson)
         errorString += spriteSheet.displayName.c_str();
         return false;
     }
-    spriteNameMap.emplace(displayName, sheetID);
+    spriteSheetNameMap.emplace(displayName, sheetID);
 
     // Add the display name.
     spriteSheet.displayName = displayName;
@@ -859,6 +861,38 @@ std::string_view
     SpriteModel::deriveAnimationName(std::string_view spriteDisplayName)
 {
     return spriteDisplayName.substr(0, spriteDisplayName.find_last_of('_'));
+}
+
+const EditorSpriteSheet*
+    SpriteModel::getSpriteSheet(std::string_view displayName) const
+{
+    auto sheetNameIt{spriteSheetNameMap.find(displayName)};
+    if (sheetNameIt == spriteSheetNameMap.end()) {
+        return nullptr;
+    }
+
+    return &(spriteSheetMap.at(sheetNameIt->second));
+}
+
+const EditorSprite* SpriteModel::getSprite(std::string_view displayName) const
+{
+    auto spriteNameIt{spriteNameMap.find(displayName)};
+    if (spriteNameIt == spriteNameMap.end()) {
+        return nullptr;
+    }
+
+    return &(spriteMap.at(spriteNameIt->second));
+}
+
+const std::map<SpriteSheetID, EditorSpriteSheet>&
+    SpriteModel::getSpriteSheetMap() const
+{
+    return spriteSheetMap;
+}
+
+const std::map<SpriteID, EditorSprite>& SpriteModel::getSpriteMap() const
+{
+    return spriteMap;
 }
 
 } // End namespace ResourceImporter

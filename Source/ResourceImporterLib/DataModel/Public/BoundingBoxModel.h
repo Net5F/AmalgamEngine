@@ -3,10 +3,12 @@
 #include "BoundingBoxID.h"
 #include "EditorBoundingBox.h"
 #include "IDPool.h"
+#include "HashTools.h"
 #include "entt/signal/sigh.hpp"
 #include "nlohmann/json_fwd.hpp"
 #include <map>
 #include <string>
+#include <string_view>
 
 namespace AM
 {
@@ -64,6 +66,15 @@ public:
 
     const EditorBoundingBox& getBoundingBox(BoundingBoxID boundingBoxID) const;
 
+    /**
+     * Returns the bounding box with the given display name, or nullptr if there
+     * isn't one.
+     */
+    const EditorBoundingBox* getBoundingBox(std::string_view displayName) const;
+
+    /** Returns all bounding boxes, ordered by numeric ID. */
+    const std::map<BoundingBoxID, EditorBoundingBox>& getBoundingBoxMap() const;
+
     // Bounding box properties.
     void setBoundingBoxDisplayName(BoundingBoxID boundingBoxID,
                                    const std::string& newDisplayName);
@@ -109,7 +120,9 @@ private:
     std::map<BoundingBoxID, EditorBoundingBox> boundingBoxMap;
 
     /** Maps bounding box names -> their ID. */
-    std::unordered_map<std::string, BoundingBoxID> boundingBoxNameMap;
+    std::unordered_map<std::string, BoundingBoxID, string_hash,
+                       std::equal_to<>>
+        boundingBoxNameMap;
 
     /** Used for generating temporary bounding box IDs that are only used
         internally by this editor. */

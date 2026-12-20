@@ -278,5 +278,22 @@ EditorBoundingBox&
     return boundingBox;
 }
 
+const EditorBoundingBox*
+    BoundingBoxModel::getBoundingBox(std::string_view displayName) const
+{
+    auto boundingBoxNameIt{boundingBoxNameMap.find(displayName)};
+    if (boundingBoxNameIt == boundingBoxNameMap.end()) {
+        return nullptr;
+    }
+
+    return &(boundingBoxMap.at(boundingBoxNameIt->second));
+}
+
+const std::map<BoundingBoxID, EditorBoundingBox>&
+    BoundingBoxModel::getBoundingBoxMap() const
+{
+    return boundingBoxMap;
+}
+
 } // End namespace ResourceImporter
 } // End namespace AM

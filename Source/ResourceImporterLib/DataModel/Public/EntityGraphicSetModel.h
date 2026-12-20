@@ -7,6 +7,7 @@
 #include "nlohmann/json_fwd.hpp"
 #include <map>
 #include <string>
+#include <string_view>
 
 namespace AM
 {
@@ -54,6 +55,16 @@ public:
     void remEntity(EntityGraphicSetID entityID);
 
     const EditorEntityGraphicSet& getEntity(EntityGraphicSetID entityID);
+
+    /**
+     * Returns the entity graphic set with the given display name, or nullptr if
+     * there isn't one.
+     */
+    const EditorEntityGraphicSet* getEntity(std::string_view displayName) const;
+
+    /** Returns all entity graphic sets, ordered by numeric ID. */
+    const std::map<EntityGraphicSetID, EditorEntityGraphicSet>&
+        getEntityMap() const;
 
     // Entity graphic set properties.
     void setEntityDisplayName(EntityGraphicSetID graphicSetID,

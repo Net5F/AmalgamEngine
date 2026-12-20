@@ -306,5 +306,23 @@ bool EntityGraphicSetModel::graphicSetNameIsUnique(
     return isUnique;
 }
 
+const EditorEntityGraphicSet*
+    EntityGraphicSetModel::getEntity(std::string_view displayName) const
+{
+    for (const auto& [graphicSetID, graphicSet] : entityMap) {
+        if (graphicSet.displayName == displayName) {
+            return &graphicSet;
+        }
+    }
+
+    return nullptr;
+}
+
+const std::map<EntityGraphicSetID, EditorEntityGraphicSet>&
+    EntityGraphicSetModel::getEntityMap() const
+{
+    return entityMap;
+}
+
 } // End namespace ResourceImporter
 } // End namespace AM

@@ -344,5 +344,26 @@ bool IconModel::iconNameIsUnique(IconID iconID, const std::string& displayName)
     return isUnique;
 }
 
+const EditorIcon* IconModel::getIcon(std::string_view displayName) const
+{
+    for (const auto& [iconID, icon] : iconMap) {
+        if (icon.displayName == displayName) {
+            return &icon;
+        }
+    }
+
+    return nullptr;
+}
+
+const std::map<int, EditorIconSheet>& IconModel::getIconSheetMap() const
+{
+    return iconSheetMap;
+}
+
+const std::map<IconID, EditorIcon>& IconModel::getIconMap() const
+{
+    return iconMap;
+}
+
 } // End namespace ResourceImporter
 } // End namespace AM

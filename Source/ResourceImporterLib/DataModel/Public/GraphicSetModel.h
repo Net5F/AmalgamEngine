@@ -10,6 +10,7 @@
 #include "nlohmann/json_fwd.hpp"
 #include <map>
 #include <string>
+#include <string_view>
 
 namespace AM
 {
@@ -67,6 +68,22 @@ public:
     const EditorFloorGraphicSet& getFloor(FloorGraphicSetID floorID);
     const EditorWallGraphicSet& getWall(WallGraphicSetID wallID);
     const EditorObjectGraphicSet& getObject(ObjectGraphicSetID objectID);
+
+    /**
+     * Returns the graphic set with the given display name, or nullptr if there
+     * isn't one.
+     */
+    const EditorTerrainGraphicSet*
+        getTerrain(std::string_view displayName) const;
+    const EditorFloorGraphicSet* getFloor(std::string_view displayName) const;
+    const EditorWallGraphicSet* getWall(std::string_view displayName) const;
+    const EditorObjectGraphicSet* getObject(std::string_view displayName) const;
+
+    /** Returns all graphic sets of a type, ordered by numeric ID. */
+    const std::map<Uint16, EditorTerrainGraphicSet>& getTerrainMap() const;
+    const std::map<Uint16, EditorFloorGraphicSet>& getFloorMap() const;
+    const std::map<Uint16, EditorWallGraphicSet>& getWallMap() const;
+    const std::map<Uint16, EditorObjectGraphicSet>& getObjectMap() const;
 
     // Graphic set properties.
     void setGraphicSetDisplayName(GraphicSet::Type type, Uint16 graphicSetID,

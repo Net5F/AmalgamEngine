@@ -55,6 +55,9 @@ public:
     const EditorAnimation& getAnimation(AnimationID animationID) const;
     const EditorAnimation* getAnimation(std::string_view displayName) const;
 
+    /** Returns all animations, ordered by numeric ID. */
+    const std::map<AnimationID, EditorAnimation>& getAnimationMap() const;
+
     // Animation properties.
     // Note: We don't offer a setter for DisplayName because it should always
     //       be based on the sprite image filename.

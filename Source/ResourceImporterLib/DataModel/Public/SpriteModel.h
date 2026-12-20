@@ -5,10 +5,12 @@
 #include "SpriteSheetID.h"
 #include "BoundingBox.h"
 #include "IDPool.h"
+#include "HashTools.h"
 #include "entt/signal/sigh.hpp"
 #include "nlohmann/json_fwd.hpp"
 #include <map>
 #include <string>
+#include <string_view>
 
 struct SDL_Renderer;
 
@@ -93,6 +95,17 @@ public:
 
     const EditorSpriteSheet& getSpriteSheet(SpriteSheetID sheetID) const;
     const EditorSprite& getSprite(SpriteID spriteID) const;
+
+    /**
+     * Returns the sprite sheet/sprite with the given display name, or nullptr
+     * if there isn't one.
+     */
+    const EditorSpriteSheet* getSpriteSheet(std::string_view displayName) const;
+    const EditorSprite* getSprite(std::string_view displayName) const;
+
+    /** Returns all sprite sheets/sprites, ordered by numeric ID. */
+    const std::map<SpriteSheetID, EditorSpriteSheet>& getSpriteSheetMap() const;
+    const std::map<SpriteID, EditorSprite>& getSpriteMap() const;
 
     // Sprite sheet properties.
     void setSpriteSheetDisplayName(SpriteSheetID spriteSheetID,
@@ -203,10 +216,13 @@ private:
     std::map<SpriteID, EditorSprite> spriteMap;
 
     /** Maps sprite sheet names -> their ID. */
-    std::unordered_map<std::string, SpriteSheetID> spriteSheetNameMap;
+    std::unordered_map<std::string, SpriteSheetID, string_hash,
+                       std::equal_to<>>
+        spriteSheetNameMap;
 
     /** Maps sprite names -> their ID. */
-    std::unordered_map<std::string, SpriteID> spriteNameMap;
+    std::unordered_map<std::string, SpriteID, string_hash, std::equal_to<>>
+        spriteNameMap;
 
     /** Used for generating temporary sprite sheet IDs that are only used
         internally by this editor. */
