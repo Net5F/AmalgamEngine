@@ -15,7 +15,7 @@ std::string workStringID{};
 namespace AM
 {
 IconDataBase::IconDataBase(const nlohmann::json& resourceDataJson)
-: icons{}
+: icons{"icon"}
 , iconStringMap{}
 {
     // Parse the json structure to construct our icons.
@@ -40,10 +40,6 @@ const Icon& IconDataBase::getIcon(std::string_view stringID) const
 
 const Icon& IconDataBase::getIcon(IconID numericID) const
 {
-    if (!(icons.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting icon: %d", numericID);
-    }
-
     return icons.get(numericID);
 }
 

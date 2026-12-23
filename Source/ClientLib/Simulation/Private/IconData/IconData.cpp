@@ -30,14 +30,9 @@ const IconRenderData& IconData::getRenderData(std::string_view stringID) const
 
 const IconRenderData& IconData::getRenderData(IconID numericID) const
 {
-    // Note: Items may still refer to removed icons. LOG_ERROR stops debug
-    //       builds so it gets noticed, while release builds fall back to the
-    //       null icon's render data.
-    if (!(icons.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting icon render data: %d",
-                  numericID);
-    }
-
+    // Note: Items may still refer to removed icons. getIndex()'s LOG_ERROR
+    //       stops debug builds so it gets noticed, while release builds fall
+    //       back to the null icon's render data.
     return renderData[icons.getIndex(numericID)];
 }
 

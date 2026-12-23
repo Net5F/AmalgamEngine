@@ -4,6 +4,9 @@
 #include <vector>
 #include <span>
 #include <cstddef>
+#include <string>
+#include <string_view>
+#include <unordered_set>
 #include <utility>
 
 namespace AM
@@ -17,12 +20,17 @@ namespace AM
  * An ID -> index table ("sparse") maps each ID to its entry's index. Unused
  * and out-of-range IDs map to index 0, so they resolve to the null entry.
  *
+ * Looking up a stale ID (e.g. one that refers to a removed resource) logs an
+ * error. Each stale ID is only logged once, since the same lookup may happen
+ * every frame. The null ID never logs an error.
+ *
  * Lookups are two array indexes, and iterating getAll() only visits real
  * entries, without any filler for unused IDs.
  *
  * Note: References to entries stay valid for as long as the store does,
  *       unless reset() is called. reset() reserves space for every entry up
  *       front, so adding never reallocates.
+ * Note: Lookups aren't thread-safe, since they track which IDs were logged.
  *
  * @tparam T The type of resource to store.
  * @tparam IDType The numeric ID type. Also used as the index type, since
@@ -32,6 +40,18 @@ template<typename T, typename IDType>
 class ResourceStore
 {
 public:
+    /**
+     * @param inTypeName The resource type's name, for error messages, e.g.
+     *                   "sprite".
+     */
+    explicit ResourceStore(std::string_view inTypeName)
+    : typeName{inTypeName}
+    , entries{}
+    , indices{}
+    , reportedIDs{}
+    {
+    }
+
     /**
      * Clears the store, then adds the null entry and reserves space for the
      * given number of entries.
@@ -48,6 +68,8 @@ public:
         entries.push_back(std::move(nullEntry));
 
         indices.assign(static_cast<std::size_t>(maxID) + 1, 0);
+
+        reportedIDs.clear();
     }
 
     /**
@@ -79,31 +101,35 @@ public:
     }
 
     /**
-     * Returns true if the given ID is the null ID (0) or belongs to an entry.
-     *
-     * Use this to catch stale IDs (e.g. referring to a removed resource):
-     * get() quietly returns the null entry for them.
-     */
-    bool isKnownID(IDType id) const
-    {
-        return ((id == 0) || (getIndex(id) != 0));
-    }
-
-    /**
      * Returns the index of the entry with the given ID, or 0 (the null
      * entry's index) if the ID is unused or out of range.
+     *
+     * Logs an error if the ID is stale (see class comment).
      *
      * Useful for storing additional data in a parallel vector (see
      * getEntryCount()).
      */
     std::size_t getIndex(IDType id) const
     {
-        return ((id < indices.size()) ? indices[id] : 0);
+        std::size_t index{0};
+        if (id < indices.size()) {
+            index = indices[id];
+        }
+
+        // If the ID is stale and we haven't logged it yet, log it.
+        if ((index == 0) && (id != 0) && reportedIDs.insert(id).second) {
+            LOG_ERROR("Invalid numeric ID while getting %s: %u",
+                      typeName.c_str(), static_cast<unsigned int>(id));
+        }
+
+        return index;
     }
 
     /**
      * Returns the entry with the given ID, or the null entry if the ID is
      * unused or out of range.
+     *
+     * Logs an error if the ID is stale (see class comment).
      */
     const T& get(IDType id) const { return entries[getIndex(id)]; }
 
@@ -131,11 +157,18 @@ public:
     std::size_t getEntryCount() const { return entries.size(); }
 
 private:
+    /** The resource type's name, for error messages. */
+    std::string typeName;
+
     /** The entries, with the null entry at index 0. */
     std::vector<T> entries;
 
     /** Maps each ID to its entry's index in entries. Unused IDs map to 0. */
     std::vector<IDType> indices;
+
+    /** The stale IDs that we've already logged. Mutable so that const lookups
+        can use it. */
+    mutable std::unordered_set<IDType> reportedIDs;
 };
 
 } // End namespace AM

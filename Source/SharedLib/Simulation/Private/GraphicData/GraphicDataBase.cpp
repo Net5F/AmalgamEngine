@@ -63,17 +63,20 @@ namespace AM
 {
 
 GraphicDataBase::GraphicDataBase(const nlohmann::json& resourceDataJson)
-: sprites{}
-, animations{}
-, terrainGraphicSets{}
-, floorGraphicSets{}
-, wallGraphicSets{}
-, objectGraphicSets{}
+: sprites{"sprite"}
+, animations{"animation"}
+, terrainGraphicSets{"terrain graphic set"}
+, floorGraphicSets{"floor graphic set"}
+, wallGraphicSets{"wall graphic set"}
+, objectGraphicSets{"object graphic set"}
+, entityGraphicSets{"entity graphic set"}
 , spriteStringMap{}
+, animationStringMap{}
 , terrainGraphicSetStringMap{}
 , floorGraphicSetStringMap{}
 , wallGraphicSetStringMap{}
 , objectGraphicSetStringMap{}
+, entityGraphicSetStringMap{}
 {
     // Parse the json structure to construct our sprites and animations.
     parseJson(resourceDataJson);
@@ -97,10 +100,6 @@ const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
 
 const Sprite& GraphicDataBase::getSprite(SpriteID numericID) const
 {
-    if (!(sprites.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting sprite: %d", numericID);
-    }
-
     return sprites.get(numericID);
 }
 
@@ -122,10 +121,6 @@ const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
 
 const Animation& GraphicDataBase::getAnimation(AnimationID numericID) const
 {
-    if (!(animations.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting animation: %d", numericID);
-    }
-
     return animations.get(numericID);
 }
 
@@ -216,55 +211,30 @@ const EntityGraphicSet&
 const TerrainGraphicSet&
     GraphicDataBase::getTerrainGraphicSet(TerrainGraphicSetID numericID) const
 {
-    if (!(terrainGraphicSets.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
-                  numericID);
-    }
-
     return terrainGraphicSets.get(numericID);
 }
 
 const FloorGraphicSet&
     GraphicDataBase::getFloorGraphicSet(FloorGraphicSetID numericID) const
 {
-    if (!(floorGraphicSets.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
-                  numericID);
-    }
-
     return floorGraphicSets.get(numericID);
 }
 
 const WallGraphicSet&
     GraphicDataBase::getWallGraphicSet(WallGraphicSetID numericID) const
 {
-    if (!(wallGraphicSets.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
-                  numericID);
-    }
-
     return wallGraphicSets.get(numericID);
 }
 
 const ObjectGraphicSet&
     GraphicDataBase::getObjectGraphicSet(ObjectGraphicSetID numericID) const
 {
-    if (!(objectGraphicSets.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
-                  numericID);
-    }
-
     return objectGraphicSets.get(numericID);
 }
 
 const EntityGraphicSet&
     GraphicDataBase::getEntityGraphicSet(EntityGraphicSetID numericID) const
 {
-    if (!(entityGraphicSets.isKnownID(numericID))) {
-        LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
-                  numericID);
-    }
-
     return entityGraphicSets.get(numericID);
 }
 
