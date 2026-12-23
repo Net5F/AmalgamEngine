@@ -97,7 +97,7 @@ const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
 
 const Sprite& GraphicDataBase::getSprite(SpriteID numericID) const
 {
-    if (!(sprites.isInRange(numericID))) {
+    if (!(sprites.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting sprite: %d", numericID);
     }
 
@@ -122,7 +122,7 @@ const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
 
 const Animation& GraphicDataBase::getAnimation(AnimationID numericID) const
 {
-    if (!(animations.isInRange(numericID))) {
+    if (!(animations.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting animation: %d", numericID);
     }
 
@@ -216,7 +216,7 @@ const EntityGraphicSet&
 const TerrainGraphicSet&
     GraphicDataBase::getTerrainGraphicSet(TerrainGraphicSetID numericID) const
 {
-    if (!(terrainGraphicSets.isInRange(numericID))) {
+    if (!(terrainGraphicSets.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
     }
@@ -227,7 +227,7 @@ const TerrainGraphicSet&
 const FloorGraphicSet&
     GraphicDataBase::getFloorGraphicSet(FloorGraphicSetID numericID) const
 {
-    if (!(floorGraphicSets.isInRange(numericID))) {
+    if (!(floorGraphicSets.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
     }
@@ -238,7 +238,7 @@ const FloorGraphicSet&
 const WallGraphicSet&
     GraphicDataBase::getWallGraphicSet(WallGraphicSetID numericID) const
 {
-    if (!(wallGraphicSets.isInRange(numericID))) {
+    if (!(wallGraphicSets.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
     }
@@ -249,7 +249,7 @@ const WallGraphicSet&
 const ObjectGraphicSet&
     GraphicDataBase::getObjectGraphicSet(ObjectGraphicSetID numericID) const
 {
-    if (!(objectGraphicSets.isInRange(numericID))) {
+    if (!(objectGraphicSets.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
     }
@@ -260,7 +260,7 @@ const ObjectGraphicSet&
 const EntityGraphicSet&
     GraphicDataBase::getEntityGraphicSet(EntityGraphicSetID numericID) const
 {
-    if (!(entityGraphicSets.isInRange(numericID))) {
+    if (!(entityGraphicSets.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
     }

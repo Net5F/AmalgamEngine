@@ -40,7 +40,7 @@ const Icon& IconDataBase::getIcon(std::string_view stringID) const
 
 const Icon& IconDataBase::getIcon(IconID numericID) const
 {
-    if (!(icons.isInRange(numericID))) {
+    if (!(icons.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting icon: %d", numericID);
     }
 

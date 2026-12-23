@@ -79,10 +79,15 @@ public:
     }
 
     /**
-     * Returns true if the given ID is within the range of IDs that this store
-     * was reset() with. The ID may still be unused.
+     * Returns true if the given ID is the null ID (0) or belongs to an entry.
+     *
+     * Use this to catch stale IDs (e.g. referring to a removed resource):
+     * get() quietly returns the null entry for them.
      */
-    bool isInRange(IDType id) const { return (id < indices.size()); }
+    bool isKnownID(IDType id) const
+    {
+        return ((id == 0) || (getIndex(id) != 0));
+    }
 
     /**
      * Returns the index of the entry with the given ID, or 0 (the null
@@ -93,7 +98,7 @@ public:
      */
     std::size_t getIndex(IDType id) const
     {
-        return (isInRange(id) ? indices[id] : 0);
+        return ((id < indices.size()) ? indices[id] : 0);
     }
 
     /**

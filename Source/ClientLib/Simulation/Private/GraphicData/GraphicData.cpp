@@ -21,7 +21,7 @@ GraphicData::GraphicData(const nlohmann::json& resourceDataJson,
 const SpriteRenderData&
     GraphicData::getSpriteRenderData(SpriteID numericID) const
 {
-    if (!(sprites.isInRange(numericID))) {
+    if (!(sprites.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting sprite render data: %d",
                   numericID);
     }
@@ -32,7 +32,7 @@ const SpriteRenderData&
 const AnimationRenderData&
     GraphicData::getAnimationRenderData(AnimationID numericID) const
 {
-    if (!(animations.isInRange(numericID))) {
+    if (!(animations.isKnownID(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting animation render data: %d",
                   numericID);
     }
