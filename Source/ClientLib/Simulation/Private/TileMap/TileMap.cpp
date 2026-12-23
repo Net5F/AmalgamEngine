@@ -31,7 +31,7 @@ TileMap::TileMap(const GraphicData& inGraphicData,
         setMapSize(1, 1, 1);
 
         // If we have any terrain graphic sets, fill the map with the first one.
-        const std::vector<TerrainGraphicSet>& terrainGraphicSets{
+        std::span<const TerrainGraphicSet> terrainGraphicSets{
             graphicData.getAllTerrainGraphicSets()};
         if (terrainGraphicSets.size() > 0) {
             const TerrainGraphicSet& terrainGraphicSet{terrainGraphicSets[0]};

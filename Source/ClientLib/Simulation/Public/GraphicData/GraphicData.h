@@ -92,12 +92,12 @@ private:
      */
     void parseAnimation(const nlohmann::json& animationJson);
 
-    /** The loaded rendering data for each sprite, indexed by their numeric
-        IDs */
+    /** The loaded rendering data for each sprite. Parallel to the base
+        class's sprites store: index with sprites.getIndex(numericID). */
     std::vector<SpriteRenderData> spriteRenderData;
 
-    /** The loaded rendering data for each animation, indexed by their numeric
-        IDs */
+    /** The loaded rendering data for each animation. Parallel to the base
+        class's animations store: index with animations.getIndex(numericID). */
     std::vector<AnimationRenderData> animationRenderData;
 };
 

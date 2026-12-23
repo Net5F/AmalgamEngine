@@ -65,6 +65,7 @@ target_sources(SharedLib
         Public/Ray.h
         Public/ReplicatedComponent.h
         Public/ResourceData.h
+        Public/ResourceStore.h
         Public/Vector3.h
         Public/CastableData/AVEntity.h
         Public/CastableData/Castable.h

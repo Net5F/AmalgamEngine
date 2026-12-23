@@ -30,21 +30,25 @@ const IconRenderData& IconData::getRenderData(std::string_view stringID) const
 
 const IconRenderData& IconData::getRenderData(IconID numericID) const
 {
-    if (numericID >= renderData.size()) {
-        LOG_FATAL("Invalid numeric ID while getting icon render data: %d",
+    // Note: Items may still refer to removed icons, so we return the null
+    //       icon's render data instead of erroring.
+    if (!(icons.isInRange(numericID))) {
+        LOG_ERROR("Invalid numeric ID while getting icon render data: %d",
                   numericID);
     }
 
-    return renderData[numericID];
+    return renderData[icons.getIndex(numericID)];
 }
 
 void IconData::parseJson(const nlohmann::json& json)
 {
     // Parse the json and catch any parsing errors.
     try {
-        // Add the null icon, giving it our engine-default texture.
-        renderData.emplace_back(Paths::TEXTURE_DIR + "Defaults/Icon.png",
-                                SDL_FRect{0, 0, 64, 64});
+        // Size our vector to run parallel to the base class's icons store,
+        // and give the null icon (index 0) our engine-default texture.
+        renderData.resize(icons.getEntryCount());
+        renderData[0] = IconRenderData{Paths::TEXTURE_DIR + "Defaults/Icon.png",
+                                       SDL_FRect{0, 0, 64, 64}};
 
         // Parse every icon sheet in the json.
         for (auto& sheetJson : json["iconSheets"].items()) {
@@ -66,8 +70,9 @@ void IconData::parseJson(const nlohmann::json& json)
 void IconData::parseIcon(const nlohmann::json& iconJson,
                          const std::string& iconSheetRelPath)
 {
-    // Add the render data to the renderData vector.
-    IconRenderData& iconRenderData{renderData.emplace_back()};
+    // Add the render data to the renderData vector, at its icon's index.
+    IconID numericID{iconJson.at("numericID")};
+    IconRenderData& iconRenderData{renderData[icons.getIndex(numericID)]};
 
     // Add the parent icon sheet's path and texture.
     iconRenderData.iconSheetRelPath = iconSheetRelPath;

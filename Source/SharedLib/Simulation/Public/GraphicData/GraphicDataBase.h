@@ -5,8 +5,10 @@
 #include "GraphicRef.h"
 #include "GraphicSets.h"
 #include "GraphicID.h"
+#include "GraphicSetIDs.h"
+#include "ResourceStore.h"
 #include "nlohmann/json_fwd.hpp"
-#include <vector>
+#include <span>
 #include <unordered_map>
 #include <string>
 #include <string_view>
@@ -96,24 +98,24 @@ public:
         getEntityGraphicSet(EntityGraphicSetID numericID) const;
 
     /**
-     * Returns a reference to a vector containing all the sprites.
+     * Returns all of the sprites, not including the null sprite.
      */
-    const std::vector<Sprite>& getAllSprites() const;
+    std::span<const Sprite> getAllSprites() const;
 
     /**
-     * Returns a reference to a vector containing all the graphic sets of a
-     * particular type.
+     * Returns all of the graphic sets of a particular type, not including the
+     * null set.
      */
-    const std::vector<TerrainGraphicSet>& getAllTerrainGraphicSets() const;
-    const std::vector<FloorGraphicSet>& getAllFloorGraphicSets() const;
-    const std::vector<WallGraphicSet>& getAllWallGraphicSets() const;
-    const std::vector<ObjectGraphicSet>& getAllObjectGraphicSets() const;
-    const std::vector<EntityGraphicSet>& getAllEntityGraphicSets() const;
+    std::span<const TerrainGraphicSet> getAllTerrainGraphicSets() const;
+    std::span<const FloorGraphicSet> getAllFloorGraphicSets() const;
+    std::span<const WallGraphicSet> getAllWallGraphicSets() const;
+    std::span<const ObjectGraphicSet> getAllObjectGraphicSets() const;
+    std::span<const EntityGraphicSet> getAllEntityGraphicSets() const;
 
 protected:
     /**
-     * Parses the given json, constructing sprites and pushing them into the
-     * sprites vector.
+     * Parses the given json, constructing the sprites, animations, and
+     * graphic sets.
      *
      * @param json The json to parse. Must be loaded from a valid
      *             ResourceData.json.
@@ -121,14 +123,8 @@ protected:
     void parseJson(const nlohmann::json& json);
 
     /**
-     * Resizes the vectors to fit the graphics and graphic sets in the given
-     * json.
-     */
-    void resizeVectors(const nlohmann::json& json);
-
-    /**
      * Parses the given sprite json and adds the resulting sprite to the
-     * sprites vector.
+     * sprites store.
 
      * @param spriteJson The json to parse. Must be a valid sprite section
      *                   from ResourceData.json.
@@ -137,7 +133,7 @@ protected:
 
     /**
      * Parses the given animation json and adds the resulting animation to the
-     * animations vector.
+     * animations store.
 
      * @param animationJson The json to parse. Must be a valid animation section
      *                      from ResourceData.json.
@@ -146,7 +142,7 @@ protected:
 
     /**
      * Parses the given graphic set json and adds the resulting graphic set to
-     * the appropriate vector.
+     * the appropriate store.
      *
      * @param graphicSetJson The json to parse. Must be a valid graphic set
      *                       section from ResourceData.json, for the appropriate
@@ -158,19 +154,19 @@ protected:
     void parseObjectGraphicSet(const nlohmann::json& graphicSetJson);
     void parseEntityGraphicSet(const nlohmann::json& graphicSetJson);
 
-    /** The loaded sprites, indexed by their numeric IDs. */
-    std::vector<Sprite> sprites;
+    /** The loaded sprites, looked up by their numeric IDs. */
+    ResourceStore<Sprite, SpriteID> sprites;
 
-    /** The loaded animations, indexed by their numeric IDs. */
-    std::vector<Animation> animations;
+    /** The loaded animations, looked up by their numeric IDs. */
+    ResourceStore<Animation, AnimationID> animations;
 
-    /** The loaded graphic sets of each type. These are indexed by the set
-        type's numeric IDs. (Each sprite set type has a unique ID space.) */
-    std::vector<TerrainGraphicSet> terrainGraphicSets;
-    std::vector<FloorGraphicSet> floorGraphicSets;
-    std::vector<WallGraphicSet> wallGraphicSets;
-    std::vector<ObjectGraphicSet> objectGraphicSets;
-    std::vector<EntityGraphicSet> entityGraphicSets;
+    /** The loaded graphic sets of each type, looked up by the set type's
+        numeric IDs. (Each graphic set type has a unique ID space.) */
+    ResourceStore<TerrainGraphicSet, TerrainGraphicSetID> terrainGraphicSets;
+    ResourceStore<FloorGraphicSet, FloorGraphicSetID> floorGraphicSets;
+    ResourceStore<WallGraphicSet, WallGraphicSetID> wallGraphicSets;
+    ResourceStore<ObjectGraphicSet, ObjectGraphicSetID> objectGraphicSets;
+    ResourceStore<EntityGraphicSet, EntityGraphicSetID> entityGraphicSets;
 
     /** A map for easily looking up sprites by their string ID. */
     std::unordered_map<std::string, const Sprite*> spriteStringMap;

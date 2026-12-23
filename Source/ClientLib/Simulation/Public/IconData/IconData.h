@@ -64,8 +64,8 @@ private:
     void parseIcon(const nlohmann::json& iconJson,
                    const std::string& iconSheetRelPath);
 
-    /** The loaded rendering data for each icon, indexed by their numeric
-        IDs */
+    /** The loaded rendering data for each icon. Parallel to the base class's
+        icons store: index with icons.getIndex(numericID). */
     std::vector<IconRenderData> renderData;
 };
 

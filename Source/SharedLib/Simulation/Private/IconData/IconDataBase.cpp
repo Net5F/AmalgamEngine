@@ -3,6 +3,7 @@
 #include "Paths.h"
 #include "Log.h"
 #include "nlohmann/json.hpp"
+#include <algorithm>
 
 namespace
 {
@@ -31,7 +32,7 @@ const Icon& IconDataBase::getIcon(std::string_view stringID) const
     if (it == iconStringMap.end()) {
         LOG_ERROR("Failed to find icon with string ID: %s",
                   workStringID.c_str());
-        return icons[0];
+        return icons.getNull();
     }
 
     return *(it->second);
@@ -39,28 +40,37 @@ const Icon& IconDataBase::getIcon(std::string_view stringID) const
 
 const Icon& IconDataBase::getIcon(IconID numericID) const
 {
-    if (numericID >= icons.size()) {
+    if (!(icons.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting icon: %d", numericID);
-        return icons[0];
     }
 
-    return icons[numericID];
+    return icons.get(numericID);
 }
 
-const std::vector<Icon>& IconDataBase::getAllIcons() const
+std::span<const Icon> IconDataBase::getAllIcons() const
 {
-    return icons;
+    return icons.getAll();
 }
 
 void IconDataBase::parseJson(const nlohmann::json& json)
 {
-    // Add the null icon.
-    icons.emplace_back("Null", "null", NULL_ICON_ID);
-
     // Parse the json and catch any parsing errors.
     try {
+        // Count the icons and find the max ID, so the store can reserve space.
+        const nlohmann::json& iconSheetsJson{json.at("iconSheets")};
+        std::size_t iconCount{0};
+        IconID maxIconID{NULL_ICON_ID};
+        for (auto& sheetJson : iconSheetsJson.items()) {
+            for (auto& iconJson : sheetJson.value().at("icons").items()) {
+                IconID iconID{iconJson.value().at("numericID").get<IconID>()};
+                maxIconID = std::max(maxIconID, iconID);
+                iconCount++;
+            }
+        }
+        icons.reset(Icon("Null", "null", NULL_ICON_ID), iconCount, maxIconID);
+
         // Iterate every icon sheet and add all of their icons.
-        for (auto& sheetJson : json.at("iconSheets").items()) {
+        for (auto& sheetJson : iconSheetsJson.items()) {
             for (auto& iconJson : sheetJson.value().at("icons").items()) {
                 // Parse the icon's data and add it to our containers.
                 parseIcon(iconJson.value());
@@ -71,19 +81,21 @@ void IconDataBase::parseJson(const nlohmann::json& json)
                   e.what());
     }
 
-    // Add everything to the associated maps.
-    for (const Icon& icon : icons) {
-        iconStringMap.emplace(icon.stringID, &icons[icon.numericID]);
+    // Add everything (including the null icon) to the string ID map.
+    iconStringMap.emplace(icons.getNull().stringID, &(icons.getNull()));
+    for (const Icon& icon : icons.getAll()) {
+        iconStringMap.emplace(icon.stringID, &icon);
     }
 }
 
 void IconDataBase::parseIcon(const nlohmann::json& iconJson)
 {
-    // Add the icon to the icons vector.
-    Icon& icon{icons.emplace_back()};
+    // Add the icon to the icons store.
+    IconID numericID{iconJson.at("numericID")};
+    Icon& icon{icons.add(numericID, Icon{})};
 
     // Add the display name and IDs.
-    icon.numericID = iconJson.at("numericID");
+    icon.numericID = numericID;
     icon.displayName = iconJson.at("displayName").get<std::string>();
     icon.stringID = iconJson.at("stringID").get<std::string>();
 }

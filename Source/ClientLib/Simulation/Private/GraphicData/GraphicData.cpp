@@ -21,37 +21,35 @@ GraphicData::GraphicData(const nlohmann::json& resourceDataJson,
 const SpriteRenderData&
     GraphicData::getSpriteRenderData(SpriteID numericID) const
 {
-    if (numericID >= spriteRenderData.size()) {
+    if (!(sprites.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting sprite render data: %d",
                   numericID);
-        return spriteRenderData[0];
     }
 
-    return spriteRenderData[numericID];
+    return spriteRenderData[sprites.getIndex(numericID)];
 }
 
 const AnimationRenderData&
     GraphicData::getAnimationRenderData(AnimationID numericID) const
 {
-    if (numericID >= animationRenderData.size()) {
+    if (!(animations.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting animation render data: %d",
                   numericID);
-        return animationRenderData[0];
     }
 
-    return animationRenderData[numericID];
+    return animationRenderData[animations.getIndex(numericID)];
 }
 
 void GraphicData::parseJson(const nlohmann::json& json, AssetCache& assetCache)
 {
-    // Add the null sprite.
-    spriteRenderData.emplace_back();
-
     // Parse the json and catch any parsing errors.
     try {
-        // Resize our vectors.
-        spriteRenderData.resize(sprites.size());
-        animationRenderData.resize(animations.size());
+        // Size our vectors to run parallel to the base class's sprite and
+        // animation stores (index 0 is the null graphic's render data).
+        // Note: If a sprite's sheet fails to load, its render data is left
+        //       default (the same as the null sprite's).
+        spriteRenderData.resize(sprites.getEntryCount());
+        animationRenderData.resize(animations.getEntryCount());
 
         // Parse every sprite sheet in the json.
         std::string texturePath{};
@@ -95,7 +93,7 @@ void GraphicData::parseSprite(const nlohmann::json& spriteJson,
     SpriteID numericID{spriteJson.at("numericID")};
 
     // Add the parent sprite sheet's path and texture.
-    SpriteRenderData& renderData{spriteRenderData[numericID]};
+    SpriteRenderData& renderData{spriteRenderData[sprites.getIndex(numericID)]};
     renderData.spriteSheetRelPath = spriteSheetRelPath;
     renderData.texture = texture;
 
@@ -119,7 +117,8 @@ void GraphicData::parseAnimation(const nlohmann::json& animationJson)
     AnimationID numericID{animationJson.at("numericID")};
 
     // Add the entity alignment anchor.
-    AnimationRenderData& renderData{animationRenderData[numericID]};
+    AnimationRenderData& renderData{
+        animationRenderData[animations.getIndex(numericID)]};
     if (animationJson.contains("entityAlignmentAnchor")) {
         renderData.entityAlignmentAnchor
             = {animationJson.at("entityAlignmentAnchor").at("x"),

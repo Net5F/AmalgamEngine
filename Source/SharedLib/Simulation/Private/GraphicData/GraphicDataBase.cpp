@@ -4,6 +4,8 @@
 #include "Log.h"
 #include "AMAssert.h"
 #include "nlohmann/json.hpp"
+#include <algorithm>
+#include <utility>
 
 namespace detail
 {
@@ -37,6 +39,24 @@ constexpr auto constructAndFillArray(T&& x)
 /** A scratch buffer used while processing string IDs.
     Must be file-local so it can be accessed by const functions. */
 std::string workStringID{};
+
+/**
+ * Returns the number of resources in the given json array, and the highest
+ * numeric ID among them (0 if there are none).
+ */
+template<typename IDType>
+std::pair<std::size_t, IDType>
+    getCountAndMaxID(const nlohmann::json& resourcesJson)
+{
+    std::size_t count{0};
+    IDType maxID{0};
+    for (auto& resourceJson : resourcesJson.items()) {
+        IDType id{resourceJson.value().at("numericID").get<IDType>()};
+        maxID = std::max(maxID, id);
+        count++;
+    }
+    return {count, maxID};
+}
 } // namespace
 
 namespace AM
@@ -69,7 +89,7 @@ const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
     if (it == spriteStringMap.end()) {
         LOG_ERROR("Failed to find sprite with string ID: %s",
                   workStringID.c_str());
-        return sprites[0];
+        return sprites.getNull();
     }
 
     return *(it->second);
@@ -77,12 +97,11 @@ const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
 
 const Sprite& GraphicDataBase::getSprite(SpriteID numericID) const
 {
-    if (numericID >= sprites.size()) {
+    if (!(sprites.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting sprite: %d", numericID);
-        return sprites[0];
     }
 
-    return sprites[numericID];
+    return sprites.get(numericID);
 }
 
 const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
@@ -95,7 +114,7 @@ const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
     if (it == animationStringMap.end()) {
         LOG_ERROR("Failed to find animation with string ID: %s",
                   workStringID.c_str());
-        return animations[0];
+        return animations.getNull();
     }
 
     return *(it->second);
@@ -103,12 +122,11 @@ const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
 
 const Animation& GraphicDataBase::getAnimation(AnimationID numericID) const
 {
-    if (numericID >= animations.size()) {
+    if (!(animations.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting animation: %d", numericID);
-        return animations[0];
     }
 
-    return animations[numericID];
+    return animations.get(numericID);
 }
 
 GraphicRef GraphicDataBase::getGraphic(GraphicID numericID) const
@@ -131,7 +149,7 @@ const TerrainGraphicSet&
     if (it == terrainGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: %s",
                   workStringID.c_str());
-        return terrainGraphicSets[0];
+        return terrainGraphicSets.getNull();
     }
 
     return *(it->second);
@@ -147,7 +165,7 @@ const FloorGraphicSet&
     if (it == floorGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: %s",
                   workStringID.c_str());
-        return floorGraphicSets[0];
+        return floorGraphicSets.getNull();
     }
 
     return *(it->second);
@@ -161,7 +179,7 @@ const WallGraphicSet&
     if (it == wallGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: %s",
                   workStringID.c_str());
-        return wallGraphicSets[0];
+        return wallGraphicSets.getNull();
     }
 
     return *(it->second);
@@ -175,7 +193,7 @@ const ObjectGraphicSet&
     if (it == objectGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: %s",
                   workStringID.c_str());
-        return objectGraphicSets[0];
+        return objectGraphicSets.getNull();
     }
 
     return *(it->second);
@@ -189,7 +207,7 @@ const EntityGraphicSet&
     if (it == entityGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: %s",
                   workStringID.c_str());
-        return entityGraphicSets[0];
+        return entityGraphicSets.getNull();
     }
 
     return *(it->second);
@@ -198,151 +216,197 @@ const EntityGraphicSet&
 const TerrainGraphicSet&
     GraphicDataBase::getTerrainGraphicSet(TerrainGraphicSetID numericID) const
 {
-    if (numericID >= terrainGraphicSets.size()) {
+    if (!(terrainGraphicSets.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
-        return terrainGraphicSets[0];
     }
 
-    return terrainGraphicSets[numericID];
+    return terrainGraphicSets.get(numericID);
 }
 
 const FloorGraphicSet&
     GraphicDataBase::getFloorGraphicSet(FloorGraphicSetID numericID) const
 {
-    if (numericID >= floorGraphicSets.size()) {
+    if (!(floorGraphicSets.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
-        return floorGraphicSets[0];
     }
 
-    return floorGraphicSets[numericID];
+    return floorGraphicSets.get(numericID);
 }
 
 const WallGraphicSet&
     GraphicDataBase::getWallGraphicSet(WallGraphicSetID numericID) const
 {
-    if (numericID >= wallGraphicSets.size()) {
+    if (!(wallGraphicSets.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
-        return wallGraphicSets[0];
     }
 
-    return wallGraphicSets[numericID];
+    return wallGraphicSets.get(numericID);
 }
 
 const ObjectGraphicSet&
     GraphicDataBase::getObjectGraphicSet(ObjectGraphicSetID numericID) const
 {
-    if (numericID >= objectGraphicSets.size()) {
+    if (!(objectGraphicSets.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
-        return objectGraphicSets[0];
     }
 
-    return objectGraphicSets[numericID];
+    return objectGraphicSets.get(numericID);
 }
 
 const EntityGraphicSet&
     GraphicDataBase::getEntityGraphicSet(EntityGraphicSetID numericID) const
 {
-    if (numericID >= entityGraphicSets.size()) {
+    if (!(entityGraphicSets.isInRange(numericID))) {
         LOG_ERROR("Invalid numeric ID while getting graphic set: %d",
                   numericID);
-        return entityGraphicSets[0];
     }
 
-    return entityGraphicSets[numericID];
+    return entityGraphicSets.get(numericID);
 }
 
-const std::vector<Sprite>& GraphicDataBase::getAllSprites() const
+std::span<const Sprite> GraphicDataBase::getAllSprites() const
 {
-    return sprites;
+    return sprites.getAll();
 }
 
-const std::vector<TerrainGraphicSet>&
+std::span<const TerrainGraphicSet>
     GraphicDataBase::getAllTerrainGraphicSets() const
 {
-    return terrainGraphicSets;
+    return terrainGraphicSets.getAll();
 }
 
-const std::vector<FloorGraphicSet>&
-    GraphicDataBase::getAllFloorGraphicSets() const
+std::span<const FloorGraphicSet> GraphicDataBase::getAllFloorGraphicSets() const
 {
-    return floorGraphicSets;
+    return floorGraphicSets.getAll();
 }
 
-const std::vector<WallGraphicSet>&
-    GraphicDataBase::getAllWallGraphicSets() const
+std::span<const WallGraphicSet> GraphicDataBase::getAllWallGraphicSets() const
 {
-    return wallGraphicSets;
+    return wallGraphicSets.getAll();
 }
 
-const std::vector<ObjectGraphicSet>&
+std::span<const ObjectGraphicSet>
     GraphicDataBase::getAllObjectGraphicSets() const
 {
-    return objectGraphicSets;
+    return objectGraphicSets.getAll();
 }
 
-const std::vector<EntityGraphicSet>&
+std::span<const EntityGraphicSet>
     GraphicDataBase::getAllEntityGraphicSets() const
 {
-    return entityGraphicSets;
+    return entityGraphicSets.getAll();
 }
 
 void GraphicDataBase::parseJson(const nlohmann::json& json)
 {
-    // Add the null sprite, animation, and graphic sets.
-    GraphicRef nullSprite{sprites.emplace_back("Null", "null", NULL_SPRITE_ID)};
-    animations.emplace_back("Null", "null", NULL_ANIMATION_ID);
-    terrainGraphicSets.emplace_back(
-        GraphicSet{"Null", "null", NULL_TERRAIN_GRAPHIC_SET_ID},
-        constructAndFillArray<Terrain::Height::Count>(nullSprite));
-    floorGraphicSets.emplace_back(
-        GraphicSet{"Null", "null", NULL_FLOOR_GRAPHIC_SET_ID},
-        constructAndFillArray<FloorGraphicSet::VARIATION_COUNT>(nullSprite));
-    wallGraphicSets.emplace_back(
-        GraphicSet{"Null", "null", NULL_WALL_GRAPHIC_SET_ID},
-        constructAndFillArray<Wall::Type::Count>(nullSprite));
-    objectGraphicSets.emplace_back(
-        GraphicSet{"Null", "null", NULL_OBJECT_GRAPHIC_SET_ID},
-        constructAndFillArray<ObjectGraphicSet::VARIATION_COUNT>(nullSprite));
-    entityGraphicSets.emplace_back(
-        GraphicSet{"Null", "null", NULL_ENTITY_GRAPHIC_SET_ID});
-
     // Parse the json and catch any parsing errors.
+    // Note: Each category is fully added before the next one is parsed, since
+    //       later categories hold references into earlier ones (e.g. graphic
+    //       sets reference sprites). Each store reserves space for all of its
+    //       entries up front, so those references stay valid.
     try {
-        // Resize the vectors to fit everything in the json.
-        resizeVectors(json);
-
-        // Iterate every sprite sheet and add all of their sprites.
+        // Add every sprite.
+        std::size_t spriteCount{0};
+        SpriteID maxSpriteID{NULL_SPRITE_ID};
+        for (auto& sheetJson : json.at("spriteSheets").items()) {
+            auto [sheetSpriteCount, sheetMaxSpriteID]{
+                getCountAndMaxID<SpriteID>(sheetJson.value().at("sprites"))};
+            spriteCount += sheetSpriteCount;
+            maxSpriteID = std::max(maxSpriteID, sheetMaxSpriteID);
+        }
+        sprites.reset(Sprite("Null", "null", NULL_SPRITE_ID), spriteCount,
+                      maxSpriteID);
         for (auto& sheetJson : json.at("spriteSheets").items()) {
             for (auto& spriteJson : sheetJson.value().at("sprites").items()) {
-                // Parse the sprite's data and add it to our containers.
                 parseSprite(spriteJson.value());
             }
         }
 
         // Add every animation.
-        for (auto& animationJson : json.at("animations").items()) {
+        const nlohmann::json& animationsJson{json.at("animations")};
+        auto [animationCount,
+              maxAnimationID]{getCountAndMaxID<AnimationID>(animationsJson)};
+        animations.reset(Animation("Null", "null", NULL_ANIMATION_ID),
+                         animationCount, maxAnimationID);
+        for (auto& animationJson : animationsJson.items()) {
             parseAnimation(animationJson.value());
         }
 
         // Add each type of graphic set.
-        for (auto& terrainJson : json.at("terrain").items()) {
-            parseTerrainGraphicSet(terrainJson.value());
+        // Note: The null sets need constructAndFillArray() because GraphicRef
+        //       has no default constructor (it must always be valid).
+        GraphicRef nullSprite{sprites.getNull()};
+
+        const nlohmann::json& terrainJson{json.at("terrain")};
+        auto [terrainCount,
+              maxTerrainID]{getCountAndMaxID<TerrainGraphicSetID>(terrainJson)};
+        terrainGraphicSets.reset(
+            TerrainGraphicSet(
+                GraphicSet{"Null", "null", NULL_TERRAIN_GRAPHIC_SET_ID},
+                constructAndFillArray<Terrain::Height::Count>(nullSprite)),
+            terrainCount, maxTerrainID);
+        for (auto& graphicSetJson : terrainJson.items()) {
+            parseTerrainGraphicSet(graphicSetJson.value());
         }
-        for (auto& floorJson : json.at("floors").items()) {
-            parseFloorGraphicSet(floorJson.value());
+
+        const nlohmann::json& floorsJson{json.at("floors")};
+        auto [floorCount,
+              maxFloorID]{getCountAndMaxID<FloorGraphicSetID>(floorsJson)};
+        floorGraphicSets.reset(
+            FloorGraphicSet(
+                GraphicSet{"Null", "null", NULL_FLOOR_GRAPHIC_SET_ID},
+                constructAndFillArray<FloorGraphicSet::VARIATION_COUNT>(
+                    nullSprite)),
+            floorCount, maxFloorID);
+        for (auto& graphicSetJson : floorsJson.items()) {
+            parseFloorGraphicSet(graphicSetJson.value());
         }
-        for (auto& wallJson : json.at("walls").items()) {
-            parseWallGraphicSet(wallJson.value());
+
+        const nlohmann::json& wallsJson{json.at("walls")};
+        auto [wallCount,
+              maxWallID]{getCountAndMaxID<WallGraphicSetID>(wallsJson)};
+        wallGraphicSets.reset(
+            WallGraphicSet(
+                GraphicSet{"Null", "null", NULL_WALL_GRAPHIC_SET_ID},
+                constructAndFillArray<Wall::Type::Count>(nullSprite)),
+            wallCount, maxWallID);
+        for (auto& graphicSetJson : wallsJson.items()) {
+            parseWallGraphicSet(graphicSetJson.value());
         }
-        for (auto& objectJson : json.at("objects").items()) {
-            parseObjectGraphicSet(objectJson.value());
+
+        const nlohmann::json& objectsJson{json.at("objects")};
+        auto [objectCount,
+              maxObjectID]{getCountAndMaxID<ObjectGraphicSetID>(objectsJson)};
+        objectGraphicSets.reset(
+            ObjectGraphicSet(
+                GraphicSet{"Null", "null", NULL_OBJECT_GRAPHIC_SET_ID},
+                constructAndFillArray<ObjectGraphicSet::VARIATION_COUNT>(
+                    nullSprite)),
+            objectCount, maxObjectID);
+        for (auto& graphicSetJson : objectsJson.items()) {
+            parseObjectGraphicSet(graphicSetJson.value());
         }
-        for (auto& entityJson : json.at("entities").items()) {
-            parseEntityGraphicSet(entityJson.value());
+
+        const nlohmann::json& entitiesJson{json.at("entities")};
+        auto [entityCount,
+              maxEntityID]{getCountAndMaxID<EntityGraphicSetID>(entitiesJson)};
+        // Note: Code relies on every entity graphic set having an Idle
+        //       graphic (e.g. for collision), and ResourceImporter always
+        //       adds one, so the null set gets one too. This lets entities
+        //       whose graphic set was removed load safely.
+        EntityGraphicSet nullEntityGraphicSet(
+            GraphicSet{"Null", "null", NULL_ENTITY_GRAPHIC_SET_ID});
+        nullEntityGraphicSet.graphics.emplace(
+            EntityGraphicType::Idle,
+            constructAndFillArray<Rotation::Direction::Count>(nullSprite));
+        entityGraphicSets.reset(std::move(nullEntityGraphicSet), entityCount,
+                                maxEntityID);
+        for (auto& graphicSetJson : entitiesJson.items()) {
+            parseEntityGraphicSet(graphicSetJson.value());
         }
     } catch (nlohmann::json::type_error& e) {
         LOG_FATAL(
@@ -350,117 +414,27 @@ void GraphicDataBase::parseJson(const nlohmann::json& json)
             e.what());
     }
 
-    // Add everything to the associated maps.
-    for (const Sprite& sprite : sprites) {
-        spriteStringMap.emplace(sprite.stringID, &sprites[sprite.numericID]);
-    }
-    for (const Animation& animation : animations) {
-        animationStringMap.emplace(animation.stringID,
-                                   &animations[animation.numericID]);
-    }
-    for (const TerrainGraphicSet& set : terrainGraphicSets) {
-        terrainGraphicSetStringMap.emplace(set.stringID,
-                                           &terrainGraphicSets[set.numericID]);
-    }
-    for (const FloorGraphicSet& set : floorGraphicSets) {
-        floorGraphicSetStringMap.emplace(set.stringID,
-                                         &floorGraphicSets[set.numericID]);
-    }
-    for (const WallGraphicSet& set : wallGraphicSets) {
-        wallGraphicSetStringMap.emplace(set.stringID,
-                                        &wallGraphicSets[set.numericID]);
-    }
-    for (const ObjectGraphicSet& set : objectGraphicSets) {
-        objectGraphicSetStringMap.emplace(set.stringID,
-                                          &objectGraphicSets[set.numericID]);
-    }
-    for (const EntityGraphicSet& set : entityGraphicSets) {
-        entityGraphicSetStringMap.emplace(set.stringID,
-                                          &entityGraphicSets[set.numericID]);
-    }
-}
-
-void GraphicDataBase::resizeVectors(const nlohmann::json& json)
-{
-    // For each category of graphics, find the max ID and resize the vector.
-    // Note: We have to find the max ID instead of just getting the array
-    //       size because there may be ID gaps.
-
-    // Sprite
-    GraphicRef nullSprite{sprites.at(NULL_SPRITE_ID)};
-    SpriteID maxSpriteID{0};
-    for (auto& sheetJson : json.at("spriteSheets").items()) {
-        for (auto& spriteJson : sheetJson.value().at("sprites").items()) {
-            SpriteID spriteID{spriteJson.value().at("numericID")};
-            maxSpriteID = std::max(maxSpriteID, spriteID);
+    // Add everything (including the null entries) to the string ID maps.
+    auto addToStringMap{[](auto& stringMap, const auto& store) {
+        stringMap.emplace(store.getNull().stringID, &(store.getNull()));
+        for (const auto& entry : store.getAll()) {
+            stringMap.emplace(entry.stringID, &entry);
         }
-    }
-    sprites.resize(maxSpriteID + 1);
-
-    // Animation
-    AnimationID maxAnimationID{0};
-    for (auto& animationJson : json.at("animations").items()) {
-        AnimationID animationID{animationJson.value().at("numericID")};
-        maxAnimationID = std::max(maxAnimationID, animationID);
-    }
-    animations.resize(maxAnimationID + 1);
-
-    // Terrain
-    // Note: We need to initialize them with constructAndFillArray() because
-    //       GraphicRef has no default constructor (must always be valid).
-    TerrainGraphicSetID maxTerrainID{0};
-    for (auto& terrainJson : json.at("terrain").items()) {
-        TerrainGraphicSetID terrainID{terrainJson.value().at("numericID")};
-        maxTerrainID = std::max(maxTerrainID, terrainID);
-    }
-    TerrainGraphicSet terrainGraphicSet{
-        .graphics{constructAndFillArray<Terrain::Height::Count>(nullSprite)}};
-    terrainGraphicSets.resize(maxTerrainID + 1, terrainGraphicSet);
-
-    // Floors
-    FloorGraphicSetID maxFloorID{0};
-    for (auto& floorJson : json.at("floors").items()) {
-        FloorGraphicSetID floorID{floorJson.value().at("numericID")};
-        maxFloorID = std::max(maxFloorID, floorID);
-    }
-    FloorGraphicSet floorGraphicSet{.graphics{
-        constructAndFillArray<FloorGraphicSet::VARIATION_COUNT>(nullSprite)}};
-    floorGraphicSets.resize(maxFloorID + 1, floorGraphicSet);
-
-    // Walls
-    WallGraphicSetID maxWallID{0};
-    for (auto& wallJson : json.at("walls").items()) {
-        WallGraphicSetID wallID{wallJson.value().at("numericID")};
-        maxWallID = std::max(maxWallID, wallID);
-    }
-    WallGraphicSet wallGraphicSet{
-        .graphics{constructAndFillArray<Wall::Type::Count>(nullSprite)}};
-    wallGraphicSets.resize(maxWallID + 1, wallGraphicSet);
-
-    // Objects
-    ObjectGraphicSetID maxObjectID{0};
-    for (auto& objectJson : json.at("objects").items()) {
-        ObjectGraphicSetID objectID{objectJson.value().at("numericID")};
-        maxObjectID = std::max(maxObjectID, objectID);
-    }
-    ObjectGraphicSet objectGraphicSet{.graphics{
-        constructAndFillArray<ObjectGraphicSet::VARIATION_COUNT>(nullSprite)}};
-    objectGraphicSets.resize(maxObjectID + 1, objectGraphicSet);
-
-    // Entities
-    EntityGraphicSetID maxEntityID{0};
-    for (auto& entityJson : json.at("entities").items()) {
-        EntityGraphicSetID entityID{entityJson.value().at("numericID")};
-        maxEntityID = std::max(maxEntityID, entityID);
-    }
-    entityGraphicSets.resize(maxEntityID + 1);
+    }};
+    addToStringMap(spriteStringMap, sprites);
+    addToStringMap(animationStringMap, animations);
+    addToStringMap(terrainGraphicSetStringMap, terrainGraphicSets);
+    addToStringMap(floorGraphicSetStringMap, floorGraphicSets);
+    addToStringMap(wallGraphicSetStringMap, wallGraphicSets);
+    addToStringMap(objectGraphicSetStringMap, objectGraphicSets);
+    addToStringMap(entityGraphicSetStringMap, entityGraphicSets);
 }
 
 void GraphicDataBase::parseSprite(const nlohmann::json& spriteJson)
 {
-    // Add the sprite to the sprites vector.
+    // Add the sprite to the sprites store.
     SpriteID numericID{spriteJson.at("numericID")};
-    Sprite& sprite{sprites.at(numericID)};
+    Sprite& sprite{sprites.add(numericID, Sprite{})};
 
     // Add the display name and IDs.
     sprite.numericID = numericID;
@@ -481,9 +455,9 @@ void GraphicDataBase::parseSprite(const nlohmann::json& spriteJson)
 
 void GraphicDataBase::parseAnimation(const nlohmann::json& animationJson)
 {
-    // Add the animation to the animations vector.
+    // Add the animation to the animations store.
     AnimationID numericID{animationJson.at("numericID")};
-    Animation& animation{animations.at(numericID)};
+    Animation& animation{animations.add(numericID, Animation{})};
 
     // Add the display name and IDs.
     animation.numericID = numericID;
@@ -523,16 +497,16 @@ void GraphicDataBase::parseAnimation(const nlohmann::json& animationJson)
 void GraphicDataBase::parseTerrainGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    // Add a graphic set to the appropriate vector.
+    // Add a graphic set to the appropriate store.
+    // Note: We start from a copy of the null set, since graphic sets with
+    //       GraphicRef arrays aren't default-constructible.
     TerrainGraphicSetID numericID{graphicSetJson.at("numericID")};
-    TerrainGraphicSet& graphicSet{terrainGraphicSets.at(numericID)};
+    TerrainGraphicSet& graphicSet{
+        terrainGraphicSets.add(numericID, terrainGraphicSets.getNull())};
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
     StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
-    GraphicRef nullSprite{sprites[NULL_SPRITE_ID]};
-    graphicSet.graphics
-        = constructAndFillArray<Terrain::Height::Count>(nullSprite);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -551,16 +525,16 @@ void GraphicDataBase::parseTerrainGraphicSet(
 
 void GraphicDataBase::parseFloorGraphicSet(const nlohmann::json& graphicSetJson)
 {
-    // Add a graphic set to the appropriate vector.
+    // Add a graphic set to the appropriate store.
+    // Note: We start from a copy of the null set, since graphic sets with
+    //       GraphicRef arrays aren't default-constructible.
     FloorGraphicSetID numericID{graphicSetJson.at("numericID")};
-    FloorGraphicSet& graphicSet{floorGraphicSets.at(numericID)};
+    FloorGraphicSet& graphicSet{
+        floorGraphicSets.add(numericID, floorGraphicSets.getNull())};
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
     StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
-    GraphicRef nullSprite{sprites[NULL_SPRITE_ID]};
-    graphicSet.graphics
-        = constructAndFillArray<FloorGraphicSet::VARIATION_COUNT>(nullSprite);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -593,9 +567,10 @@ void GraphicDataBase::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
     GraphicRef northeastGraphic{
         getGraphic(graphicIDJsonArr[3].get<GraphicID>())};
 
-    // Save the graphic set in the appropriate vector.
+    // Save the graphic set in the appropriate store.
     WallGraphicSetID numericID{graphicSetJson.at("numericID")};
-    WallGraphicSet& graphicSet{wallGraphicSets.at(numericID)};
+    WallGraphicSet& graphicSet{
+        wallGraphicSets.add(numericID, wallGraphicSets.getNull())};
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
@@ -607,16 +582,16 @@ void GraphicDataBase::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
 void GraphicDataBase::parseObjectGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    // Add a graphic set to the appropriate vector.
+    // Add a graphic set to the appropriate store.
+    // Note: We start from a copy of the null set, since graphic sets with
+    //       GraphicRef arrays aren't default-constructible.
     ObjectGraphicSetID numericID{graphicSetJson.at("numericID")};
-    ObjectGraphicSet& graphicSet{objectGraphicSets.at(numericID)};
+    ObjectGraphicSet& graphicSet{
+        objectGraphicSets.add(numericID, objectGraphicSets.getNull())};
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
     StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
-    GraphicRef nullSprite{sprites[NULL_SPRITE_ID]};
-    graphicSet.graphics
-        = constructAndFillArray<ObjectGraphicSet::VARIATION_COUNT>(nullSprite);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -636,9 +611,12 @@ void GraphicDataBase::parseObjectGraphicSet(
 void GraphicDataBase::parseEntityGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    // Add a graphic set to the appropriate vector.
+    // Add a graphic set to the appropriate store.
+    // Note: We start from a copy of the null set, since graphic sets with
+    //       GraphicRef arrays aren't default-constructible.
     EntityGraphicSetID numericID{graphicSetJson.at("numericID")};
-    EntityGraphicSet& graphicSet{entityGraphicSets.at(numericID)};
+    EntityGraphicSet& graphicSet{
+        entityGraphicSets.add(numericID, entityGraphicSets.getNull())};
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
@@ -647,7 +625,7 @@ void GraphicDataBase::parseEntityGraphicSet(
     // Add the graphics.
     const auto& graphicIDTypesJson{graphicSetJson.at("graphicIDTypes")};
     const auto& graphicIDValuesJson{graphicSetJson.at("graphicIDValues")};
-    GraphicRef nullSprite{sprites[NULL_SPRITE_ID]};
+    GraphicRef nullSprite{sprites.getNull()};
     for (std::size_t i{0}; i < graphicIDTypesJson.size(); ++i) {
         if (graphicIDValuesJson.at(i).size() != Rotation::Direction::Count) {
             LOG_FATAL("Invalid count for entity graphic set: %s, index: %u.",

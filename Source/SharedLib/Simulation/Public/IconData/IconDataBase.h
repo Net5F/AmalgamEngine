@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Icon.h"
+#include "IconID.h"
+#include "ResourceStore.h"
 #include "nlohmann/json_fwd.hpp"
-#include <vector>
+#include <span>
 #include <unordered_map>
 #include <string_view>
 #include <string>
@@ -43,14 +45,13 @@ public:
     const Icon& getIcon(IconID numericID) const;
 
     /**
-     * Returns a reference to a vector containing all the icons.
+     * Returns all of the icons, not including the null icon.
      */
-    const std::vector<Icon>& getAllIcons() const;
+    std::span<const Icon> getAllIcons() const;
 
-private:
+protected:
     /**
-     * Parses the given json, constructing icons and pushing them into the
-     * icons vector.
+     * Parses the given json, constructing the icons.
      *
      * @param json  The json to parse. Must be loaded from a valid
      *              ResourceData.json.
@@ -58,16 +59,16 @@ private:
     void parseJson(const nlohmann::json& json);
 
     /**
-     * Parses the given icon json and adds the resulting icon to the
-     * icons vector.
+     * Parses the given icon json and adds the resulting icon to the icons
+     * store.
 
      * @param iconJson  The json to parse. Must be a valid icon section
      *                    from ResourceData.json.
      */
     void parseIcon(const nlohmann::json& iconJson);
 
-    /** The loaded icons, indexed by their numeric IDs. */
-    std::vector<Icon> icons;
+    /** The loaded icons, looked up by their numeric IDs. */
+    ResourceStore<Icon, IconID> icons;
 
     /** A map for easily looking up icons by their string ID. */
     std::unordered_map<std::string, const Icon*> iconStringMap;
