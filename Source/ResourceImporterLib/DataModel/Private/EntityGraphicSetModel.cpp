@@ -1,5 +1,6 @@
 #include "EntityGraphicSetModel.h"
 #include "DataModel.h"
+#include "PersistentIDTools.h"
 #include "StringTools.h"
 #include "nlohmann/json.hpp"
 #include <algorithm>
@@ -10,7 +11,8 @@ namespace ResourceImporter
 {
 EntityGraphicSetModel::EntityGraphicSetModel(DataModel& inDataModel)
 : dataModel{inDataModel}
-, entityIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
+, entityIDPool{IDPool::ReservationStrategy::MarchForward,
+               PersistentIDTools::getIDCount<EntityGraphicSetID>()}
 , errorString{}
 , entityAddedSig{}
 , entityRemovedSig{}
@@ -34,6 +36,13 @@ bool EntityGraphicSetModel::load(const nlohmann::json& json)
                 resetModelState();
                 return false;
             }
+        }
+
+        // Restore the next ID, so removed IDs aren't reused.
+        if (!PersistentIDTools::loadNextID<EntityGraphicSetID>(
+                json, "entities", entityIDPool, errorString)) {
+            resetModelState();
+            return false;
         }
     } catch (nlohmann::json::exception& e) {
         resetModelState();
@@ -71,12 +80,17 @@ void EntityGraphicSetModel::save(nlohmann::json& json)
 
         i++;
     }
+
+    PersistentIDTools::saveNextID(json, "entities", entityIDPool);
 }
 
 bool EntityGraphicSetModel::addEntity()
 {
-    EntityGraphicSetID numericID{
-        static_cast<EntityGraphicSetID>(entityIDPool.reserveID())};
+    EntityGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveNewID(entityIDPool, "entity graphic set",
+                                         numericID, errorString)) {
+        return false;
+    }
 
     // Generate a unique name.
     int nameCount{0};
@@ -247,8 +261,13 @@ const std::string& EntityGraphicSetModel::getErrorString()
 bool EntityGraphicSetModel::parseEntityGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    EntityGraphicSetID numericID{
-        static_cast<EntityGraphicSetID>(entityIDPool.reserveID())};
+    // Load the saved ID, so that world data that refers to it stays valid.
+    EntityGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveSavedID(graphicSetJson, entityMap,
+                                           entityIDPool, "Entity graphic set",
+                                           numericID, errorString)) {
+        return false;
+    }
 
     // If the display name isn't unique, error.
     std::string displayName{

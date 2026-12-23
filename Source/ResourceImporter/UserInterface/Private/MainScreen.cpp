@@ -126,23 +126,33 @@ MainScreen::MainScreen(DataModel& inDataModel)
         dropFocus();
     });
     libraryAddMenu.addTerrainButton.setOnPressed([this]() {
-        dataModel.graphicSetModel.addTerrain();
+        if (!(dataModel.graphicSetModel.addTerrain())) {
+            openErrorDialog(dataModel.graphicSetModel.getErrorString());
+        }
         dropFocus();
     });
     libraryAddMenu.addFloorButton.setOnPressed([this]() {
-        dataModel.graphicSetModel.addFloor();
+        if (!(dataModel.graphicSetModel.addFloor())) {
+            openErrorDialog(dataModel.graphicSetModel.getErrorString());
+        }
         dropFocus();
     });
     libraryAddMenu.addWallButton.setOnPressed([this]() {
-        dataModel.graphicSetModel.addWall();
+        if (!(dataModel.graphicSetModel.addWall())) {
+            openErrorDialog(dataModel.graphicSetModel.getErrorString());
+        }
         dropFocus();
     });
     libraryAddMenu.addObjectButton.setOnPressed([this]() {
-        dataModel.graphicSetModel.addObject();
+        if (!(dataModel.graphicSetModel.addObject())) {
+            openErrorDialog(dataModel.graphicSetModel.getErrorString());
+        }
         dropFocus();
     });
     libraryAddMenu.addEntityButton.setOnPressed([this]() {
-        dataModel.entityGraphicSetModel.addEntity();
+        if (!(dataModel.entityGraphicSetModel.addEntity())) {
+            openErrorDialog(dataModel.entityGraphicSetModel.getErrorString());
+        }
         dropFocus();
     });
     libraryAddMenu.addIconSheetButton.setOnPressed([this]() {

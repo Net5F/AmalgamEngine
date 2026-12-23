@@ -1,5 +1,6 @@
 #include "IconModel.h"
 #include "DataModel.h"
+#include "PersistentIDTools.h"
 #include "StringTools.h"
 #include "nlohmann/json.hpp"
 #include <SDL3/SDL_render.h>
@@ -17,7 +18,8 @@ IconModel::IconModel(DataModel& inDataModel, SDL_Renderer* inSdlRenderer)
 , iconSheetMap{}
 , iconMap{}
 , sheetIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
-, iconIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
+, iconIDPool{IDPool::ReservationStrategy::MarchForward,
+             PersistentIDTools::getIDCount<IconID>()}
 , errorString{}
 , sheetAddedSig{}
 , sheetRemovedSig{}
@@ -39,8 +41,16 @@ bool IconModel::load(const nlohmann::json& json)
         // Iterate every icon sheet and add all their icons.
         for (auto& sheetJson : json.at("iconSheets").items()) {
             if (!parseIconSheet(sheetJson.value())) {
+                resetModelState();
                 return false;
             }
+        }
+
+        // Restore the next ID, so removed IDs aren't reused.
+        if (!PersistentIDTools::loadNextID<IconID>(json, "icons", iconIDPool,
+                                                   errorString)) {
+            resetModelState();
+            return false;
         }
     } catch (nlohmann::json::exception& e) {
         resetModelState();
@@ -91,6 +101,8 @@ void IconModel::save(nlohmann::json& json)
 
         i++;
     }
+
+    PersistentIDTools::saveNextID(json, "icons", iconIDPool);
 }
 
 bool IconModel::addIconSheet(const std::string& relPath,
@@ -164,7 +176,19 @@ bool IconModel::addIconSheet(const std::string& relPath,
             SDL_FRect textureExtent{x, y, iconWidthF, iconHeightF};
 
             // Add the icon to the map and sheet.
-            IconID iconID{static_cast<IconID>(iconIDPool.reserveID())};
+            // Note: If we run out of IDs, undo this sheet's additions. We
+            //       haven't signaled anything yet, so the UI is unaffected.
+            IconID iconID{};
+            if (!PersistentIDTools::reserveNewID(iconIDPool, "icon", iconID,
+                                                 errorString)) {
+                for (IconID addedIconID : iconSheet.iconIDs) {
+                    iconMap.erase(addedIconID);
+                    iconIDPool.freeID(addedIconID);
+                }
+                iconSheetMap.erase(sheetID);
+                sheetIDPool.freeID(sheetID);
+                return false;
+            }
             iconMap.emplace(iconID, EditorIcon{iconID, iconSheet.relPath,
                                                displayName, textureExtent});
             iconSheet.iconIDs.push_back(iconID);
@@ -302,9 +326,12 @@ bool IconModel::parseIconSheet(const nlohmann::json& sheetJson)
 bool IconModel::parseIcon(const nlohmann::json& iconJson,
                           EditorIconSheet& iconSheet)
 {
-    // Mark the icon's ID as reserved so it doesn't get reused.
-    IconID iconID{iconJson.at("numericID").get<IconID>()};
-    iconIDPool.markIDAsReserved(iconID);
+    // Load the saved ID, so that world data that refers to it stays valid.
+    IconID iconID{};
+    if (!PersistentIDTools::reserveSavedID(iconJson, iconMap, iconIDPool,
+                                           "Icon", iconID, errorString)) {
+        return false;
+    }
 
     iconMap.emplace(iconID, EditorIcon{iconID, iconSheet.relPath});
     iconSheet.iconIDs.push_back(iconID);

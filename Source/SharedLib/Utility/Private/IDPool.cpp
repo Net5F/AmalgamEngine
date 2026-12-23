@@ -28,7 +28,7 @@ unsigned int IDPool::reserveID()
     if (strategy == ReservationStrategy::MarchForward) {
         // If the pool was previously full, find a newly allocated or freed ID.
         if (IDs[nextMarchID]) {
-            setNextMarchID();
+            findNextMarchID();
         }
 
         // Reserve nextMarchID.
@@ -37,14 +37,14 @@ unsigned int IDPool::reserveID()
         reservedIDCount++;
 
         // Find and set the next march ID.
-        setNextMarchID();
+        findNextMarchID();
 
         return returnID;
     }
     else if (strategy == ReservationStrategy::ReuseLowest) {
         // If the pool was previously full, find a newly allocated or freed ID.
         if (IDs[nextLowestID]) {
-            setNextLowestID();
+            findNextLowestID();
         }
 
         // Reserve nextLowestID.
@@ -53,7 +53,7 @@ unsigned int IDPool::reserveID()
         reservedIDCount++;
 
         // Find and set the next lowest ID.
-        setNextLowestID();
+        findNextLowestID();
 
         return returnID;
     }
@@ -72,16 +72,18 @@ void IDPool::markIDAsReserved(unsigned int ID)
     IDs[ID] = true;
     reservedIDCount++;
 
-    // If we're marching and this ID is the highest, find the next march ID.
+    // If we're marching and this ID is at or past our position, march to the
+    // next free ID after it (so we don't go back and fill gaps before it).
     if ((strategy == ReservationStrategy::MarchForward)
         && (ID >= nextMarchID)) {
-        setNextMarchID();
+        nextMarchID = ID;
+        findNextMarchID();
     }
     // Else if we're reusing lowest and this is the lowest ID, find the next
     // free ID.
     else if ((strategy == ReservationStrategy::ReuseLowest)
              && (ID == nextLowestID)) {
-        setNextLowestID();
+        findNextLowestID();
     }
 }
 
@@ -116,7 +118,23 @@ void IDPool::freeAllIDs()
     nextLowestID = 0;
 }
 
-void IDPool::setNextMarchID()
+unsigned int IDPool::getNextMarchID() const
+{
+    return nextMarchID;
+}
+
+void IDPool::setNextMarchID(unsigned int ID)
+{
+    // If the ID isn't allocated, resize.
+    if (ID >= IDs.size()) {
+        IDs.resize(ID + 1);
+    }
+
+    // Note: If this ID is reserved, reserveID() will march forward from it.
+    nextMarchID = ID;
+}
+
+void IDPool::findNextMarchID()
 {
     // Growth is deferred until another ID is actually requested.
     if (reservedIDCount == IDs.size()) {
@@ -134,7 +152,7 @@ void IDPool::setNextMarchID()
     }
 }
 
-void IDPool::setNextLowestID()
+void IDPool::findNextLowestID()
 {
     // Growth is deferred until another ID is actually requested.
     if (reservedIDCount == IDs.size()) {

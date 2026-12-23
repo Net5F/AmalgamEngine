@@ -1,5 +1,6 @@
 #include "GraphicSetModel.h"
 #include "DataModel.h"
+#include "PersistentIDTools.h"
 #include "StringTools.h"
 #include "nlohmann/json.hpp"
 
@@ -9,10 +10,14 @@ namespace ResourceImporter
 {
 GraphicSetModel::GraphicSetModel(DataModel& inDataModel)
 : dataModel{inDataModel}
-, terrainIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
-, floorIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
-, wallIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
-, objectIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
+, terrainIDPool{IDPool::ReservationStrategy::MarchForward,
+                PersistentIDTools::getIDCount<TerrainGraphicSetID>()}
+, floorIDPool{IDPool::ReservationStrategy::MarchForward,
+              PersistentIDTools::getIDCount<FloorGraphicSetID>()}
+, wallIDPool{IDPool::ReservationStrategy::MarchForward,
+             PersistentIDTools::getIDCount<WallGraphicSetID>()}
+, objectIDPool{IDPool::ReservationStrategy::MarchForward,
+               PersistentIDTools::getIDCount<ObjectGraphicSetID>()}
 , errorString{}
 , terrainAddedSig{}
 , floorAddedSig{}
@@ -66,6 +71,19 @@ bool GraphicSetModel::load(const nlohmann::json& json)
                 return false;
             }
         }
+
+        // Restore each type's next ID, so removed IDs aren't reused.
+        if (!PersistentIDTools::loadNextID<TerrainGraphicSetID>(
+                json, "terrain", terrainIDPool, errorString)
+            || !PersistentIDTools::loadNextID<FloorGraphicSetID>(
+                json, "floors", floorIDPool, errorString)
+            || !PersistentIDTools::loadNextID<WallGraphicSetID>(
+                json, "walls", wallIDPool, errorString)
+            || !PersistentIDTools::loadNextID<ObjectGraphicSetID>(
+                json, "objects", objectIDPool, errorString)) {
+            resetModelState();
+            return false;
+        }
     } catch (nlohmann::json::exception& e) {
         resetModelState();
         errorString = "Parse failure - ";
@@ -82,12 +100,20 @@ void GraphicSetModel::save(nlohmann::json& json)
     saveFloors(json);
     saveWalls(json);
     saveObjects(json);
+
+    PersistentIDTools::saveNextID(json, "terrain", terrainIDPool);
+    PersistentIDTools::saveNextID(json, "floors", floorIDPool);
+    PersistentIDTools::saveNextID(json, "walls", wallIDPool);
+    PersistentIDTools::saveNextID(json, "objects", objectIDPool);
 }
 
 bool GraphicSetModel::addTerrain()
 {
-    TerrainGraphicSetID numericID{
-        static_cast<TerrainGraphicSetID>(terrainIDPool.reserveID())};
+    TerrainGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveNewID(terrainIDPool, "terrain graphic set",
+                                         numericID, errorString)) {
+        return false;
+    }
 
     // Generate a unique name.
     int nameCount{0};
@@ -116,7 +142,11 @@ bool GraphicSetModel::addTerrain()
 
 bool GraphicSetModel::addFloor()
 {
-    Uint16 numericID{static_cast<Uint16>(floorIDPool.reserveID())};
+    FloorGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveNewID(floorIDPool, "floor graphic set",
+                                         numericID, errorString)) {
+        return false;
+    }
 
     // Generate a unique name.
     int nameCount{0};
@@ -145,8 +175,11 @@ bool GraphicSetModel::addFloor()
 
 bool GraphicSetModel::addWall()
 {
-    WallGraphicSetID numericID{
-        static_cast<WallGraphicSetID>(wallIDPool.reserveID())};
+    WallGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveNewID(wallIDPool, "wall graphic set",
+                                         numericID, errorString)) {
+        return false;
+    }
 
     // Generate a unique name.
     int nameCount{0};
@@ -174,8 +207,11 @@ bool GraphicSetModel::addWall()
 
 bool GraphicSetModel::addObject()
 {
-    ObjectGraphicSetID numericID{
-        static_cast<ObjectGraphicSetID>(objectIDPool.reserveID())};
+    ObjectGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveNewID(objectIDPool, "object graphic set",
+                                         numericID, errorString)) {
+        return false;
+    }
 
     // Generate a unique name.
     int nameCount{0};
@@ -438,8 +474,13 @@ const std::string& GraphicSetModel::getErrorString()
 bool GraphicSetModel::parseTerrainGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    TerrainGraphicSetID numericID{
-        static_cast<TerrainGraphicSetID>(terrainIDPool.reserveID())};
+    // Load the saved ID, so that world data that refers to it stays valid.
+    TerrainGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveSavedID(graphicSetJson, terrainMap,
+                                           terrainIDPool, "Terrain graphic set",
+                                           numericID, errorString)) {
+        return false;
+    }
     std::string displayName{
         graphicSetJson.at("displayName").get<std::string>()};
 
@@ -469,8 +510,13 @@ bool GraphicSetModel::parseTerrainGraphicSet(
 
 bool GraphicSetModel::parseFloorGraphicSet(const nlohmann::json& graphicSetJson)
 {
-    FloorGraphicSetID numericID{
-        static_cast<FloorGraphicSetID>(floorIDPool.reserveID())};
+    // Load the saved ID, so that world data that refers to it stays valid.
+    FloorGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveSavedID(graphicSetJson, floorMap,
+                                           floorIDPool, "Floor graphic set",
+                                           numericID, errorString)) {
+        return false;
+    }
     std::string displayName{
         graphicSetJson.at("displayName").get<std::string>()};
 
@@ -500,8 +546,13 @@ bool GraphicSetModel::parseFloorGraphicSet(const nlohmann::json& graphicSetJson)
 
 bool GraphicSetModel::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
 {
-    WallGraphicSetID numericID{
-        static_cast<WallGraphicSetID>(wallIDPool.reserveID())};
+    // Load the saved ID, so that world data that refers to it stays valid.
+    WallGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveSavedID(graphicSetJson, wallMap, wallIDPool,
+                                           "Wall graphic set", numericID,
+                                           errorString)) {
+        return false;
+    }
     std::string displayName{
         graphicSetJson.at("displayName").get<std::string>()};
 
@@ -532,8 +583,13 @@ bool GraphicSetModel::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
 bool GraphicSetModel::parseObjectGraphicSet(
     const nlohmann::json& graphicSetJson)
 {
-    ObjectGraphicSetID numericID{
-        static_cast<ObjectGraphicSetID>(objectIDPool.reserveID())};
+    // Load the saved ID, so that world data that refers to it stays valid.
+    ObjectGraphicSetID numericID{};
+    if (!PersistentIDTools::reserveSavedID(graphicSetJson, objectMap,
+                                           objectIDPool, "Object graphic set",
+                                           numericID, errorString)) {
+        return false;
+    }
     std::string displayName{
         graphicSetJson.at("displayName").get<std::string>()};
 

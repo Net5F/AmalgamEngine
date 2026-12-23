@@ -58,6 +58,25 @@ public:
      */
     void freeAllIDs();
 
+    /**
+     * Returns the ID that the next reserveID() call will start from, for the
+     * MarchForward strategy.
+     *
+     * Used to save the pool's position, so freed IDs aren't reused after the
+     * pool is rebuilt (see setNextMarchID()).
+     */
+    unsigned int getNextMarchID() const;
+
+    /**
+     * Sets the ID that the next reserveID() call will start from, for the
+     * MarchForward strategy. If that ID is reserved by then, reserveID()
+     * marches forward from it to the next free ID.
+     *
+     * Used to restore a saved position (see getNextMarchID()) after marking
+     * the loaded IDs as reserved.
+     */
+    void setNextMarchID(unsigned int ID);
+
 private:
     /**
      * Starting at nextMarchID, finds the next free ID, wrapping and searching
@@ -65,14 +84,14 @@ private:
      * @post If an ID is available, nextMarchID is set to it. Otherwise,
      *       nextMarchID is left unchanged.
      */
-    void setNextMarchID();
+    void findNextMarchID();
 
     /**
      * Starting at nextLowestID, searches for the next free ID.
      * @post If an ID is available, nextLowestID is set to it. Otherwise,
      *       nextLowestID is left unchanged.
      */
-    void setNextLowestID();
+    void findNextLowestID();
 
     /** The strategy to use when reserving IDs. */
     ReservationStrategy strategy;
