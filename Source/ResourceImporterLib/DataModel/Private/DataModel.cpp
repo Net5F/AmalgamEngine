@@ -94,14 +94,25 @@ bool DataModel::save()
     entityGraphicSetModel.save(json);
     iconModel.save(json);
 
-    // Write the json to our working file.
+    // Dump the json to a string.
+    // Note: We do this before opening the file, since opening it clears it and
+    //       dump() throws if any string isn't valid UTF-8.
+    std::string jsonDump{};
+    try {
+        jsonDump = json.dump(4);
+    } catch (nlohmann::json::exception& e) {
+        errorString = "Failed to save: ";
+        errorString += e.what();
+        return false;
+    }
+
+    // Write the dumped json to our working file.
     std::ofstream workingFile(workingJsonPath, std::ios::trunc);
     if (!(workingFile.is_open())) {
         errorString = "Failed to open file for writing: " + workingJsonPath;
         return false;
     }
 
-    std::string jsonDump{json.dump(4)};
     workingFile << jsonDump;
     workingFile.close();
     if (workingFile.fail()) {
