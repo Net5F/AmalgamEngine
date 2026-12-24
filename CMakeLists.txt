@@ -13,7 +13,7 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/CMake")
 ###############################################################################
 option(AM_BUILD_RESOURCE_IMPORTER "Build Amalgam Engine Resource Importer." OFF)
 
-option(AM_BUILD_TOOLS "Build Amalgam Engine tools." OFF)
+option(AM_BUILD_CLI_TOOLS "Build Amalgam Engine command line tools, such as ResourceTool." OFF)
 
 option(AM_BUILD_TESTS "Build Amalgam Engine tests." OFF)
 

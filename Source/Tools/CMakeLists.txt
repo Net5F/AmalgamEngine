@@ -1,4 +1,13 @@
 # Configure tools.
-add_subdirectory(CliToolLib)
+# Note: ResourceImporterLib is used by both ResourceImporter and ResourceTool.
+add_subdirectory(ResourceImporterLib)
 
-add_subdirectory(ResourceTool)
+if (AM_BUILD_RESOURCE_IMPORTER)
+    add_subdirectory(ResourceImporter)
+endif()
+
+if (AM_BUILD_CLI_TOOLS)
+    add_subdirectory(CliToolLib)
+
+    add_subdirectory(ResourceTool)
+endif()

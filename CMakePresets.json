@@ -6,7 +6,7 @@
             "hidden": true,
             "cacheVariables": {
                 "AM_BUILD_RESOURCE_IMPORTER": "OFF",
-                "AM_BUILD_TOOLS": "OFF",
+                "AM_BUILD_CLI_TOOLS": "OFF",
                 "AM_BUILD_TESTS": "OFF",
                 "TRACY_ENABLE": "OFF"
             }
