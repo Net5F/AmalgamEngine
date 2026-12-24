@@ -41,8 +41,11 @@ public:
 
     /**
      * Adds a blank entity graphic set and loads it.
+     *
+     * @return The new graphic set's ID, or NULL_ENTITY_GRAPHIC_SET_ID if it
+     *         couldn't be added (see getErrorString()).
      */
-    bool addEntity();
+    EntityGraphicSetID addEntity();
 
     /**
      * Removes the entity graphic set with the given ID from the associated

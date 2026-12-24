@@ -45,11 +45,14 @@ public:
 
     /**
      * Adds a blank graphic set of the appropriate type and loads it.
+     *
+     * @return The new graphic set's ID, or the type's null ID if it couldn't
+     *         be added (see getErrorString()).
      */
-    bool addTerrain();
-    bool addFloor();
-    bool addWall();
-    bool addObject();
+    TerrainGraphicSetID addTerrain();
+    FloorGraphicSetID addFloor();
+    WallGraphicSetID addWall();
+    ObjectGraphicSetID addObject();
 
     /**
      * Removes the graphic set of the appropriate type with the given ID from

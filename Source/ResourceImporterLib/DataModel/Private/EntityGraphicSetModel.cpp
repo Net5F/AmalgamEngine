@@ -84,12 +84,12 @@ void EntityGraphicSetModel::save(nlohmann::json& json)
     PersistentIDTools::saveNextID(json, "entities", entityIDPool);
 }
 
-bool EntityGraphicSetModel::addEntity()
+EntityGraphicSetID EntityGraphicSetModel::addEntity()
 {
     EntityGraphicSetID numericID{};
     if (!PersistentIDTools::reserveNewID(entityIDPool, "entity graphic set",
                                          numericID, errorString)) {
-        return false;
+        return NULL_ENTITY_GRAPHIC_SET_ID;
     }
 
     // Generate a unique name.
@@ -115,7 +115,7 @@ bool EntityGraphicSetModel::addEntity()
     // Set the new graphic set as the active library item.
     dataModel.setActiveGraphicSet(GraphicSet::Type::Entity, numericID);
 
-    return true;
+    return numericID;
 }
 
 void EntityGraphicSetModel::remEntity(EntityGraphicSetID entityID)

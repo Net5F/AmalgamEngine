@@ -107,12 +107,12 @@ void GraphicSetModel::save(nlohmann::json& json)
     PersistentIDTools::saveNextID(json, "objects", objectIDPool);
 }
 
-bool GraphicSetModel::addTerrain()
+TerrainGraphicSetID GraphicSetModel::addTerrain()
 {
     TerrainGraphicSetID numericID{};
     if (!PersistentIDTools::reserveNewID(terrainIDPool, "terrain graphic set",
                                          numericID, errorString)) {
-        return false;
+        return NULL_TERRAIN_GRAPHIC_SET_ID;
     }
 
     // Generate a unique name.
@@ -137,15 +137,15 @@ bool GraphicSetModel::addTerrain()
     // Set the new graphic as the active library item.
     dataModel.setActiveGraphicSet(GraphicSet::Type::Terrain, numericID);
 
-    return true;
+    return numericID;
 }
 
-bool GraphicSetModel::addFloor()
+FloorGraphicSetID GraphicSetModel::addFloor()
 {
     FloorGraphicSetID numericID{};
     if (!PersistentIDTools::reserveNewID(floorIDPool, "floor graphic set",
                                          numericID, errorString)) {
-        return false;
+        return NULL_FLOOR_GRAPHIC_SET_ID;
     }
 
     // Generate a unique name.
@@ -170,15 +170,15 @@ bool GraphicSetModel::addFloor()
     // Set the new graphic set as the active library item.
     dataModel.setActiveGraphicSet(GraphicSet::Type::Floor, numericID);
 
-    return true;
+    return numericID;
 }
 
-bool GraphicSetModel::addWall()
+WallGraphicSetID GraphicSetModel::addWall()
 {
     WallGraphicSetID numericID{};
     if (!PersistentIDTools::reserveNewID(wallIDPool, "wall graphic set",
                                          numericID, errorString)) {
-        return false;
+        return NULL_WALL_GRAPHIC_SET_ID;
     }
 
     // Generate a unique name.
@@ -202,15 +202,15 @@ bool GraphicSetModel::addWall()
     // Set the new graphic as the active library item.
     dataModel.setActiveGraphicSet(GraphicSet::Type::Wall, numericID);
 
-    return true;
+    return numericID;
 }
 
-bool GraphicSetModel::addObject()
+ObjectGraphicSetID GraphicSetModel::addObject()
 {
     ObjectGraphicSetID numericID{};
     if (!PersistentIDTools::reserveNewID(objectIDPool, "object graphic set",
                                          numericID, errorString)) {
-        return false;
+        return NULL_OBJECT_GRAPHIC_SET_ID;
     }
 
     // Generate a unique name.
@@ -235,7 +235,7 @@ bool GraphicSetModel::addObject()
     // Set the new graphic as the active library item.
     dataModel.setActiveGraphicSet(GraphicSet::Type::Object, numericID);
 
-    return true;
+    return numericID;
 }
 
 void GraphicSetModel::remTerrain(TerrainGraphicSetID terrainID)
