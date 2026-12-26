@@ -22,7 +22,7 @@ std::shared_ptr<SDL_Texture>
     // try to load it.
     SDL_Texture* rawTexture{IMG_LoadTexture(sdlRenderer, resourceID.c_str())};
     if (!rawTexture) {
-        LOG_ERROR("Failed to load texture: %s", resourceID.c_str());
+        LOG_ERROR("Failed to load texture: {}", resourceID);
         return nullptr;
     }
 

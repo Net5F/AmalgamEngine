@@ -264,7 +264,7 @@ std::size_t EntityGraphicSetEditView::toIndex(EntityGraphicType graphicType,
                + direction;
     }
 
-    LOG_ERROR("Invalid entity graphic type: %u, %u", graphicType, direction);
+    LOG_ERROR("Invalid entity graphic type: {}, {}", graphicType, direction);
     return 0;
 }
 

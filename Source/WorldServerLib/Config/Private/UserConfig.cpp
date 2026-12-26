@@ -30,14 +30,14 @@ UserConfig::UserConfig()
     try {
         json = nlohmann::json::parse(workingFile, nullptr, true, true);
     } catch (nlohmann::json::exception& e) {
-        LOG_FATAL("Failed to parse UserConfig.json: %s", e.what());
+        LOG_FATAL("Failed to parse UserConfig.json: {}", e.what());
     }
 
     // Initialize our members.
     try {
         init(json);
     } catch (nlohmann::json::exception& e) {
-        LOG_FATAL("%s", e.what());
+        LOG_FATAL("{}", e.what());
     }
 }
 
@@ -77,7 +77,7 @@ unsigned int UserConfig::getMaxClients()
 void UserConfig::setMaxClients(unsigned int inMaxClients)
 {
     if (inMaxClients == 0) {
-        LOG_FATAL("Invalid maxClients value: %u. Must be at least 1.",
+        LOG_FATAL("Invalid maxClients value: {}. Must be at least 1.",
                   inMaxClients);
     }
     maxClients = inMaxClients;

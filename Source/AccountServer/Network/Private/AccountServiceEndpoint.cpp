@@ -88,7 +88,7 @@ void AccountServiceEndpoint::onConnectionAccepted(
 
 void AccountServiceEndpoint::onAcceptorError(const asio::error_code& error)
 {
-    LOG_WARN("Account service acceptor error: %s", error.message().c_str());
+    LOG_WARN("Account service acceptor error: {}", error.message());
 }
 
 void AccountServiceEndpoint::onConnectionReady(ConnectionHandle handle,
@@ -111,7 +111,7 @@ void AccountServiceEndpoint::onConnectionReady(ConnectionHandle handle,
     ConnectionHandle& serviceHandle{
         serviceHandles[static_cast<std::size_t>(*service)]};
     if (serviceHandle) {
-        LOG_WARN("New %s connection replaced an existing one.", serviceName);
+        LOG_WARN("New {} connection replaced an existing one.", serviceName);
         ConnectionHandle oldHandle{serviceHandle};
         serviceHandle = NULL_CONNECTION_HANDLE;
         disconnect(oldHandle,
@@ -119,21 +119,20 @@ void AccountServiceEndpoint::onConnectionReady(ConnectionHandle handle,
     }
 
     serviceHandle = handle;
-    LOG_INFO("%s connected.", serviceName);
+    LOG_INFO("{} connected.", serviceName);
 }
 
 void AccountServiceEndpoint::onConnectionDisconnected(
     ConnectionHandle handle, const asio::error_code& error)
 {
     if (std::optional<ServiceTicketAudience> service{findService(handle)}) {
-        LOG_INFO("%s disconnected: %s", getServiceTicketAudienceName(*service),
-                 error.message().c_str());
+        LOG_INFO("{} disconnected: {}", getServiceTicketAudienceName(*service),
+                 error.message());
         serviceHandles[static_cast<std::size_t>(*service)]
             = NULL_CONNECTION_HANDLE;
     }
     else {
-        LOG_INFO("Service connection disconnected: %s",
-                 error.message().c_str());
+        LOG_INFO("Service connection disconnected: {}", error.message());
     }
 
     connectionRegistry.erase(handle);

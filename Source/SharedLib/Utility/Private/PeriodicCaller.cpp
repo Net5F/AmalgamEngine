@@ -52,8 +52,8 @@ void PeriodicCaller::update()
         // Check our execution time.
         double executionTime{Timer::getGlobalTime() - callStartTime};
         if (executionTime > timestepS) {
-            LOG_INFO("%s overran its update timestep. executionTime: %.5fs",
-                     debugName.c_str(), executionTime);
+            LOG_INFO("{} overran its update timestep. executionTime: {:.5f}s",
+                     debugName, executionTime);
         }
 
         // Move to the next time step and check for delays.
@@ -62,9 +62,9 @@ void PeriodicCaller::update()
         if (currentTime >= nextCallTime) {
             // Update was delayed for longer than timestepS.
             LOG_INFO(
-                "Detected a request for multiple %s update calls in the same "
-                "frame. Update was delayed by: %.5fs.",
-                debugName.c_str(), delay);
+                "Detected a request for multiple {} update calls in the same "
+                "frame. Update was delayed by: {:.5f}s.",
+                debugName, delay);
 
             // If we're skipping late steps, skip to the first step after the
             // current time. We stay on our timestep grid, so we stay in phase
@@ -78,9 +78,9 @@ void PeriodicCaller::update()
         }
         else if ((delayedTimeS > 0) && (delay >= delayedTimeS)) {
             // Update was delayed for longer than delayedTimeS.
-            LOG_INFO("%s update missed its ideal call time. Update was delayed "
-                     "by %.5fs.",
-                     debugName.c_str(), delay);
+            LOG_INFO("{} update missed its ideal call time. Update was delayed "
+                     "by {:.5f}s.",
+                     debugName, delay);
         }
     }
 }

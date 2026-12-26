@@ -20,16 +20,15 @@ try {
     AUI::Core::setLogCallback([](const AUI::LogMessage& message) {
         switch (message.level) {
             case AUI::LogMessage::Level::Info: {
-                Log::info("%s", message.text.c_str());
+                Log::info("{}", message.text);
                 break;
             }
             case AUI::LogMessage::Level::Warning: {
-                Log::warn("%s", message.text.c_str());
+                Log::warn("{}", message.text);
                 break;
             }
             case AUI::LogMessage::Level::Error: {
-                Log::error(message.fileName, message.line, "%s",
-                           message.text.c_str());
+                Log::error(message.fileName, message.line, "{}", message.text);
                 break;
             }
         }
@@ -41,6 +40,6 @@ try {
 
     return 0;
 } catch (std::exception& e) {
-    LOG_INFO("%s", e.what());
+    LOG_INFO("{}", e.what());
     return 1;
 }

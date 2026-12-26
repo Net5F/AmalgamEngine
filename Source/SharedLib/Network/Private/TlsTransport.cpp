@@ -35,11 +35,10 @@ try
     stream.lowest_layer().set_option(asio::socket_base::keep_alive{true},
                                      error);
     if (error) {
-        LOG_FATAL("Failed to enable TCP keep-alive: %s",
-                  error.message().c_str());
+        LOG_FATAL("Failed to enable TCP keep-alive: {}", error.message());
     }
 } catch (const asio::system_error& e) {
-    LOG_FATAL("Failed to construct TLS transport: %s", e.what());
+    LOG_FATAL("Failed to construct TLS transport: {}", e.what());
 }
 
 TlsTransport::~TlsTransport()
@@ -280,8 +279,8 @@ bool TlsTransport::cancelHandshakeTimer()
     try {
         handshakeTimer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel TLS handshake timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel TLS handshake timer: {}",
+                 e.code().message());
         return false;
     }
 

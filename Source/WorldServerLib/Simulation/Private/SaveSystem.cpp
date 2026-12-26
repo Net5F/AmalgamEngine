@@ -75,14 +75,14 @@ void SaveSystem::saveForShutdown()
         }
 
         if (attempt < SHUTDOWN_BACKUP_ATTEMPTS) {
-            LOG_WARN("Database backup failed. Retrying in %.0fs.",
+            LOG_WARN("Database backup failed. Retrying in {:.0f}s.",
                      SHUTDOWN_BACKUP_RETRY_DELAY_S);
             std::this_thread::sleep_for(
                 std::chrono::duration<double>(SHUTDOWN_BACKUP_RETRY_DELAY_S));
         }
     }
 
-    LOG_WARN("Database backup failed %d times during shutdown. Data since "
+    LOG_WARN("Database backup failed {} times during shutdown. Data since "
              "the last successful backup was lost.",
              SHUTDOWN_BACKUP_ATTEMPTS);
 }
@@ -119,7 +119,7 @@ void SaveSystem::checkBackupResult()
     awaitingBackupResult = false;
 
     if (!(world.database->lastBackupSucceeded())) {
-        LOG_WARN("Database backup failed. Retrying in %.0fs. Data since the "
+        LOG_WARN("Database backup failed. Retrying in {:.0f}s. Data since the "
                  "last successful backup will be lost if the server exits "
                  "before a backup succeeds.",
                  BACKUP_RETRY_DELAY_S);
@@ -156,7 +156,7 @@ void SaveSystem::saveItems()
     });
 
     if (!(updatedItems.empty())) {
-        LOG_ERROR("%zu items failed to save. They will be retried, but will "
+        LOG_ERROR("{} items failed to save. They will be retried, but will "
                   "be lost if the server exits first.",
                   updatedItems.size());
     }

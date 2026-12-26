@@ -17,7 +17,7 @@ void ReplicationTickOffset::applyAdjustment(int adjustment)
 
     if (offset >= 0) {
         LOG_FATAL("Adjusted replication tick offset too far into the "
-                  "future. offset: %u",
+                  "future. offset: {}",
                   offset);
     }
 }

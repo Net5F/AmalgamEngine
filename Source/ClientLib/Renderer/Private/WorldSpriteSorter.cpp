@@ -444,9 +444,9 @@ const Sprite*
     const EntityGraphicSet& graphicSet{
         graphicData.getEntityGraphicSet(graphicState.graphicSetID)};
     AM_ASSERT(graphicSet.graphics.contains(clientGraphicState.graphicType),
-              "Tried to get entity sprite that doesn't exist in set. Set: %s, "
-              "Graphic type: %u",
-              graphicSet.displayName.c_str(), clientGraphicState.graphicType);
+              "Tried to get entity sprite that doesn't exist in set. Set: {}, "
+              "Graphic type: {}",
+              graphicSet.displayName, clientGraphicState.graphicType);
     const auto& graphicArr{
         graphicSet.graphics.at(clientGraphicState.graphicType)};
     const GraphicRef graphic{

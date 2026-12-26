@@ -85,7 +85,7 @@ void AccountClientEndpoint::onConnectionAccepted(
 
 void AccountClientEndpoint::onAcceptorError(const asio::error_code& error)
 {
-    LOG_WARN("Account client acceptor error: %s", error.message().c_str());
+    LOG_WARN("Account client acceptor error: {}", error.message());
 }
 
 void AccountClientEndpoint::onConnectionDisconnected(
@@ -97,7 +97,7 @@ void AccountClientEndpoint::onConnectionDisconnected(
         LOG_INFO("Account client disconnected: Timeout.");
     }
     else {
-        LOG_INFO("Account client disconnected: %s", error.message().c_str());
+        LOG_INFO("Account client disconnected: {}", error.message());
     }
     connectionRegistry.erase(handle);
 }

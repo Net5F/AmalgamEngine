@@ -69,7 +69,7 @@ void LoadHelper::loadItems()
         Item item{.numericID = itemID};
         if (!Deserialize::fromBuffer(serializedItem.data(),
                                      serializedItem.size(), item)) {
-            LOG_FATAL("Item failed to deserialize: %u", itemID);
+            LOG_FATAL("Item failed to deserialize: {}", itemID);
         }
 
         // Add the item to ItemData.
@@ -122,8 +122,8 @@ entt::entity LoadHelper::loadPlayerEntity(
         || !parseComponents(worldComponents.projectComponents,
                             worldProjectComponents, entt::null,
                             "world project")) {
-        LOG_WARN("Failed to parse player entity data for accountID: %lld",
-                 static_cast<long long>(accountID));
+        LOG_WARN("Failed to parse player entity data for accountID: {}",
+                 accountID);
         return entt::null;
     }
 
@@ -137,8 +137,8 @@ entt::entity LoadHelper::loadPlayerEntity(
         || !getSavedPlayerComponent(accountEngineComponents,
                                     worldEngineComponents, savedGraphicState)) {
         LOG_WARN("Failed to load player entity Position or GraphicState for "
-                 "accountID: %lld",
-                 static_cast<long long>(accountID));
+                 "accountID: {}",
+                 accountID);
         return entt::null;
     }
 
@@ -162,8 +162,8 @@ entt::entity LoadHelper::loadPlayerEntity(
             graphicSet.getCollisionModelBounds(), *savedPosition)};
         if (!(world.tileMap.getTileExtent().contains(worldBounds))) {
             LOG_WARN("Entity wouldn't be within the tile map at its saved "
-                     "position, using spawn point. accountID: %lld",
-                     static_cast<long long>(accountID));
+                     "position, using spawn point. accountID: {}",
+                     accountID);
             savedPosition.reset();
         }
     }
@@ -173,8 +173,8 @@ entt::entity LoadHelper::loadPlayerEntity(
     entt::entity entity{world.createEntity(
         savedPosition ? *savedPosition : world.getSpawnPoint())};
     if (entity == entt::null) {
-        LOG_ERROR("Failed to create player entity for accountID: %lld",
-                  static_cast<long long>(accountID));
+        LOG_ERROR("Failed to create player entity for accountID: {}",
+                  accountID);
         return entt::null;
     }
 
@@ -197,8 +197,8 @@ entt::entity LoadHelper::loadPlayerEntity(
                            entity, worldProjectComponents)};
     if (!loadSucceeded) {
         LOG_WARN("Failed to load player entity components for accountID: "
-                 "%lld",
-                 static_cast<long long>(accountID));
+                 "{}",
+                 accountID);
         world.registry.destroy(entity);
         return entt::null;
     }
@@ -235,7 +235,7 @@ void LoadHelper::loadEntity(entt::entity entity,
                          "engine")
         || !parseComponents(serializedProjectComponents, projectComponents,
                             entity, "project")) {
-        LOG_FATAL("Failed to parse saved data for entity %u.", entity);
+        LOG_FATAL("Failed to parse saved data for entity {}.", entity);
     }
 
     // Find the Position component within the engine list and deserialize it.
@@ -246,20 +246,20 @@ void LoadHelper::loadEntity(entt::entity entity,
     const SerializedComponent* serializedPosition{
         findComponent(engineComponents, PositionEntry::TYPE_ID)};
     if (!serializedPosition) {
-        LOG_FATAL("Tried to load entity %u with no Position.", entity);
+        LOG_FATAL("Tried to load entity {} with no Position.", entity);
     }
 
     Position position{};
     if (!deserializeComponent<PositionEntry>(entity, *serializedPosition,
                                              position)) {
-        LOG_FATAL("Failed to load Position for entity %u.", entity);
+        LOG_FATAL("Failed to load Position for entity {}.", entity);
     }
 
     // Add the entity to the registry.
     entt::entity newEntity{world.createEntity(position, entity)};
     if (newEntity != entity) {
         LOG_FATAL("Created entity ID doesn't match saved entity ID. "
-                  "Created: %u, saved: %u",
+                  "Created: {}, saved: {}",
                   newEntity, entity);
     }
 
@@ -273,7 +273,7 @@ void LoadHelper::loadEntity(entt::entity entity,
         loadProjectComponents<ProjectPersistedComponentTypes::EntryTypes>(
             newEntity, projectComponents)};
     if (!engineSucceeded || !projectSucceeded) {
-        LOG_FATAL("Failed to load components for entity %u.", entity);
+        LOG_FATAL("Failed to load components for entity {}.", entity);
     }
 
     // Init any components with lazy-updated timers.
@@ -292,8 +292,8 @@ bool LoadHelper::parseComponents(std::span<const Uint8> serializedComponents,
     while (readOffset < serializedComponents.size()) {
         std::size_t remainingSize{serializedComponents.size() - readOffset};
         if (remainingSize < COMPONENT_HEADER_SIZE) {
-            LOG_WARN("Malformed %s component data for entity %u: "
-                     "%zu trailing bytes is too small for a component header.",
+            LOG_WARN("Malformed {} component data for entity {}: "
+                     "{} trailing bytes is too small for a component header.",
                      componentSetName, entity, remainingSize);
             return false;
         }
@@ -306,8 +306,8 @@ bool LoadHelper::parseComponents(std::span<const Uint8> serializedComponents,
 
         remainingSize = serializedComponents.size() - readOffset;
         if (payloadSize > remainingSize) {
-            LOG_WARN("Malformed %s component data for entity %u: component "
-                     "ID %u declares a %u-byte payload, but only %zu bytes "
+            LOG_WARN("Malformed {} component data for entity {}: component "
+                     "ID {} declares a {}-byte payload, but only {} bytes "
                      "remain.",
                      componentSetName, entity, typeID, payloadSize,
                      remainingSize);
@@ -315,7 +315,7 @@ bool LoadHelper::parseComponents(std::span<const Uint8> serializedComponents,
         }
 
         if (!components.empty() && typeID <= components.back().typeID) {
-            LOG_WARN("Malformed %s component data for entity %u: component "
+            LOG_WARN("Malformed {} component data for entity {}: component "
                      "IDs must be unique and ordered by ascending ID.",
                      componentSetName, entity);
             return false;
@@ -356,7 +356,7 @@ bool LoadHelper::loadEngineComponents(
                         entity, component);
                 }
                 else {
-                    LOG_WARN("Can't load CollisionBitSets for entity %u: "
+                    LOG_WARN("Can't load CollisionBitSets for entity {}: "
                              "entity has no Collision "
                              "(addGraphicsComponents failed?)",
                              entity);
@@ -368,7 +368,7 @@ bool LoadHelper::loadEngineComponents(
                 //       of the graphics components.
                 if (!world.addGraphicsComponents(entity, component)) {
                     LOG_WARN(
-                        "Failed to load graphics components for entity: %u",
+                        "Failed to load graphics components for entity: {}",
                         entity);
                     return false;
                 }
@@ -451,10 +451,9 @@ bool LoadHelper::deserializeComponent(
     constexpr auto componentName{entt::type_name<Component>::value()};
 
     if (serializedComponent.version > Entry::VERSION) {
-        LOG_WARN("Can't load component %.*s (ID: %u) for entity %u: "
-                 "serialized version %u is newer than current version %u.",
-                 static_cast<int>(componentName.size()), componentName.data(),
-                 serializedComponent.typeID, entity,
+        LOG_WARN("Can't load component {} (ID: {}) for entity {}: "
+                 "serialized version {} is newer than current version {}.",
+                 componentName, serializedComponent.typeID, entity,
                  serializedComponent.version, Entry::VERSION);
         return false;
     }
@@ -470,33 +469,29 @@ bool LoadHelper::deserializeComponent(
             }
 
             if (result == ComponentMigrationResult::DeserializationFailed) {
-                LOG_WARN("Failed to deserialize component %.*s (ID: %u) "
-                         "version %u while migrating it to version %u for "
-                         "entity %u.",
-                         static_cast<int>(componentName.size()),
-                         componentName.data(), serializedComponent.typeID,
+                LOG_WARN("Failed to deserialize component {} (ID: {}) "
+                         "version {} while migrating it to version {} for "
+                         "entity {}.",
+                         componentName, serializedComponent.typeID,
                          serializedComponent.version, Entry::VERSION, entity);
             }
             else if (result == ComponentMigrationResult::MigrationFailed) {
-                LOG_WARN("Migration failed for component %.*s (ID: %u) from "
-                         "version %u to version %u for entity %u.",
-                         static_cast<int>(componentName.size()),
-                         componentName.data(), serializedComponent.typeID,
+                LOG_WARN("Migration failed for component {} (ID: {}) from "
+                         "version {} to version {} for entity {}.",
+                         componentName, serializedComponent.typeID,
                          serializedComponent.version, Entry::VERSION, entity);
             }
             else {
-                LOG_WARN("No migration path for component %.*s (ID: %u) "
-                         "from version %u to version %u for entity %u.",
-                         static_cast<int>(componentName.size()),
-                         componentName.data(), serializedComponent.typeID,
+                LOG_WARN("No migration path for component {} (ID: {}) "
+                         "from version {} to version {} for entity {}.",
+                         componentName, serializedComponent.typeID,
                          serializedComponent.version, Entry::VERSION, entity);
             }
         }
         else {
-            LOG_WARN("Can't migrate component %.*s (ID: %u) for entity %u: "
+            LOG_WARN("Can't migrate component {} (ID: {}) for entity {}: "
                      "current component version is 0.",
-                     static_cast<int>(componentName.size()),
-                     componentName.data(), serializedComponent.typeID, entity);
+                     componentName, serializedComponent.typeID, entity);
         }
         return false;
     }
@@ -504,11 +499,10 @@ bool LoadHelper::deserializeComponent(
     if (!Deserialize::fromBuffer(serializedComponent.payload.data(),
                                  serializedComponent.payload.size(),
                                  component)) {
-        LOG_WARN("Failed to deserialize component %.*s (ID: %u, version: "
-                 "%u) for entity %u.",
-                 static_cast<int>(componentName.size()), componentName.data(),
-                 serializedComponent.typeID, serializedComponent.version,
-                 entity);
+        LOG_WARN("Failed to deserialize component {} (ID: {}, version: "
+                 "{}) for entity {}.",
+                 componentName, serializedComponent.typeID,
+                 serializedComponent.version, entity);
         return false;
     }
 

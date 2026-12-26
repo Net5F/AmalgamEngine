@@ -444,7 +444,7 @@ const EditorSpriteSheet&
 {
     auto spriteSheetIt{spriteSheetMap.find(sheetID)};
     if (spriteSheetIt == spriteSheetMap.end()) {
-        LOG_FATAL("Tried to get sprite sheet with invalid ID: %d", sheetID);
+        LOG_FATAL("Tried to get sprite sheet with invalid ID: {}", sheetID);
     }
 
     return spriteSheetIt->second;
@@ -454,7 +454,7 @@ const EditorSprite& SpriteModel::getSprite(SpriteID spriteID) const
 {
     auto spriteIt{spriteMap.find(spriteID)};
     if (spriteIt == spriteMap.end()) {
-        LOG_FATAL("Tried to get sprite with invalid ID: %d", spriteID);
+        LOG_FATAL("Tried to get sprite with invalid ID: {}", spriteID);
     }
 
     return spriteIt->second;
@@ -586,7 +586,7 @@ EditorSpriteSheet& SpriteModel::mgetSpriteSheet(SpriteSheetID sheetID)
 {
     auto spriteSheetIt{spriteSheetMap.find(sheetID)};
     if (spriteSheetIt == spriteSheetMap.end()) {
-        LOG_FATAL("Tried to get sprite sheet with invalid ID: %d", sheetID);
+        LOG_FATAL("Tried to get sprite sheet with invalid ID: {}", sheetID);
     }
 
     return spriteSheetIt->second;
@@ -596,7 +596,7 @@ EditorSprite& SpriteModel::mgetSprite(SpriteID spriteID)
 {
     auto spriteIt{spriteMap.find(spriteID)};
     if (spriteIt == spriteMap.end()) {
-        LOG_FATAL("Tried to get sprite with invalid ID: %d", spriteID);
+        LOG_FATAL("Tried to get sprite with invalid ID: {}", spriteID);
     }
 
     return spriteIt->second;

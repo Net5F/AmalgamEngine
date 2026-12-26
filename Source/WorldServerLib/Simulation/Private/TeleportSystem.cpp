@@ -110,9 +110,9 @@ TeleportResponse::Result
         world.registry.get<ClientSimData>(requesterEntity)};
     const ClientSimData& targetClient{
         world.registry.get<ClientSimData>(targetEntity)};
-    LOG_INFO("%s teleported %s to (%.2f, %.2f, %.2f).",
-             requesterClient.username.c_str(), targetClient.username.c_str(),
-             destination.x, destination.y, destination.z);
+    LOG_INFO("{} teleported {} to ({:.2f}, {:.2f}, {:.2f}).",
+             requesterClient.username, targetClient.username, destination.x,
+             destination.y, destination.z);
 
     return Result::Success;
 }

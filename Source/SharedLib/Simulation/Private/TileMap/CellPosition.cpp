@@ -47,7 +47,7 @@ CellPosition::CellPosition(const TilePosition& tilePosition,
 
 void CellPosition::print() const
 {
-    LOG_INFO("(%d, %d, %d)", x, y, z);
+    LOG_INFO("({}, {}, {})", x, y, z);
 }
 
 } // End namespace AM

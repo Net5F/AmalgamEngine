@@ -69,7 +69,7 @@ public:
         // Open or create the file.
         std::ofstream file(filePath, std::ios::binary);
         if (!(file.is_open())) {
-            LOG_ERROR("Failed to open file: %s", filePath.c_str());
+            LOG_ERROR("Failed to open file: {}", filePath);
             return false;
         }
 

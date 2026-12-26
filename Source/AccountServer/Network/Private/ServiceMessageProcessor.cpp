@@ -54,8 +54,8 @@ void ServiceMessageProcessor::processReceivedMessage(
             break;
         }
         default: {
-            LOG_WARN("Received unexpected service message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected service message type: {}",
+                     messageType);
             disconnectCallback(handle, asio::error::make_error_code(
                                            asio::error::invalid_argument));
             break;
@@ -122,8 +122,8 @@ void ServiceMessageProcessor::handleMessage(ConnectionHandle handle,
                 break;
             }
             case Database::SaveAccountDataResult::AccountNotFound: {
-                LOG_WARN("Tried to save data for unknown account: %lld",
-                         static_cast<long long>(accountID));
+                LOG_WARN("Tried to save data for unknown account: {}",
+                         accountID);
                 response.result = SaveAccountDataResponse::InvalidAccount;
                 break;
             }
@@ -182,8 +182,8 @@ ConsumeServiceTicketResponse ServiceMessageProcessor::consumeServiceTicket(
             return response;
         }
         if (!(response.accountData.isWithinSizeLimits())) {
-            LOG_ERROR("Saved account data exceeds size limit. AccountID: %lld",
-                      static_cast<long long>(ticketInfo.accountID));
+            LOG_ERROR("Saved account data exceeds size limit. AccountID: {}",
+                      ticketInfo.accountID);
             response.accountData = {};
             response.result = ConsumeServiceTicketResponse::InternalError;
             return response;
@@ -207,7 +207,7 @@ bool ServiceMessageProcessor::checkAccountDataAccess(
     ConnectionHandle handle, ServiceTicketAudience service)
 {
     if (service != ServiceTicketAudience::WorldServer) {
-        LOG_WARN("Service tried to access account data: %s",
+        LOG_WARN("Service tried to access account data: {}",
                  getServiceTicketAudienceName(service));
         disconnectCallback(handle, asio::error::make_error_code(
                                        asio::error::invalid_argument));

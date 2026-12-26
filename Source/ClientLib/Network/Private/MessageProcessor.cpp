@@ -243,7 +243,7 @@ void MessageProcessor::handleMovementUpdate(Uint8* messageBuffer,
         lastReceivedTick = movementUpdate->tickNum;
     }
     AM_ASSERT((movementUpdate->tickNum >= lastReceivedTick),
-              "Received ticks out of order. last: %u, new: %u",
+              "Received ticks out of order. last: {}, new: {}",
               lastReceivedTick.load(), movementUpdate->tickNum);
 
     // If the player entity is present, process it and erase it from the
@@ -282,7 +282,7 @@ void MessageProcessor::handleComponentUpdate(Uint8* messageBuffer,
         lastReceivedTick = componentUpdate.tickNum;
     }
     AM_ASSERT((componentUpdate.tickNum >= lastReceivedTick),
-              "Received ticks out of order. last: %u, new: %u",
+              "Received ticks out of order. last: {}, new: {}",
               lastReceivedTick.load(), componentUpdate.tickNum);
 
     networkEventDispatcher.push(componentUpdate);

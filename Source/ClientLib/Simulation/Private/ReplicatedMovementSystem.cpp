@@ -73,9 +73,9 @@ void ReplicatedMovementSystem::updateReplicatedEntities()
 
     // If we wanted to process more ticks but ran out of data, log it.
     if (lastProcessedTick < desiredTick) {
-        LOG_WARN("Ran out of replicated movement data. lastProcessed: %u, "
-                 "desired: %u, "
-                 "lastReceived: %u, queueSize: %zu",
+        LOG_WARN("Ran out of replicated movement data. lastProcessed: {}, "
+                 "desired: {}, "
+                 "lastReceived: {}, queueSize: {}",
                  lastProcessedTick, desiredTick, lastReceivedTick,
                  movementUpdateQueue.size());
     }
@@ -130,7 +130,7 @@ void ReplicatedMovementSystem::applyUpdateMessage(
         entt::entity entity{movementState.entity};
         if (!(registry.valid(entity))) {
             LOG_FATAL(
-                "Received update for invalid entity: %u. Message tick: %u",
+                "Received update for invalid entity: {}. Message tick: {}",
                 entity, movementUpdate.tickNum);
         }
 

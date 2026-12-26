@@ -12,9 +12,9 @@ Vector3 Ray::getPointAtT(float t)
 
 void Ray::print() const
 {
-    LOG_INFO("Origin: (%.4f, %.4f, %.4f), Direction: (%.4f, %.4f, %.4f)",
-             origin.x, origin.y, origin.z, direction.x, direction.y,
-             direction.z);
+    LOG_INFO(
+        "Origin: ({:.4f}, {:.4f}, {:.4f}), Direction: ({:.4f}, {:.4f}, {:.4f})",
+        origin.x, origin.y, origin.z, direction.x, direction.y, direction.z);
 }
 
 } // End namespace AM

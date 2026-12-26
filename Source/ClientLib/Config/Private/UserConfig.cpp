@@ -37,14 +37,14 @@ UserConfig::UserConfig()
     try {
         json = nlohmann::json::parse(workingFile, nullptr, true, true);
     } catch (nlohmann::json::exception& e) {
-        LOG_FATAL("Failed to parse UserConfig.json: %s", e.what());
+        LOG_FATAL("Failed to parse UserConfig.json: {}", e.what());
     }
 
     // Initialize our members.
     try {
         init(json);
     } catch (nlohmann::json::exception& e) {
-        LOG_FATAL("%s", e.what());
+        LOG_FATAL("{}", e.what());
     }
 }
 
@@ -62,7 +62,7 @@ unsigned int UserConfig::getFullscreenMode()
 void UserConfig::setFullscreenMode(unsigned int inFullscreenMode)
 {
     if (inFullscreenMode != 0 && inFullscreenMode != 1) {
-        LOG_FATAL("Invalid fullscreenMode value: %u", inFullscreenMode);
+        LOG_FATAL("Invalid fullscreenMode value: {}", inFullscreenMode);
     }
     fullscreenMode = inFullscreenMode;
 }

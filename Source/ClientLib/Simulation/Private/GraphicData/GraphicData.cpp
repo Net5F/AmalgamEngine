@@ -70,7 +70,7 @@ void GraphicData::parseJson(const nlohmann::json& json, AssetCache& assetCache)
         }
     } catch (nlohmann::json::type_error& e) {
         LOG_FATAL(
-            "Failed to parse sprites and sprite sets in ResourceData.json: %s",
+            "Failed to parse sprites and sprite sets in ResourceData.json: {}",
             e.what());
     }
 }
@@ -124,13 +124,13 @@ Vector3
 {
     const EntityGraphicSet& graphicSet{getEntityGraphicSet(setID)};
     if (!(graphicSet.graphics.contains(EntityGraphicType::Idle))) {
-        LOG_ERROR("Entity graphic set is missing Idle: %s.",
-                  graphicSet.displayName.c_str());
+        LOG_ERROR("Entity graphic set is missing Idle: {}.",
+                  graphicSet.displayName);
         return {};
     }
     if (!(graphicSet.graphics.contains(graphicType))) {
-        LOG_ERROR("Entity graphic set is missing requested type: %s, %u.",
-                  graphicSet.displayName.c_str(), graphicType);
+        LOG_ERROR("Entity graphic set is missing requested type: {}, {}.",
+                  graphicSet.displayName, graphicType);
         return {};
     }
 

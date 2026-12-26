@@ -1,12 +1,14 @@
 #pragma once
 
+#include "LogFormatString.h"
+#include "fmt/base.h"
 #include <SDL3/SDL_stdinc.h>
 #include <atomic>
-#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 /**
  * Use these macros instead of calling the functions directly.
@@ -71,6 +73,10 @@ namespace AM
  * Use LOG_ERROR for code errors that are recoverable in Release (make sure you
  * write appropriate recovery logic after the LOG_ERROR).
  * Use LOG_FATAL for code errors that are unrecoverable.
+ *
+ * Messages use fmt's format syntax, which is checked at compile time. E.g.:
+ *   LOG_INFO("Name: {}, ID: {}", name, id);
+ * See LogFormatString.h for details.
  */
 class Log
 {
@@ -82,21 +88,40 @@ public:
      * Prints the given info to the console (see setConsoleOutput()) and a
      * file (if enableFileLogging() was called), then flushes the buffer.
      */
-    static void info(const char* expression, ...) SDL_PRINTF_VARARG_FUNC(1);
+    template<typename... Args>
+    static void
+        info(LogFormatString<std::type_identity_t<Args>...> formatString,
+             const Args&... args)
+    {
+        print("", formatString.get(), formatString.packArgs(args...));
+    }
 
     /**
      * Prints "Warning: " followed by the given info to the console (see
      * setConsoleOutput()) and a file (if enableFileLogging() was called), then
      * flushes the buffer.
      */
-    static void warn(const char* expression, ...) SDL_PRINTF_VARARG_FUNC(1);
+    template<typename... Args>
+    static void
+        warn(LogFormatString<std::type_identity_t<Args>...> formatString,
+             const Args&... args)
+    {
+        print("Warning: ", formatString.get(), formatString.packArgs(args...));
+    }
 
     /**
      * Prints the given info to the console (see setConsoleOutput()) and a
      * file (if enableFileLogging() was called), then flushes the buffer.
      */
-    static void error(const char* fileName, int line, const char* expression,
-                      ...) SDL_PRINTF_VARARG_FUNC(3);
+    template<typename... Args>
+    static void
+        error(const char* fileName, int line,
+              LogFormatString<std::type_identity_t<Args>...> formatString,
+              const Args&... args)
+    {
+        printError(fileName, line, formatString.get(),
+                   formatString.packArgs(args...));
+    }
 
     /**
      * Opens a file with the given file name and enables file logging.
@@ -151,24 +176,28 @@ private:
     static Uint32 getCurrentTick();
 
     /**
-     * Prints "Tick <tick>: <prefix>", followed by the given expression, to
+     * Prints "Tick <tick>: <prefix>", followed by the formatted message, to
      * the console (and a file, if enabled).
      */
-    static void print(const char* prefix, const char* expression,
-                      std::va_list arg);
+    static void print(std::string_view prefix, fmt::string_view formatString,
+                      fmt::format_args args);
 
     /**
-     * Formats the given printf-style expression and appends it to the given
-     * message.
+     * Prints the given error location, followed by the formatted message, to
+     * the console (and a file, if enabled).
      */
-    static void appendFormatted(std::string& message, const char* expression,
-                                std::va_list arg);
+    static void printError(const char* fileName, int line,
+                           fmt::string_view formatString,
+                           fmt::format_args args);
 
     /**
-     * Writes the given message to the log file (if enabled) and the given
-     * console stream (if non-null).
+     * Formats the given message, then writes it to the log file (if enabled)
+     * and the given console stream (if non-null).
+     *
+     * @param prefix Text to write before the formatted message.
      */
-    static void write(std::string_view message, std::FILE* consoleStream);
+    static void write(std::string_view prefix, fmt::string_view formatString,
+                      fmt::format_args args, std::FILE* consoleStream);
 
     /**
      * Returns the stream that console info and warnings should be written to,

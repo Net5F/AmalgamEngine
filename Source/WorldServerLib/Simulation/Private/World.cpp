@@ -91,7 +91,7 @@ World::World(const SimulationContext& inSimContext)
     // Build the nav grid from the loaded map.
     Timer navGridTimer{};
     pathfinder.init(tileMap.getTileExtent());
-    LOG_INFO("Built nav grid in %.0fms.", (navGridTimer.getTime() * 1000));
+    LOG_INFO("Built nav grid in {:.0f}ms.", (navGridTimer.getTime() * 1000));
 
     // When an entity is destroyed, do any necessary cleanup.
     registry.on_destroy<entt::entity>().connect<&World::onEntityDestroyed>(
@@ -177,7 +177,7 @@ entt::entity World::createEntity(const Position& position,
     //       check it here and fail safely.
     if (!(tileMap.getTileExtent().contains(position))) {
         LOG_WARN("Tried to create entity outside of the tile map. "
-                 "Position: (%.4f, %.4f, %.4f)",
+                 "Position: ({:.4f}, {:.4f}, {:.4f})",
                  position.x, position.y, position.z);
         return entt::null;
     }
@@ -229,7 +229,7 @@ bool World::addGraphicsComponents(entt::entity entity,
     //       may be passing in bad data (e.g. from a script or a save), so we
     //       check it here and fail safely.
     if (!(tileMap.getTileExtent().contains(worldBounds))) {
-        LOG_WARN("Tried to add graphics components to entity %u, but "
+        LOG_WARN("Tried to add graphics components to entity {}, but "
                  "its collision would be outside of the tile map.",
                  entity);
         return false;
@@ -523,9 +523,9 @@ void World::onStableIDConstructed(entt::entity entity)
     // Note: setStableID() prevents duplicates, so this can only happen if
     //       the component was added directly or bad data was loaded.
     if (!inserted && (stableIDIt->second != entity)) {
-        LOG_ERROR("Entity %u was given stable ID \"%s\", but it's already in "
-                  "use by entity %u.",
-                  entity, stableID.value.c_str(), stableIDIt->second);
+        LOG_ERROR("Entity {} was given stable ID \"{}\", but it's already in "
+                  "use by entity {}.",
+                  entity, stableID.value, stableIDIt->second);
     }
 }
 

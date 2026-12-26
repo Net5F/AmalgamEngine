@@ -50,7 +50,7 @@ void IconData::parseJson(const nlohmann::json& json)
             }
         }
     } catch (nlohmann::json::type_error& e) {
-        LOG_FATAL("Failed to parse icon sheets in ResourceData.json: %s",
+        LOG_FATAL("Failed to parse icon sheets in ResourceData.json: {}",
                   e.what());
     }
 }

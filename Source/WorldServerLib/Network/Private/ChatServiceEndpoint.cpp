@@ -139,7 +139,7 @@ void ChatServiceEndpoint::handleConnectionFailure(std::size_t currentAttempt,
     connectingSocket.reset();
     connection.reset();
 
-    LOG_WARN("ChatServer connection failed: %s", error.message().c_str());
+    LOG_WARN("ChatServer connection failed: {}", error.message());
     scheduleReconnect();
 }
 
@@ -154,7 +154,7 @@ void ChatServiceEndpoint::disconnectWithError(const asio::error_code& error)
 
 void ChatServiceEndpoint::scheduleReconnect()
 {
-    LOG_INFO("Reconnecting to ChatServer in %.0fs.", reconnectDelayS);
+    LOG_INFO("Reconnecting to ChatServer in {:.0f}s.", reconnectDelayS);
 
     try {
         reconnectTimer.expires_after(toTimerDuration(reconnectDelayS));
@@ -165,8 +165,8 @@ void ChatServiceEndpoint::scheduleReconnect()
             connectOnIOThread();
         });
     } catch (const asio::system_error& e) {
-        LOG_ERROR("Failed to schedule ChatServer reconnect: %s",
-                  e.code().message().c_str());
+        LOG_ERROR("Failed to schedule ChatServer reconnect: {}",
+                  e.code().message());
     }
 
     reconnectDelayS = std::min(reconnectDelayS * 2, RECONNECT_MAX_DELAY_S);
@@ -274,10 +274,10 @@ void ChatServiceEndpoint::onConnectionDisconnected(
     connectingSocket.reset();
 
     if (previousState == ConnectionState::Connecting) {
-        LOG_WARN("ChatServer connection failed: %s", error.message().c_str());
+        LOG_WARN("ChatServer connection failed: {}", error.message());
     }
     else {
-        LOG_WARN("ChatServer disconnected: %s", error.message().c_str());
+        LOG_WARN("ChatServer disconnected: {}", error.message());
     }
 
     scheduleReconnect();
@@ -292,8 +292,8 @@ void ChatServiceEndpoint::onMessageReceived(ChatServiceMessageType messageType,
             break;
         }
         default: {
-            LOG_WARN("Received unexpected ChatServer message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected ChatServer message type: {}",
+                     messageType);
             disconnectWithError(
                 asio::error::make_error_code(asio::error::invalid_argument));
             break;
@@ -306,8 +306,7 @@ void ChatServiceEndpoint::cancelTimer(asio::steady_timer& timer)
     try {
         timer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel ChatServer timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel ChatServer timer: {}", e.code().message());
     }
 }
 

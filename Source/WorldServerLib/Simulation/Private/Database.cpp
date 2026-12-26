@@ -16,7 +16,7 @@ namespace SQLite
 void assertion_failed(char const* apFile, int apLine, char const* apFunc,
                       char const* apExpr, char const* apMsg)
 {
-    LOG_ERROR("%s: %d: error: assertion failed(%s) in %s() with message \"%s\"",
+    LOG_ERROR("{}: {}: error: assertion failed({}) in {}() with message \"{}\"",
               apFile, apLine, apExpr, apFunc, apMsg);
 }
 } // namespace SQLite
@@ -180,7 +180,7 @@ void Database::saveEntityData(
 
         insertEntityQuery->exec();
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to save entity data: %s", e.what());
+        LOG_ERROR("Failed to save entity data: {}", e.what());
     }
 
     // Note: We reset even on failure, so one failed save doesn't block the
@@ -196,7 +196,7 @@ void Database::deleteEntityData(entt::entity entity)
 
         deleteEntityQuery->exec();
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to delete entity data: %s", e.what());
+        LOG_ERROR("Failed to delete entity data: {}", e.what());
     }
 
     // Note: We reset even on failure, so one failed delete doesn't block
@@ -220,8 +220,8 @@ bool Database::savePlayerEntityData(
 
         query->exec();
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to save player entity data for accountID %lld: %s",
-                  static_cast<long long>(accountID), e.what());
+        LOG_ERROR("Failed to save player entity data for accountID {}: {}",
+                  accountID, e.what());
         succeeded = false;
     }
 
@@ -249,8 +249,8 @@ bool Database::saveItemData(ItemID itemID,
 
         insertItemQuery->exec();
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to save item data for itemID %u: %s",
-                  static_cast<unsigned int>(itemID), e.what());
+        LOG_ERROR("Failed to save item data for itemID {}: {}", itemID,
+                  e.what());
         succeeded = false;
     }
 
@@ -269,7 +269,7 @@ void Database::saveGlobalStoredValueMap(std::span<const Uint8> serializedMap)
 
         insertGlobalStoredValueMapQuery->exec();
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to save global stored value map data: %s", e.what());
+        LOG_ERROR("Failed to save global stored value map data: {}", e.what());
     }
 
     // Note: We reset even on failure, so one failed save doesn't block the
@@ -369,7 +369,7 @@ void Database::initTables()
 
         transaction.commit();
     } catch (std::exception& e) {
-        LOG_FATAL("Failed to init table: %s", e.what());
+        LOG_FATAL("Failed to init table: {}", e.what());
     }
 }
 
@@ -400,10 +400,10 @@ void Database::checkDataVersions()
 
                 if (versionNumber > versionInfo.targetVersion) {
                     LOG_FATAL(
-                        "Database load error: Data version (v%u) is newer "
-                        "than code (v%u) (%s).",
+                        "Database load error: Data version (v{}) is newer "
+                        "than code (v{}) ({}).",
                         versionNumber, versionInfo.targetVersion,
-                        versionInfo.name.c_str());
+                        versionInfo.name);
                 }
                 else if (versionNumber < versionInfo.targetVersion) {
                     requiredMigrations.push_back(
@@ -416,8 +416,8 @@ void Database::checkDataVersions()
 
     for (const VersionInfo& versionInfo : targetVersions) {
         if (!(versionInfo.wasFound)) {
-            LOG_FATAL("Database load error: Missing %s version field.",
-                      versionInfo.name.c_str());
+            LOG_FATAL("Database load error: Missing {} version field.",
+                      versionInfo.name);
         }
     }
 
@@ -429,7 +429,7 @@ void Database::checkDataVersions()
             errorText += "\n    " + migrationText;
         }
 
-        LOG_FATAL("%s", errorText.c_str());
+        LOG_FATAL("{}", errorText);
     }
 }
 
@@ -458,7 +458,7 @@ void Database::performBackup()
             }
             backupSucceeded = true;
         } catch (std::exception& e) {
-            LOG_WARN("Failed to save database to file: %s", e.what());
+            LOG_WARN("Failed to save database to file: {}", e.what());
             backupSucceeded = false;
         }
 

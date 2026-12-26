@@ -44,7 +44,7 @@ void ScriptDataSystem::sendEntityInitScript(
     entt::entity entity{initScriptRequest.entity};
     if (const auto* initScript{
             world.registry.try_get<EntityInitScript>(entity)}) {
-        LOG_INFO("Sending script: %s", initScript->script.c_str());
+        LOG_INFO("Sending script: {}", initScript->script);
         network.clientEndpoint.send(
             initScriptRequest.clientHandle,
             EntityInitScriptResponse{entity, *initScript});

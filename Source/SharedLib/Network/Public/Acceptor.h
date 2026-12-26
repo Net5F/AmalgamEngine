@@ -173,7 +173,7 @@ private:
                         self->acceptCallback(std::move(connection));
                     }
                 } catch (const std::exception& e) {
-                    LOG_ERROR("Failed to construct connection: %s", e.what());
+                    LOG_ERROR("Failed to construct connection: {}", e.what());
                     self->reportError(
                         asio::error::make_error_code(asio::error::fault));
                 }

@@ -43,7 +43,7 @@ public:
         if (!result.second) {
             std::string errorString{getErrorString(result.first)};
 
-            LOG_WARN("%s", errorString.c_str());
+            LOG_WARN("{}", errorString);
             return false;
         }
         else {
@@ -67,7 +67,7 @@ public:
         // Open the file.
         std::ifstream file(filePath, std::ios::binary);
         if (!(file.is_open())) {
-            LOG_ERROR("Failed to open file: %s", filePath.c_str());
+            LOG_ERROR("Failed to open file: {}", filePath);
             return false;
         }
 
@@ -80,7 +80,7 @@ public:
         if (!result.second) {
             std::string errorString{getErrorString(result.first)};
 
-            LOG_WARN("%s", errorString.c_str());
+            LOG_WARN("{}", errorString);
             return false;
         }
         else {

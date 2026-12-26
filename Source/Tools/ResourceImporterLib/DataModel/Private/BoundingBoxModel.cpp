@@ -180,7 +180,7 @@ const EditorBoundingBox&
 {
     auto boundingBoxIt{boundingBoxMap.find(boundingBoxID)};
     if (boundingBoxIt == boundingBoxMap.end()) {
-        LOG_FATAL("Tried to get bounding box with invalid ID: %d",
+        LOG_FATAL("Tried to get bounding box with invalid ID: {}",
                   boundingBoxID);
     }
 

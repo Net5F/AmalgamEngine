@@ -25,9 +25,8 @@ void AccountSaveQueue::queueSave(Sint64 accountID, AccountData&& accountData)
     // whatever data it already has.
     if (!(accountData.isWithinSizeLimits())) {
         LOG_ERROR("Account data exceeds size limit, skipping save. "
-                  "AccountID: %lld, engine bytes: %zu, project bytes: %zu",
-                  static_cast<long long>(accountID),
-                  accountData.engineComponents.size(),
+                  "AccountID: {}, engine bytes: {}, project bytes: {}",
+                  accountID, accountData.engineComponents.size(),
                   accountData.projectComponents.size());
         return;
     }
@@ -85,7 +84,7 @@ std::size_t AccountSaveQueue::flush(std::chrono::seconds timeout)
         return 0;
     }
 
-    LOG_INFO("Waiting for %zu account data saves to finish...",
+    LOG_INFO("Waiting for {} account data saves to finish...",
              pendingSaves.size());
 
     Clock::time_point deadline{Clock::now() + timeout};
@@ -100,7 +99,7 @@ std::size_t AccountSaveQueue::flush(std::chrono::seconds timeout)
     }
 
     if (!(pendingSaves.empty())) {
-        LOG_WARN("Timed out waiting for account data saves. %zu accounts' "
+        LOG_WARN("Timed out waiting for account data saves. {} accounts' "
                  "data was not saved.",
                  pendingSaves.size());
     }
@@ -113,8 +112,8 @@ void AccountSaveQueue::processSaveResult(const SaveResult& saveResult)
     auto saveIt{pendingSaves.find(saveResult.accountID)};
     if (saveIt == pendingSaves.end()) {
         LOG_ERROR("Received save result for account with no pending save. "
-                  "AccountID: %lld",
-                  static_cast<long long>(saveResult.accountID));
+                  "AccountID: {}",
+                  saveResult.accountID);
         return;
     }
 
@@ -135,16 +134,16 @@ void AccountSaveQueue::processSaveResult(const SaveResult& saveResult)
         case SaveAccountDataResponse::InvalidAccount: {
             // Retrying won't help, so drop the data.
             LOG_ERROR("Failed to save account data: Invalid account. "
-                      "AccountID: %lld",
-                      static_cast<long long>(saveResult.accountID));
+                      "AccountID: {}",
+                      saveResult.accountID);
             pendingSaves.erase(saveIt);
             break;
         }
         default: {
             // Keep the data and retry after a delay.
             LOG_WARN("Failed to save account data, will retry. AccountID: "
-                     "%lld",
-                     static_cast<long long>(saveResult.accountID));
+                     "{}",
+                     saveResult.accountID);
             pendingSave.needsSend = true;
             pendingSave.retryTime = Clock::now() + RETRY_DELAY;
             break;

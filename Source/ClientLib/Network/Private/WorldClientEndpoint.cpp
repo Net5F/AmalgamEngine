@@ -240,7 +240,7 @@ void WorldClientEndpoint::handleConnectionFailure(Uint32 connectionID,
         return;
     }
 
-    LOG_WARN("WorldServer connection failed: %s", error.message().c_str());
+    LOG_WARN("WorldServer connection failed: {}", error.message());
     closeOnIOThread();
     networkEventDispatcher.emplace<ConnectionError>(
         ConnectionError::Type::Failed);
@@ -251,8 +251,7 @@ void WorldClientEndpoint::cancelTimer(asio::steady_timer& timer)
     try {
         timer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel WorldServer timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel WorldServer timer: {}", e.code().message());
     }
 }
 
@@ -338,7 +337,7 @@ void WorldClientEndpoint::onConnectionDisconnected(
     }
 
     ConnectionState previousState{connectionState};
-    LOG_INFO("WorldServer disconnected: %s", error.message().c_str());
+    LOG_INFO("WorldServer disconnected: {}", error.message());
     closeOnIOThread();
 
     networkEventDispatcher.emplace<ConnectionError>(
@@ -409,18 +408,18 @@ void WorldClientEndpoint::adjustIfNeeded(Sint8 receivedTickAdj,
             // Set the adjustment to be applied.
             tickAdjustment += receivedTickAdj;
             isApplyingTickAdjustment = true;
-            LOG_INFO("Received tick adjustment: %d, iteration: %u",
+            LOG_INFO("Received tick adjustment: {}, iteration: {}",
                      receivedTickAdj, receivedAdjIteration);
         }
         else if (receivedAdjIteration > currentAdjIteration) {
             if (isApplyingTickAdjustment) {
                 LOG_FATAL("Received future adjustment iteration while applying "
-                          "the last. current: %u, received: %u",
+                          "the last. current: {}, received: {}",
                           currentAdjIteration, receivedAdjIteration);
             }
             else {
-                LOG_FATAL("Out of sequence adjustment iteration. current: %u, "
-                          "received: %u",
+                LOG_FATAL("Out of sequence adjustment iteration. current: {}, "
+                          "received: {}",
                           currentAdjIteration, receivedAdjIteration);
             }
         }
@@ -437,7 +436,7 @@ void WorldClientEndpoint::logNetworkStatistics()
                              / static_cast<float>(SECONDS_TILL_STATS_DUMP)};
     float bytesReceivedPerSecond{netStats.bytesReceived
                                  / static_cast<float>(SECONDS_TILL_STATS_DUMP)};
-    LOG_INFO("Bytes sent per second: %.0f, Bytes received per second: %.0f",
+    LOG_INFO("Bytes sent per second: {:.0f}, Bytes received per second: {:.0f}",
              bytesSentPerSecond, bytesReceivedPerSecond);
 }
 

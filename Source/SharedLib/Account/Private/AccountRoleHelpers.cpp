@@ -67,8 +67,8 @@ const AccountRoleDef&
         return *role;
     }
 
-    LOG_WARN("Unknown account role: \"%s\". Using the default role.",
-             std::string{roleID}.c_str());
+    LOG_WARN("Unknown account role: \"{}\". Using the default role.",
+             std::string{roleID});
     return getDefaultRole();
 }
 

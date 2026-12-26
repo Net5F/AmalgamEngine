@@ -85,8 +85,8 @@ void ServerConnectionSystem::processConnectionEvents()
                 simEventDispatcher.trigger<SimulationStarted>();
             }
             else {
-                LOG_WARN("Server rejected connection. Result: %u",
-                         static_cast<unsigned int>(connectionResponse.result));
+                LOG_WARN("Server rejected connection. Result: {}",
+                         connectionResponse.result);
                 ConnectionError::Type errorType{
                     (connectionResponse.result
                      == ConnectionResponse::InvalidTicket)
@@ -117,8 +117,7 @@ void ServerConnectionSystem::processConnectionEvents()
     DisconnectNotice disconnectNotice{};
     if (disconnectNoticeQueue.pop(disconnectNotice)
         && (disconnectNotice.reason != DisconnectNotice::Logout)) {
-        LOG_WARN("Server disconnected us. Reason: %u",
-                 static_cast<unsigned int>(disconnectNotice.reason));
+        LOG_WARN("Server disconnected us. Reason: {}", disconnectNotice.reason);
         disconnectFromServer(getConnectionErrorType(disconnectNotice.reason));
         return;
     }
@@ -190,15 +189,14 @@ void ServerConnectionSystem::processLogoutUpdates()
 void ServerConnectionSystem::initSimState(
     ConnectionResponse& connectionResponse)
 {
-    LOG_INFO("Received connection response. ID: %u, tick: %u",
-             connectionResponse.localPlayer.entity,
-             connectionResponse.tickNum);
+    LOG_INFO("Received connection response. ID: {}, tick: {}",
+             connectionResponse.localPlayer.entity, connectionResponse.tickNum);
 
     // Resize the world's tile map.
     world.tileMap.setMapSize(connectionResponse.mapXLengthChunks,
                              connectionResponse.mapYLengthChunks,
                              connectionResponse.mapZLengthChunks);
-    LOG_INFO("Setting map size to: (%u, %u, %u)ch.",
+    LOG_INFO("Setting map size to: ({}, {}, {})ch.",
              connectionResponse.mapXLengthChunks,
              connectionResponse.mapYLengthChunks,
              connectionResponse.mapZLengthChunks);
@@ -218,7 +216,7 @@ void ServerConnectionSystem::initSimState(
     EntityInitHelpers::createEntity(world, graphicData,
                                     connectionResponse.localPlayer);
     EntityInitHelpers::finishLocalPlayer(world);
-    LOG_INFO("Local player added: %u", world.localPlayerEntity);
+    LOG_INFO("Local player added: {}", world.localPlayerEntity);
 }
 
 void ServerConnectionSystem::initMockSimState()

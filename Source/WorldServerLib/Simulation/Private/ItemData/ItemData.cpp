@@ -142,7 +142,7 @@ const ItemInitScript& ItemData::getItemInitScript(ItemID numericID) const
     // Attempt to find the given numeric ID.
     auto it{itemInitScriptMap.find(numericID)};
     if (it == itemInitScriptMap.end()) {
-        LOG_ERROR("Tried to get invalid item's init script. ID: %u", numericID);
+        LOG_ERROR("Tried to get invalid item's init script. ID: {}", numericID);
         return defaultInitScript;
     }
 

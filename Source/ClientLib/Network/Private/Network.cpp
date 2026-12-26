@@ -68,7 +68,7 @@ void Network::loadCertificatePin(asio::ssl::context& sslContext,
     const std::string pinPath{Paths::BASE_PATH + fileName};
     auto certificatePinOpt{TlsHelpers::loadCertificatePin(pinPath)};
     if (!certificatePinOpt) {
-        LOG_FATAL("Failed to load %s certificate pin.", serverName.c_str());
+        LOG_FATAL("Failed to load {} certificate pin.", serverName);
     }
 
     try {
@@ -80,9 +80,9 @@ void Network::loadCertificatePin(asio::ssl::context& sslContext,
                                                            verifyContext);
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure %s certificate pin '%s': "
-                  "%s",
-                  serverName.c_str(), pinPath.c_str(), e.what());
+        LOG_FATAL("Failed to configure {} certificate pin '{}': "
+                  "{}",
+                  serverName, pinPath, e.what());
     }
 }
 

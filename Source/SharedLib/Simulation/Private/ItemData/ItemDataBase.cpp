@@ -76,7 +76,7 @@ ItemVersion ItemDataBase::getItemVersion(ItemID numericID) const
     // Attempt to find the given numeric ID.
     auto it{itemVersionMap.find(numericID)};
     if (it == itemVersionMap.end()) {
-        LOG_ERROR("Tried to get invalid item's version. ID: %u", numericID);
+        LOG_ERROR("Tried to get invalid item's version. ID: {}", numericID);
         return 0;
     }
 

@@ -27,12 +27,11 @@ void ChatCommandRegistry::registerCommand(
     std::optional<AccountPermission> requiredPermission, Handler handler)
 {
     if (!name.starts_with('/')) {
-        LOG_FATAL("Chat command names must start with '/': %s",
-                  std::string{name}.c_str());
+        LOG_FATAL("Chat command names must start with '/': {}",
+                  std::string{name});
     }
     if (findCommand(name)) {
-        LOG_FATAL("Chat command registered twice: %s",
-                  std::string{name}.c_str());
+        LOG_FATAL("Chat command registered twice: {}", std::string{name});
     }
 
     commands.push_back(Command{.name{name},

@@ -51,7 +51,7 @@ void configureServerVerification(asio::ssl::context& sslContext,
     const std::string pinPath{Paths::BASE_PATH + pinFileName};
     auto certificatePinOpt{TlsHelpers::loadCertificatePin(pinPath)};
     if (!certificatePinOpt) {
-        LOG_FATAL("Failed to load %s certificate pin.", serverName);
+        LOG_FATAL("Failed to load {} certificate pin.", serverName);
     }
 
     try {
@@ -63,15 +63,15 @@ void configureServerVerification(asio::ssl::context& sslContext,
                                                            verifyContext);
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure %s certificate pin '%s': %s", serverName,
-                  pinPath.c_str(), e.what());
+        LOG_FATAL("Failed to configure {} certificate pin '{}': {}", serverName,
+                  pinPath, e.what());
     }
 }
 
 void connectClients(unsigned int numClients, unsigned int connectionWaitTimeMs,
                     std::vector<std::unique_ptr<SimulatedClient>>* clients)
 {
-    LOG_INFO("Connecting %u clients with a %ums wait time.", numClients,
+    LOG_INFO("Connecting {} clients with a {}ms wait time.", numClients,
              connectionWaitTimeMs);
 
     // Open all of the connections.
@@ -83,7 +83,7 @@ void connectClients(unsigned int numClients, unsigned int connectionWaitTimeMs,
             std::chrono::milliseconds(connectionWaitTimeMs));
     }
 
-    LOG_INFO("%u clients connected.", numClients);
+    LOG_INFO("{} clients connected.", numClients);
 }
 
 int main(int argc, char** argv)
@@ -170,7 +170,7 @@ try {
     std::jthread ioThread{[&ioContext]() { ioContext.run(); }};
 
     // Construct the clients.
-    LOG_INFO("Player entities will move at %u inputs per second.",
+    LOG_INFO("Player entities will move at {} inputs per second.",
              inputsPerSecond);
     std::vector<std::unique_ptr<SimulatedClient>> clients(numClients);
     for (std::size_t i{0}; i < clients.size(); ++i) {
@@ -211,6 +211,6 @@ try {
 
     return 0;
 } catch (std::exception& e) {
-    LOG_INFO("%s", e.what());
+    LOG_INFO("{}", e.what());
     return 1;
 }

@@ -1,9 +1,9 @@
 #include "Log.h"
 #include "PrintHelpers.h"
 #include "fmt/format.h"
-#include <array>
 #include <cstdio>
-#include <cstdarg>
+#include <exception>
+#include <iterator>
 
 namespace AM
 {
@@ -16,37 +16,6 @@ void Log::registerCurrentTickPtr(const std::atomic<Uint32>* inCurrentTickPtr)
 {
     currentTickPtr = inCurrentTickPtr;
     tickPtrIsRegistered = true;
-}
-
-void Log::info(const char* expression, ...)
-{
-    std::va_list arg;
-    va_start(arg, expression);
-    print("", expression, arg);
-    va_end(arg);
-}
-
-void Log::warn(const char* expression, ...)
-{
-    std::va_list arg;
-    va_start(arg, expression);
-    print("Warning: ", expression, arg);
-    va_end(arg);
-}
-
-void Log::error(const char* fileName, int line, const char* expression, ...)
-{
-    std::string message{
-        fmt::format("Error at file: {}, line: {}, during tick: {}\n", fileName,
-                    line, getCurrentTick())};
-
-    std::va_list arg;
-    va_start(arg, expression);
-    appendFormatted(message, expression, arg);
-    va_end(arg);
-    message += '\n';
-
-    write(message, getConsoleErrorStream());
 }
 
 void Log::enableFileLogging(const std::string& fileName)
@@ -74,7 +43,8 @@ Uint32 Log::getCurrentTick()
     return 0;
 }
 
-void Log::print(const char* prefix, const char* expression, std::va_list arg)
+void Log::print(std::string_view prefix, fmt::string_view formatString,
+                fmt::format_args args)
 {
     // If there's nowhere to write to, skip formatting the message.
     std::FILE* consoleStream{getConsoleStream()};
@@ -82,47 +52,38 @@ void Log::print(const char* prefix, const char* expression, std::va_list arg)
         return;
     }
 
-    std::string message{fmt::format("Tick {}: {}", getCurrentTick(), prefix)};
-    appendFormatted(message, expression, arg);
-    message += '\n';
-
-    write(message, consoleStream);
+    write(fmt::format("Tick {}: {}", getCurrentTick(), prefix), formatString,
+          args, consoleStream);
 }
 
-void Log::appendFormatted(std::string& message, const char* expression,
-                          std::va_list arg)
+void Log::printError(const char* fileName, int line,
+                     fmt::string_view formatString, fmt::format_args args)
 {
-    // Copy the va_list in case we need to format twice, since it's undefined
-    // to use it twice.
-    std::va_list argCopy;
-    va_copy(argCopy, arg);
-
-    // Try to format into a stack buffer that's large enough for most messages.
-    std::array<char, 1024> buffer{};
-    int length{std::vsnprintf(buffer.data(), buffer.size(), expression, arg)};
-    if (length < 0) {
-        // Failed to format. The raw expression is better than nothing.
-        message += expression;
-    }
-    else if (static_cast<std::size_t>(length) < buffer.size()) {
-        message.append(buffer.data(), length);
-    }
-    else {
-        // The message didn't fit. Format it directly into the string.
-        // Note: vsnprintf's size includes the null terminator, which lands on
-        //       the string's own terminator.
-        std::size_t oldSize{message.size()};
-        message.resize(oldSize + length);
-        std::vsnprintf(message.data() + oldSize,
-                       static_cast<std::size_t>(length) + 1, expression,
-                       argCopy);
-    }
-
-    va_end(argCopy);
+    write(fmt::format("Error at file: {}, line: {}, during tick: {}\n",
+                      fileName, line, getCurrentTick()),
+          formatString, args, getConsoleErrorStream());
 }
 
-void Log::write(std::string_view message, std::FILE* consoleStream)
+void Log::write(std::string_view prefix, fmt::string_view formatString,
+                fmt::format_args args, std::FILE* consoleStream)
 {
+    fmt::memory_buffer buffer{};
+    buffer.append(prefix);
+
+    // Note: Format strings are checked at compile time, but formatting can
+    //       still throw (e.g. if given a null const char*). A logging issue
+    //       shouldn't interrupt the program, so we handle that here.
+    try {
+        fmt::vformat_to(std::back_inserter(buffer), formatString, args);
+    } catch (const std::exception& e) {
+        // Failed to format. The raw format string is better than nothing.
+        buffer.resize(prefix.size());
+        fmt::format_to(std::back_inserter(buffer), "{} (Failed to format: {})",
+                       formatString, e.what());
+    }
+    buffer.push_back('\n');
+
+    std::string_view message{buffer.data(), buffer.size()};
     if (logFilePtr != nullptr) {
         PrintHelpers::print(logFilePtr, message);
     }

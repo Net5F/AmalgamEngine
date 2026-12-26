@@ -52,21 +52,21 @@ void Network::loadCredentials(asio::ssl::context& context)
     try {
         context.use_certificate_chain_file(certificatePath);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load ChatServer certificate '%s': %s",
-                  certificatePath.c_str(), e.what());
+        LOG_FATAL("Failed to load ChatServer certificate '{}': {}",
+                  certificatePath, e.what());
     }
 
     try {
         context.use_private_key_file(privateKeyPath, asio::ssl::context::pem);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load ChatServer private key '%s': %s",
-                  privateKeyPath.c_str(), e.what());
+        LOG_FATAL("Failed to load ChatServer private key '{}': {}",
+                  privateKeyPath, e.what());
     }
 
     if (SSL_CTX_check_private_key(context.native_handle()) != 1) {
         LOG_FATAL("ChatServer certificate and private key do not match: "
-                  "'%s', '%s'",
-                  certificatePath.c_str(), privateKeyPath.c_str());
+                  "'{}', '{}'",
+                  certificatePath, privateKeyPath);
     }
 }
 
@@ -91,8 +91,8 @@ void Network::configureServicePeerVerification()
                     TlsHelpers::PeerRole::Client);
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure WorldServer certificate pin '%s': %s",
-                  pinPath.c_str(), e.what());
+        LOG_FATAL("Failed to configure WorldServer certificate pin '{}': {}",
+                  pinPath, e.what());
     }
 }
 
@@ -116,8 +116,8 @@ void Network::configureAccountServerVerification()
                     TlsHelpers::PeerRole::Server);
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure AccountServer certificate pin '%s': %s",
-                  pinPath.c_str(), e.what());
+        LOG_FATAL("Failed to configure AccountServer certificate pin '{}': {}",
+                  pinPath, e.what());
     }
 }
 

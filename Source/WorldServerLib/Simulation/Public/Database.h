@@ -200,7 +200,7 @@ public:
                 result = GetPlayerEntityDataResult::Success;
             }
         } catch (std::exception& e) {
-            LOG_ERROR("Failed to get player entity data: %s", e.what());
+            LOG_ERROR("Failed to get player entity data: {}", e.what());
             result = GetPlayerEntityDataResult::DatabaseError;
         }
 

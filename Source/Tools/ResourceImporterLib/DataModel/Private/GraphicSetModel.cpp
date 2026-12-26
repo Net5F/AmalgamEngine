@@ -315,7 +315,7 @@ const EditorTerrainGraphicSet&
 {
     auto terrainIt{terrainMap.find(terrainID)};
     if (terrainIt == terrainMap.end()) {
-        LOG_FATAL("Tried to get terrain with invalid ID: %d", terrainID);
+        LOG_FATAL("Tried to get terrain with invalid ID: {}", terrainID);
     }
 
     return terrainIt->second;
@@ -326,7 +326,7 @@ const EditorFloorGraphicSet&
 {
     auto floorIt{floorMap.find(floorID)};
     if (floorIt == floorMap.end()) {
-        LOG_FATAL("Tried to get floor with invalid ID: %d", floorID);
+        LOG_FATAL("Tried to get floor with invalid ID: {}", floorID);
     }
 
     return floorIt->second;
@@ -336,7 +336,7 @@ const EditorWallGraphicSet& GraphicSetModel::getWall(WallGraphicSetID wallID)
 {
     auto wallIt{wallMap.find(wallID)};
     if (wallIt == wallMap.end()) {
-        LOG_FATAL("Tried to get wall with invalid ID: %d", wallID);
+        LOG_FATAL("Tried to get wall with invalid ID: {}", wallID);
     }
 
     return wallIt->second;
@@ -347,7 +347,7 @@ const EditorObjectGraphicSet&
 {
     auto objectIt{objectMap.find(objectID)};
     if (objectIt == objectMap.end()) {
-        LOG_FATAL("Tried to get object with invalid ID: %d", objectID);
+        LOG_FATAL("Tried to get object with invalid ID: {}", objectID);
     }
 
     return objectIt->second;

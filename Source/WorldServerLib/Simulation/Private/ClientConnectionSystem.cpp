@@ -131,7 +131,7 @@ void ClientConnectionSystem::processDisconnectEvent(
         world.clientHandleMap.find(clientDisconnected.clientHandle)};
     if (disconnectedEntityIt == world.clientHandleMap.end()) {
         LOG_ERROR(
-            "Failed to find entity with clientID: %u while disconnecting.",
+            "Failed to find entity with clientID: {} while disconnecting.",
             clientDisconnected.clientHandle.id());
         return;
     }
@@ -162,8 +162,8 @@ void ClientConnectionSystem::processDisconnectEvent(
     // Start lingering.
     removalTickMap[accountID]
         = simulation.getCurrentTick() + Config::LOGOUT_DELAY_TICKS;
-    LOG_INFO("Client disconnected, entity is lingering. clientID: %u, "
-             "entityID: %u",
+    LOG_INFO("Client disconnected, entity is lingering. clientID: {}, "
+             "entityID: {}",
              clientDisconnected.clientHandle.id(), entity);
 }
 
@@ -184,15 +184,14 @@ void ClientConnectionSystem::processBannedNotice(
     if (clientHandle != NULL_CONNECTION_HANDLE) {
         network.clientEndpoint.disconnect(clientHandle,
                                           DisconnectNotice::Banned);
-        LOG_INFO("Disconnected banned client. AccountID: %lld",
-                 static_cast<long long>(notice.accountID));
+        LOG_INFO("Disconnected banned client. AccountID: {}", notice.accountID);
     }
     else {
         // The entity is lingering. Remove it now.
         removalTickMap.erase(notice.accountID);
         removePlayerEntity(notice.accountID);
-        LOG_INFO("Removed banned account's lingering entity. AccountID: %lld",
-                 static_cast<long long>(notice.accountID));
+        LOG_INFO("Removed banned account's lingering entity. AccountID: {}",
+                 notice.accountID);
     }
 }
 
@@ -222,8 +221,7 @@ entt::entity ClientConnectionSystem::createPlayerEntity(
     GetSavedComponentsResult worldResult{
         getSavedWorldComponents(accountID, worldComponents)};
     if (worldResult == GetSavedComponentsResult::Error) {
-        LOG_ERROR("Failed to get saved data for accountID: %lld",
-                  static_cast<long long>(accountID));
+        LOG_ERROR("Failed to get saved data for accountID: {}", accountID);
         rejectClient(clientConnected.clientHandle);
         return entt::null;
     }
@@ -241,8 +239,8 @@ entt::entity ClientConnectionSystem::createPlayerEntity(
     // Add defaults for any engine components that weren't loaded.
     if (!addDefaultComponents(newEntity, clientConnected)) {
         LOG_ERROR("Failed to add default components to player entity for "
-                  "accountID: %lld",
-                  static_cast<long long>(accountID));
+                  "accountID: {}",
+                  accountID);
         registry.destroy(newEntity);
         rejectClient(clientConnected.clientHandle);
         return entt::null;
@@ -276,10 +274,10 @@ entt::entity ClientConnectionSystem::createPlayerEntity(
     // Add the new player entity to the client handle map.
     world.clientHandleMap[clientConnected.clientHandle] = newEntity;
 
-    LOG_INFO("Constructed player entity with clientID: %u, accountID: %lld, "
-             "entityID: %u",
-             clientConnected.clientHandle.id(),
-             static_cast<long long>(clientConnected.accountID), newEntity);
+    LOG_INFO("Constructed player entity with clientID: {}, accountID: {}, "
+             "entityID: {}",
+             clientConnected.clientHandle.id(), clientConnected.accountID,
+             newEntity);
 
     // Build and send the response.
     sendConnectionResponse(clientConnected.clientHandle, newEntity);
@@ -299,9 +297,8 @@ void ClientConnectionSystem::attachClientToEntity(
         registry.get<ClientSimData>(entity).clientHandle};
     if (oldClientHandle != NULL_CONNECTION_HANDLE) {
         LOG_ERROR("Account's entity is still attached to a client. "
-                  "accountID: %lld, old clientID: %u",
-                  static_cast<long long>(clientConnected.accountID),
-                  oldClientHandle.id());
+                  "accountID: {}, old clientID: {}",
+                  clientConnected.accountID, oldClientHandle.id());
         world.clientHandleMap.erase(oldClientHandle);
     }
 
@@ -330,11 +327,10 @@ void ClientConnectionSystem::attachClientToEntity(
         extension->onPlayerEntityReattached(entity, clientConnected.accountID);
     }
 
-    LOG_INFO(
-        "Attached client to existing entity. clientID: %u, accountID: %lld, "
-        "entityID: %u",
-        clientConnected.clientHandle.id(),
-        static_cast<long long>(clientConnected.accountID), entity);
+    LOG_INFO("Attached client to existing entity. clientID: {}, accountID: {}, "
+             "entityID: {}",
+             clientConnected.clientHandle.id(), clientConnected.accountID,
+             entity);
 
     // Build and send the response.
     sendConnectionResponse(clientConnected.clientHandle, entity);
@@ -405,9 +401,9 @@ void ClientConnectionSystem::updateLogouts()
 
         entt::entity entity{world.getAccountEntity(accountID)};
         if (entity == entt::null) {
-            LOG_ERROR("Failed to find entity for accountID: %lld while "
+            LOG_ERROR("Failed to find entity for accountID: {} while "
                       "logging out.",
-                      static_cast<long long>(accountID));
+                      accountID);
             logoutTickMap.erase(accountID);
             continue;
         }
@@ -444,8 +440,8 @@ void ClientConnectionSystem::completeLogout(Sint64 accountID,
     network.clientEndpoint.send(
         clientHandle, WorldLogoutUpdate{WorldLogoutUpdate::Completed});
     network.clientEndpoint.disconnect(clientHandle, DisconnectNotice::Logout);
-    LOG_INFO("Client logged out. clientID: %u, accountID: %lld",
-             clientHandle.id(), static_cast<long long>(accountID));
+    LOG_INFO("Client logged out. clientID: {}, accountID: {}",
+             clientHandle.id(), accountID);
 }
 
 bool ClientConnectionSystem::entityIsMoving(entt::entity entity)
@@ -488,8 +484,8 @@ void ClientConnectionSystem::removePlayerEntity(Sint64 accountID)
 {
     auto entityIt{world.accountEntityMap.find(accountID)};
     if (entityIt == world.accountEntityMap.end()) {
-        LOG_ERROR("Failed to find entity for accountID: %lld while removing.",
-                  static_cast<long long>(accountID));
+        LOG_ERROR("Failed to find entity for accountID: {} while removing.",
+                  accountID);
         return;
     }
 
@@ -501,7 +497,7 @@ void ClientConnectionSystem::removePlayerEntity(Sint64 accountID)
     if (world.registry.valid(entity)) {
         world.saveHelper.savePlayerEntity(entity);
         world.registry.destroy(entity);
-        LOG_INFO("Removed entity with entityID: %u", entity);
+        LOG_INFO("Removed entity with entityID: {}", entity);
     }
 
     world.accountEntityMap.erase(entityIt);
@@ -620,7 +616,7 @@ void ClientConnectionSystem::rejectClient(ConnectionHandle clientHandle)
 
     // Ignore the disconnect event when it arrives, since there's no entity.
     rejectedClients.insert(clientHandle);
-    LOG_WARN("Rejected client. clientID: %u", clientHandle.id());
+    LOG_WARN("Rejected client. clientID: {}", clientHandle.id());
 }
 
 } // namespace WorldServer

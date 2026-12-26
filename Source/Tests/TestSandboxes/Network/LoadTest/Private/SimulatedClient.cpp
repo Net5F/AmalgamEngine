@@ -75,17 +75,17 @@ ServiceTicket SimulatedClient::requestWorldTicket()
     LoginResponse loginResponse{};
     if (!(loginResponseQueue.waitPop(loginResponse,
                                      ACCOUNT_RESPONSE_WAIT_US))) {
-        LOG_FATAL("AccountServer did not respond to login. Username: %s",
-                  username.c_str());
+        LOG_FATAL("AccountServer did not respond to login. Username: {}",
+                  username);
     }
     if (loginResponse.result == LoginResponse::InvalidAccountDetails) {
-        LOG_FATAL("Invalid account details for %s. Did you run "
+        LOG_FATAL("Invalid account details for {}. Did you run "
                   "SeedLoadTestAccounts?",
-                  username.c_str());
+                  username);
     }
     else if (loginResponse.result != LoginResponse::Success) {
-        LOG_FATAL("Failed to log in as %s. Result: %u", username.c_str(),
-                  static_cast<unsigned int>(loginResponse.result));
+        LOG_FATAL("Failed to log in as {}. Result: {}", username,
+                  loginResponse.result);
     }
 
     // Request a World Server ticket.
@@ -96,13 +96,12 @@ ServiceTicket SimulatedClient::requestWorldTicket()
     if (!(serviceTicketQueue.waitPop(ticketResponse,
                                      ACCOUNT_RESPONSE_WAIT_US))) {
         LOG_FATAL("AccountServer did not respond to ticket request. "
-                  "Username: %s",
-                  username.c_str());
+                  "Username: {}",
+                  username);
     }
     if (ticketResponse.result != ServiceTicketResponse::Success) {
-        LOG_FATAL("Failed to get World Server ticket for %s. Result: %u",
-                  username.c_str(),
-                  static_cast<unsigned int>(ticketResponse.result));
+        LOG_FATAL("Failed to get World Server ticket for {}. Result: {}",
+                  username, ticketResponse.result);
     }
 
     return std::move(ticketResponse.ticket);

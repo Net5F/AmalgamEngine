@@ -9,7 +9,7 @@ SDLWindow::SDLWindow(const std::string& title, int w, int h, Uint32 flags)
 : window{SDL_CreateWindow(title.c_str(), w, h, flags)}
 {
     if (!window) {
-        LOG_INFO("SDL_Window init error: %s", SDL_GetError());
+        LOG_INFO("SDL_Window init error: {}", SDL_GetError());
         std::abort();
     }
 }

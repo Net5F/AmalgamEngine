@@ -176,18 +176,18 @@ void LocalPlayerMovementSystem::printMismatchInfo(Uint32 lastUpdateTick)
         = world.registry.get<Position, PreviousPosition>(
             world.localPlayerEntity);
 
-    LOG_INFO("Predicted position mismatched after replay: (%.6f, "
-             "%.6f, %.6f) -> (%.6f, %.6f, %.6f)",
+    LOG_INFO("Predicted position mismatched after replay: ({:.6f}, "
+             "{:.6f}, {:.6f}) -> ({:.6f}, {:.6f}, {:.6f})",
              previousPosition.x, previousPosition.y, previousPosition.z,
              position.x, position.y, position.z);
-    LOG_INFO("lastUpdateTick: %u", lastUpdateTick);
+    LOG_INFO("lastUpdateTick: {}", lastUpdateTick);
 }
 
 void LocalPlayerMovementSystem::checkReceivedTickValidity(
     [[maybe_unused]] Uint32 updateTick, [[maybe_unused]] Uint32 currentTick)
 {
     AM_ASSERT((updateTick <= currentTick),
-              "Received data for tick %u on tick %u. Server is in the future, "
+              "Received data for tick {} on tick {}. Server is in the future, "
               "can't replay inputs.",
               updateTick, currentTick);
 }
@@ -198,8 +198,8 @@ bool LocalPlayerMovementSystem::checkTickDiffValidity(Uint32 tickDiff)
     // worth of previous data to use (i.e. it's 0-indexed).
     if (tickDiff > (InputHistory::LENGTH - 1)) {
         LOG_ERROR("Too few items in the local player input history. "
-                  "Increase the length or reduce lag. tickDiff: %u, "
-                  "historyLength: %u",
+                  "Increase the length or reduce lag. tickDiff: {}, "
+                  "historyLength: {}",
                   tickDiff, InputHistory::LENGTH);
         return false;
     }

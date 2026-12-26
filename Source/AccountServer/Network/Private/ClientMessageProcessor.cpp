@@ -102,8 +102,8 @@ void ClientMessageProcessor::processReceivedMessage(
             break;
         }
         default: {
-            LOG_WARN("Received unexpected client message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected client message type: {}",
+                     messageType);
             disconnectCallback(handle, asio::error::make_error_code(
                                            asio::error::invalid_argument));
             break;
@@ -195,8 +195,8 @@ void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
     // Note: A real client will never send an invalid audience, so we treat it
     //       as a malformed message.
     if (!isValidServiceTicketAudience(message.audience)) {
-        LOG_WARN("Received service ticket request with invalid audience: %u",
-                 static_cast<unsigned int>(message.audience));
+        LOG_WARN("Received service ticket request with invalid audience: {}",
+                 message.audience);
         disconnectCallback(handle, asio::error::make_error_code(
                                        asio::error::invalid_argument));
         return;

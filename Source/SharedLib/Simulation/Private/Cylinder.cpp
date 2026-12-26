@@ -35,8 +35,8 @@ bool Cylinder::intersects(const BoundingBox& boundingBox) const
 
 void Cylinder::print() const
 {
-    LOG_INFO("(%.4f, %.4f, %.4f), %.4f, %.4f", center.x, center.y, center.z,
-             radius, halfHeight);
+    LOG_INFO("({:.4f}, {:.4f}, {:.4f}), {:.4f}, {:.4f}", center.x, center.y,
+             center.z, radius, halfHeight);
 }
 
 } // End namespace AM

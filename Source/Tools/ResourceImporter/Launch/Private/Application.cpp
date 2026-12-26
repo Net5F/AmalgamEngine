@@ -52,7 +52,7 @@ Application::Application()
             break;
         }
         default: {
-            LOG_FATAL("Invalid fullscreen value: %d", Config::FULLSCREEN_MODE);
+            LOG_FATAL("Invalid fullscreen value: {}", Config::FULLSCREEN_MODE);
         }
     }
 

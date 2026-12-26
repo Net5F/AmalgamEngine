@@ -93,8 +93,7 @@ void ItemSystem::loadItemCache()
     ItemCache itemCache{};
     bool loadSuccessful{Deserialize::fromFile(cachePath, itemCache)};
     if (!loadSuccessful) {
-        LOG_FATAL("Failed to deserialize item cache at path: %s",
-                  cachePath.c_str());
+        LOG_FATAL("Failed to deserialize item cache at path: {}", cachePath);
     }
 
     // Push all cached items into ItemData.

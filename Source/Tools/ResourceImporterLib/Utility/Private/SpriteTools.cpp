@@ -107,7 +107,7 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
                 failedImagePaths->push_back(fullImagePath);
             }
             else {
-                LOG_WARN("Failed to load texture: %s", fullImagePath.c_str());
+                LOG_WARN("Failed to load texture: {}", fullImagePath);
             }
             continue;
         }
@@ -151,7 +151,7 @@ SDL_Texture*
 
     // Premultiply the alpha channel into the color channels.
     if (!SDL_PremultiplySurfaceAlpha(spriteSurface, true)) {
-        LOG_WARN("Error while premultiplying alpha: %s", SDL_GetError());
+        LOG_WARN("Error while premultiplying alpha: {}", SDL_GetError());
     }
 
     // Turn the surface into a texture and return it.

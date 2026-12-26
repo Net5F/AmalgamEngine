@@ -287,8 +287,8 @@ BoundingBox BoundingBox::expandBy(float amountToExpandBy) const
 
 void BoundingBox::print() const
 {
-    LOG_INFO("Min: (%.4f, %.4f, %.4f), Max: (%.4f, %.4f, %.4f)", min.x, min.y,
-             min.z, max.x, max.y, max.z);
+    LOG_INFO("Min: ({:.4f}, {:.4f}, {:.4f}), Max: ({:.4f}, {:.4f}, {:.4f})",
+             min.x, min.y, min.z, max.x, max.y, max.z);
 }
 
 } // End namespace AM

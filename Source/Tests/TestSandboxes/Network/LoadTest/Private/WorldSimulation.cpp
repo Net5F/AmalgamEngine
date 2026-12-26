@@ -37,13 +37,13 @@ void WorldSimulation::connect(const ServiceTicket& worldTicket)
         LOG_FATAL("Server did not respond.");
     }
     if (connectionResponse.result != ConnectionResponse::Success) {
-        LOG_FATAL("Server rejected connection. Result: %u",
-                  static_cast<unsigned int>(connectionResponse.result));
+        LOG_FATAL("Server rejected connection. Result: {}",
+                  connectionResponse.result);
     }
 
     // Get our info from the connection response.
     localPlayerEntity = connectionResponse.localPlayer.entity;
-    LOG_INFO("Received connection response. ID: %u, tick: %u",
+    LOG_INFO("Received connection response. ID: {}, tick: {}",
              localPlayerEntity, connectionResponse.tickNum);
 
     // Aim our tick for some reasonable point ahead of the server.

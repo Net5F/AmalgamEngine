@@ -187,7 +187,7 @@ const EditorAnimation&
 {
     auto animationIt{animationMap.find(animationID)};
     if (animationIt == animationMap.end()) {
-        LOG_FATAL("Tried to get animation with invalid ID: %d", animationID);
+        LOG_FATAL("Tried to get animation with invalid ID: {}", animationID);
     }
 
     return animationIt->second;

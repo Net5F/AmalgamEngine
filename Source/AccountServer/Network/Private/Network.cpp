@@ -65,21 +65,21 @@ void Network::loadServerCredentials(asio::ssl::context& context)
     try {
         context.use_certificate_chain_file(certificatePath);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load AccountServer certificate '%s': %s",
-                  certificatePath.c_str(), e.what());
+        LOG_FATAL("Failed to load AccountServer certificate '{}': {}",
+                  certificatePath, e.what());
     }
 
     try {
         context.use_private_key_file(privateKeyPath, asio::ssl::context::pem);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load AccountServer private key '%s': %s",
-                  privateKeyPath.c_str(), e.what());
+        LOG_FATAL("Failed to load AccountServer private key '{}': {}",
+                  privateKeyPath, e.what());
     }
 
     if (SSL_CTX_check_private_key(context.native_handle()) != 1) {
         LOG_FATAL("AccountServer certificate and private key do not match: "
-                  "'%s', '%s'",
-                  certificatePath.c_str(), privateKeyPath.c_str());
+                  "'{}', '{}'",
+                  certificatePath, privateKeyPath);
     }
 }
 
@@ -99,16 +99,14 @@ AccountServiceEndpoint::ServicePins Network::loadServicePins()
                 break;
             }
             default: {
-                LOG_FATAL("Missing pin file for service: %u",
-                          static_cast<unsigned int>(service));
+                LOG_FATAL("Missing pin file for service: {}", service);
             }
         }
 
         const std::string pinPath{Paths::BASE_PATH + pinFileName};
         auto certificatePinOpt{TlsHelpers::loadCertificatePin(pinPath)};
         if (!certificatePinOpt) {
-            LOG_FATAL("Failed to load service certificate pin '%s'.",
-                      pinPath.c_str());
+            LOG_FATAL("Failed to load service certificate pin '{}'.", pinPath);
         }
 
         pins[i] = *certificatePinOpt;
@@ -138,7 +136,7 @@ void Network::configureServicePeerVerification()
                 return false;
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure service certificate pins: %s", e.what());
+        LOG_FATAL("Failed to configure service certificate pins: {}", e.what());
     }
 }
 

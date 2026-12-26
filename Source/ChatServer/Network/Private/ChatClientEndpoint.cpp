@@ -81,7 +81,7 @@ void ChatClientEndpoint::onConnectionAccepted(
 
 void ChatClientEndpoint::onAcceptorError(const asio::error_code& error)
 {
-    LOG_WARN("Chat client acceptor error: %s", error.message().c_str());
+    LOG_WARN("Chat client acceptor error: {}", error.message());
 }
 
 void ChatClientEndpoint::onConnectionDisconnected(ConnectionHandle handle,
@@ -93,7 +93,7 @@ void ChatClientEndpoint::onConnectionDisconnected(ConnectionHandle handle,
         LOG_INFO("Chat client disconnected: Timeout.");
     }
     else {
-        LOG_INFO("Chat client disconnected: %s", error.message().c_str());
+        LOG_INFO("Chat client disconnected: {}", error.message());
     }
     messageProcessor.onClientDisconnected(handle);
     connectionRegistry.erase(handle);

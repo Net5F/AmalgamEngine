@@ -135,7 +135,7 @@ void AccountClientEndpoint::handleConnectionFailure(
     connection.reset();
     clearPendingMessages();
 
-    LOG_WARN("AccountServer connection failed: %s", error.message().c_str());
+    LOG_WARN("AccountServer connection failed: {}", error.message());
     emitConnectionEvent(AccountConnectionEvent::Type::ConnectionFailed);
 }
 
@@ -151,8 +151,8 @@ void AccountClientEndpoint::cancelConnectionTimer()
     try {
         connectionTimer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel AccountServer connection timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel AccountServer connection timer: {}",
+                 e.code().message());
     }
 }
 
@@ -247,7 +247,7 @@ void AccountClientEndpoint::onConnectionDisconnected(
     connectingSocket.reset();
     clearPendingMessages();
 
-    LOG_INFO("AccountServer disconnected: %s", error.message().c_str());
+    LOG_INFO("AccountServer disconnected: {}", error.message());
     if (previousState == ConnectionState::Connecting) {
         emitConnectionEvent(AccountConnectionEvent::Type::ConnectionFailed);
     }

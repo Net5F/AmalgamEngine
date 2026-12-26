@@ -110,7 +110,7 @@ bool TileExtent::contains(const Vector3& worldPoint) const
 
 void TileExtent::print() const
 {
-    LOG_INFO("(%d, %d, %d, %d, %d, %d)", x, y, z, xLength, yLength, zLength);
+    LOG_INFO("({}, {}, {}, {}, {}, {})", x, y, z, xLength, yLength, zLength);
 }
 
 } // End namespace AM

@@ -24,8 +24,7 @@ const Icon& IconDataBase::getIcon(std::string_view stringID) const
     // Attempt to find the given string ID.
     auto it{iconStringMap.find(workStringID)};
     if (it == iconStringMap.end()) {
-        LOG_ERROR("Failed to find icon with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find icon with string ID: {}", workStringID);
         return icons.getNull();
     }
 
@@ -67,7 +66,7 @@ void IconDataBase::parseJson(const nlohmann::json& json)
             }
         }
     } catch (nlohmann::json::type_error& e) {
-        LOG_FATAL("Failed to parse icon sheets in ResourceData.json: %s",
+        LOG_FATAL("Failed to parse icon sheets in ResourceData.json: {}",
                   e.what());
     }
 

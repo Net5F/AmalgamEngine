@@ -132,9 +132,8 @@ void SaveHelper::saveWorldComponents(entt::entity entity, Sint64 accountID)
         if ((workBuffer1.size() > CLIENT_WORLD_DATA_BLOB_MAX_BYTES)
             || (workBuffer2.size() > CLIENT_WORLD_DATA_BLOB_MAX_BYTES)) {
             LOG_ERROR("World data exceeds size limit, skipping save. "
-                      "AccountID: %lld, engine bytes: %zu, project bytes: %zu",
-                      static_cast<long long>(accountID), workBuffer1.size(),
-                      workBuffer2.size());
+                      "AccountID: {}, engine bytes: {}, project bytes: {}",
+                      accountID, workBuffer1.size(), workBuffer2.size());
             return;
         }
 
@@ -165,7 +164,7 @@ void SaveHelper::retryFailedWorldSaves()
     }
 
     if (!(failedWorldSaves.empty())) {
-        LOG_ERROR("%zu player entities' World data failed to save. It will "
+        LOG_ERROR("{} player entities' World data failed to save. It will "
                   "be retried, but will be lost if the server exits first.",
                   failedWorldSaves.size());
     }
@@ -207,10 +206,9 @@ void SaveHelper::serializeComponent(typename Entry::Component& component,
 
     std::size_t payloadSize{Serialize::measureSize(component)};
     if (payloadSize > std::numeric_limits<Uint32>::max()) {
-        LOG_ERROR("Can't save component %.*s (ID: %u, version: %u): "
+        LOG_ERROR("Can't save component {} (ID: {}, version: {}): "
                   "serialized size exceeds Uint32.",
-                  static_cast<int>(componentName.size()), componentName.data(),
-                  Entry::TYPE_ID, Entry::VERSION);
+                  componentName, Entry::TYPE_ID, Entry::VERSION);
         return;
     }
 
@@ -228,10 +226,10 @@ void SaveHelper::serializeComponent(typename Entry::Component& component,
         outputBuffer.data(), outputBuffer.size(), component, payloadOffset)};
     if (bytesWritten != payloadSize) {
         outputBuffer.resize(recordOffset);
-        LOG_ERROR("Failed to save component %.*s (ID: %u, version: %u): "
-                  "measured size was %zu bytes, but serialization wrote %zu.",
-                  static_cast<int>(componentName.size()), componentName.data(),
-                  Entry::TYPE_ID, Entry::VERSION, payloadSize, bytesWritten);
+        LOG_ERROR("Failed to save component {} (ID: {}, version: {}): "
+                  "measured size was {} bytes, but serialization wrote {}.",
+                  componentName, Entry::TYPE_ID, Entry::VERSION, payloadSize,
+                  bytesWritten);
     }
 }
 

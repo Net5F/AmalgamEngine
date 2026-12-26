@@ -88,7 +88,7 @@ void ChatServiceEndpoint::onConnectionAccepted(
 
 void ChatServiceEndpoint::onAcceptorError(const asio::error_code& error)
 {
-    LOG_WARN("Chat service acceptor error: %s", error.message().c_str());
+    LOG_WARN("Chat service acceptor error: {}", error.message());
 }
 
 void ChatServiceEndpoint::onConnectionReady(ConnectionHandle handle)
@@ -114,15 +114,14 @@ void ChatServiceEndpoint::onConnectionDisconnected(
     ConnectionHandle handle, const asio::error_code& error)
 {
     if (handle == worldServerHandle) {
-        LOG_INFO("WorldServer disconnected: %s", error.message().c_str());
+        LOG_INFO("WorldServer disconnected: {}", error.message());
         worldServerHandle = NULL_CONNECTION_HANDLE;
 
         // Without the world server, we can't know where players are.
         playerLocator.clear();
     }
     else {
-        LOG_INFO("Service connection disconnected: %s",
-                 error.message().c_str());
+        LOG_INFO("Service connection disconnected: {}", error.message());
     }
 
     connectionRegistry.erase(handle);

@@ -142,7 +142,7 @@ void ChatClientEndpoint::handleConnectionFailure(Uint32 connectionID,
         return;
     }
 
-    LOG_WARN("ChatServer connection failed: %s", error.message().c_str());
+    LOG_WARN("ChatServer connection failed: {}", error.message());
     closeOnIOThread();
     emitConnectionEvent(connectionID,
                         ChatConnectionEvent::Type::ConnectionFailed);
@@ -160,8 +160,7 @@ void ChatClientEndpoint::cancelTimer(asio::steady_timer& timer)
     try {
         timer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel ChatServer timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel ChatServer timer: {}", e.code().message());
     }
 }
 
@@ -182,8 +181,8 @@ void ChatClientEndpoint::startHeartbeatTimer(Uint32 connectionID)
                 startHeartbeatTimer(connectionID);
             });
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to start ChatServer heartbeat timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to start ChatServer heartbeat timer: {}",
+                 e.code().message());
         disconnectWithError(e.code());
     }
 }
@@ -259,7 +258,7 @@ void ChatClientEndpoint::onConnectionDisconnected(Uint32 connectionID,
     }
 
     ConnectionState previousState{connectionState};
-    LOG_INFO("ChatServer disconnected: %s", error.message().c_str());
+    LOG_INFO("ChatServer disconnected: {}", error.message());
     closeOnIOThread();
 
     if (previousState == ConnectionState::Authenticated) {
@@ -283,8 +282,8 @@ void ChatClientEndpoint::onMessageReceived(ChatClientMessageType messageType,
         isResponse ? (connectionState == ConnectionState::Authenticating)
                    : (connectionState == ConnectionState::Authenticated)};
     if (!messageAllowed) {
-        LOG_WARN("Received ChatServer message in an invalid state. Type: %u",
-                 static_cast<unsigned int>(messageType));
+        LOG_WARN("Received ChatServer message in an invalid state. Type: {}",
+                 messageType);
         disconnectWithError(
             asio::error::make_error_code(asio::error::invalid_argument));
         return;
@@ -334,8 +333,8 @@ void ChatClientEndpoint::onMessageReceived(ChatClientMessageType messageType,
             break;
         }
         default: {
-            LOG_WARN("Received unexpected ChatServer message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected ChatServer message type: {}",
+                     messageType);
             disconnectWithError(
                 asio::error::make_error_code(asio::error::invalid_argument));
             break;

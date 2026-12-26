@@ -62,7 +62,7 @@ void CastableData::addCastable(const Castable& castable)
         }
         else if (itemInteractionMap.contains(*type)) {
             LOG_FATAL("Tried to create item interaction with ID that's already "
-                      "in use: %u",
+                      "in use: {}",
                       *type);
             return;
         }
@@ -77,7 +77,7 @@ void CastableData::addCastable(const Castable& castable)
         }
         else if (entityInteractionMap.contains(*type)) {
             LOG_FATAL("Tried to create entity interaction with ID that's "
-                      "already in use: %u",
+                      "already in use: {}",
                       *type);
             return;
         }
@@ -90,7 +90,7 @@ void CastableData::addCastable(const Castable& castable)
             return;
         }
         else if (spellMap.contains(*type)) {
-            LOG_FATAL("Tried to create spell with ID that's already in use: %u",
+            LOG_FATAL("Tried to create spell with ID that's already in use: {}",
                       *type);
             return;
         }

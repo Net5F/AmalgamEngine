@@ -148,8 +148,8 @@ void AccountServiceEndpoint::saveAccountDataOnIOThread(
     // If the data is too large to serialize, fail immediately.
     if (!(accountData.isWithinSizeLimits())) {
         LOG_ERROR("Failed to save account data: Data exceeds size limit. "
-                  "AccountID: %lld",
-                  static_cast<long long>(accountID));
+                  "AccountID: {}",
+                  accountID);
         callback(SaveAccountDataResponse{
             .result{SaveAccountDataResponse::InternalError}});
         return;
@@ -249,7 +249,7 @@ void AccountServiceEndpoint::handleConnectionFailure(
     connectingSocket.reset();
     connection.reset();
 
-    LOG_WARN("AccountServer connection failed: %s", error.message().c_str());
+    LOG_WARN("AccountServer connection failed: {}", error.message());
     failAllRequests();
     scheduleReconnect();
 }
@@ -265,7 +265,7 @@ void AccountServiceEndpoint::disconnectWithError(const asio::error_code& error)
 
 void AccountServiceEndpoint::scheduleReconnect()
 {
-    LOG_INFO("Reconnecting to AccountServer in %.0fs.", reconnectDelayS);
+    LOG_INFO("Reconnecting to AccountServer in {:.0f}s.", reconnectDelayS);
 
     try {
         reconnectTimer.expires_after(toTimerDuration(reconnectDelayS));
@@ -276,8 +276,8 @@ void AccountServiceEndpoint::scheduleReconnect()
             connectOnIOThread();
         });
     } catch (const asio::system_error& e) {
-        LOG_ERROR("Failed to schedule AccountServer reconnect: %s",
-                  e.code().message().c_str());
+        LOG_ERROR("Failed to schedule AccountServer reconnect: {}",
+                  e.code().message());
     }
 
     reconnectDelayS = std::min(reconnectDelayS * 2, RECONNECT_MAX_DELAY_S);
@@ -316,8 +316,8 @@ void AccountServiceEndpoint::cancelTimer(asio::steady_timer& timer)
     try {
         timer.cancel();
     } catch (const asio::system_error& e) {
-        LOG_WARN("Failed to cancel AccountServer timer: %s",
-                 e.code().message().c_str());
+        LOG_WARN("Failed to cancel AccountServer timer: {}",
+                 e.code().message());
     }
 }
 
@@ -369,7 +369,7 @@ void AccountServiceEndpoint::completeRequest(Uint32 requestID,
     auto requestIt{pendingRequests.find(requestID)};
     if (requestIt == pendingRequests.end()) {
         LOG_WARN("Received a response for an unknown AccountServer request: "
-                 "%u",
+                 "{}",
                  requestID);
         return;
     }
@@ -385,7 +385,7 @@ void AccountServiceEndpoint::completeRequest(Uint32 requestID,
     }
     else {
         LOG_WARN("Received a mismatched response type for AccountServer "
-                 "request: %u",
+                 "request: {}",
                  requestID);
         failCallback(requestID, callback);
     }
@@ -513,11 +513,10 @@ void AccountServiceEndpoint::onConnectionDisconnected(
     connectingSocket.reset();
 
     if (previousState == ConnectionState::Connecting) {
-        LOG_WARN("AccountServer connection failed: %s",
-                 error.message().c_str());
+        LOG_WARN("AccountServer connection failed: {}", error.message());
     }
     else {
-        LOG_WARN("AccountServer disconnected: %s", error.message().c_str());
+        LOG_WARN("AccountServer disconnected: {}", error.message());
     }
 
     failAllRequests();
@@ -556,8 +555,8 @@ void AccountServiceEndpoint::onMessageReceived(
             break;
         }
         default: {
-            LOG_WARN("Received unexpected AccountServer message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected AccountServer message type: {}",
+                     messageType);
             disconnectWithError(
                 asio::error::make_error_code(asio::error::invalid_argument));
             break;

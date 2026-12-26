@@ -264,8 +264,7 @@ private:
         try {
             closeTimer.cancel();
         } catch (const asio::system_error& e) {
-            LOG_WARN("Failed to cancel close timer: %s",
-                     e.code().message().c_str());
+            LOG_WARN("Failed to cancel close timer: {}", e.code().message());
         }
     }
 

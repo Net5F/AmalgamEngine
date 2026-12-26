@@ -141,7 +141,7 @@ const EditorEntityGraphicSet&
 {
     auto entityIt{entityMap.find(entityID)};
     if (entityIt == entityMap.end()) {
-        LOG_FATAL("Tried to get entity with invalid ID: %d", entityID);
+        LOG_FATAL("Tried to get entity with invalid ID: {}", entityID);
     }
 
     return entityIt->second;

@@ -261,7 +261,7 @@ void NavGrid::buildChunk(int chunkIndex)
     }
     chunkColumnOffsets.push_back(static_cast<Uint16>(chunkSurfaces.size()));
     if (isFull) {
-        LOG_ERROR("Nav chunk at (%d, %d) has too many surfaces. Some were "
+        LOG_ERROR("Nav chunk at ({}, {}) has too many surfaces. Some were "
                   "dropped.",
                   chunkOriginX, chunkOriginY);
     }

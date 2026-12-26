@@ -56,7 +56,7 @@ bool CollisionLocator::updateEntity(entt::entity entity,
     CellExtent cellExtent(collisionVolume, CELL_WORLD_WIDTH, CELL_WORLD_HEIGHT);
     if (!(gridCellExtent.contains(cellExtent))) {
         LOG_ERROR("Tried to track collision that is outside of the locator's "
-                  "grid: (%d, %d, %d, %d, %d, %d)ce.",
+                  "grid: ({}, {}, {}, {}, {}, {})ce.",
                   cellExtent.x, cellExtent.y, cellExtent.z, cellExtent.xLength,
                   cellExtent.yLength, cellExtent.zLength);
         return false;

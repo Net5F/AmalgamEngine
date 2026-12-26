@@ -73,8 +73,8 @@ void AccountMessageProcessor::processReceivedMessage(
             break;
         }
         default: {
-            LOG_WARN("Received unexpected AccountServer message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected AccountServer message type: {}",
+                     messageType);
             if (disconnectCallback) {
                 disconnectCallback(asio::error::make_error_code(
                     asio::error::invalid_argument));

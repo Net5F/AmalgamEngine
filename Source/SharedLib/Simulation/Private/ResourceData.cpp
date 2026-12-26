@@ -22,7 +22,7 @@ ResourceData::ResourceData()
         resourceDataJson = std::make_unique<nlohmann::json>(
             nlohmann::json::parse(workingFile, nullptr, true));
     } catch (nlohmann::json::exception& e) {
-        LOG_FATAL("Failed to parse ResourceData.json: %s", e.what());
+        LOG_FATAL("Failed to parse ResourceData.json: {}", e.what());
     }
 }
 

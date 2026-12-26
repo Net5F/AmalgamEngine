@@ -39,8 +39,7 @@ const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
     // Attempt to find the string ID.
     auto it{spriteStringMap.find(workStringID)};
     if (it == spriteStringMap.end()) {
-        LOG_ERROR("Failed to find sprite with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find sprite with string ID: {}", workStringID);
         return sprites.getNull();
     }
 
@@ -60,8 +59,7 @@ const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
     // Attempt to find the string ID.
     auto it{animationStringMap.find(workStringID)};
     if (it == animationStringMap.end()) {
-        LOG_ERROR("Failed to find animation with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find animation with string ID: {}", workStringID);
         return animations.getNull();
     }
 
@@ -91,8 +89,8 @@ const TerrainGraphicSet&
     StringTools::deriveStringID(stringID, workStringID);
     auto it{terrainGraphicSetStringMap.find(workStringID)};
     if (it == terrainGraphicSetStringMap.end()) {
-        LOG_ERROR("Failed to find graphic set with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find graphic set with string ID: {}",
+                  workStringID);
         return terrainGraphicSets.getNull();
     }
 
@@ -107,8 +105,8 @@ const FloorGraphicSet&
 
     auto it{floorGraphicSetStringMap.find(workStringID)};
     if (it == floorGraphicSetStringMap.end()) {
-        LOG_ERROR("Failed to find graphic set with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find graphic set with string ID: {}",
+                  workStringID);
         return floorGraphicSets.getNull();
     }
 
@@ -121,8 +119,8 @@ const WallGraphicSet&
     StringTools::deriveStringID(stringID, workStringID);
     auto it{wallGraphicSetStringMap.find(workStringID)};
     if (it == wallGraphicSetStringMap.end()) {
-        LOG_ERROR("Failed to find graphic set with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find graphic set with string ID: {}",
+                  workStringID);
         return wallGraphicSets.getNull();
     }
 
@@ -135,8 +133,8 @@ const ObjectGraphicSet&
     StringTools::deriveStringID(stringID, workStringID);
     auto it{objectGraphicSetStringMap.find(workStringID)};
     if (it == objectGraphicSetStringMap.end()) {
-        LOG_ERROR("Failed to find graphic set with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find graphic set with string ID: {}",
+                  workStringID);
         return objectGraphicSets.getNull();
     }
 
@@ -149,8 +147,8 @@ const EntityGraphicSet&
     StringTools::deriveStringID(stringID, workStringID);
     auto it{entityGraphicSetStringMap.find(workStringID)};
     if (it == entityGraphicSetStringMap.end()) {
-        LOG_ERROR("Failed to find graphic set with string ID: %s",
-                  workStringID.c_str());
+        LOG_ERROR("Failed to find graphic set with string ID: {}",
+                  workStringID);
         return entityGraphicSets.getNull();
     }
 
@@ -329,7 +327,7 @@ void GraphicDataBase::parseJson(const nlohmann::json& json)
         }
     } catch (nlohmann::json::type_error& e) {
         LOG_FATAL(
-            "Failed to parse sprites and graphic sets in ResourceData.json: %s",
+            "Failed to parse sprites and graphic sets in ResourceData.json: {}",
             e.what());
     }
 
@@ -430,8 +428,8 @@ void GraphicDataBase::parseTerrainGraphicSet(
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
     if (graphicIDJsonArr.size() != Terrain::Height::Count) {
-        LOG_FATAL("Invalid count for terrain graphic set: %s.",
-                  graphicSet.displayName.c_str());
+        LOG_FATAL("Invalid count for terrain graphic set: {}.",
+                  graphicSet.displayName);
     }
 
     std::size_t index{0};
@@ -458,8 +456,8 @@ void GraphicDataBase::parseFloorGraphicSet(const nlohmann::json& graphicSetJson)
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
     if (graphicIDJsonArr.size() != FloorGraphicSet::VARIATION_COUNT) {
-        LOG_FATAL("Invalid count for floor graphic set: %s.",
-                  graphicSet.displayName.c_str());
+        LOG_FATAL("Invalid count for floor graphic set: {}.",
+                  graphicSet.displayName);
     }
 
     std::size_t index{0};
@@ -475,8 +473,8 @@ void GraphicDataBase::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
     // Collect the wall graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
     if (graphicIDJsonArr.size() != Wall::Type::Count) {
-        LOG_FATAL("Invalid count for wall graphic set: %s.",
-                  graphicSetJson.at("displayName").get<std::string>().c_str());
+        LOG_FATAL("Invalid count for wall graphic set: {}.",
+                  graphicSetJson.at("displayName").get<std::string>());
     }
 
     GraphicRef westGraphic{getGraphic(graphicIDJsonArr[0].get<GraphicID>())};
@@ -515,8 +513,8 @@ void GraphicDataBase::parseObjectGraphicSet(
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
     if (graphicIDJsonArr.size() != ObjectGraphicSet::VARIATION_COUNT) {
-        LOG_FATAL("Invalid count for object graphic set: %s.",
-                  graphicSet.displayName.c_str());
+        LOG_FATAL("Invalid count for object graphic set: {}.",
+                  graphicSet.displayName);
     }
 
     std::size_t index{0};
@@ -547,8 +545,8 @@ void GraphicDataBase::parseEntityGraphicSet(
     GraphicRef nullSprite{sprites.getNull()};
     for (std::size_t i{0}; i < graphicIDTypesJson.size(); ++i) {
         if (graphicIDValuesJson.at(i).size() != Rotation::Direction::Count) {
-            LOG_FATAL("Invalid count for entity graphic set: %s, index: %zu.",
-                      graphicSet.displayName.c_str(), i);
+            LOG_FATAL("Invalid count for entity graphic set: {}, index: {}.",
+                      graphicSet.displayName, i);
         }
 
         EntityGraphicType graphicType{

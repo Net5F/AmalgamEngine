@@ -210,7 +210,7 @@ void DataModel::setActiveGraphicSet(GraphicSet::Type type,
             return;
         }
         default: {
-            LOG_FATAL("Unsupported graphic set type: %u", type);
+            LOG_FATAL("Unsupported graphic set type: {}", type);
         }
     }
 }

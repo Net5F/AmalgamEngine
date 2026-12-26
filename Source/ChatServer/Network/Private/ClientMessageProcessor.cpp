@@ -68,8 +68,8 @@ void ClientMessageProcessor::processReceivedMessage(
             ? (session.state == ClientSession::State::AwaitingTicket)
             : (session.state == ClientSession::State::Authenticated)};
     if (!messageAllowed) {
-        LOG_WARN("Received client message in an invalid state. Type: %u",
-                 static_cast<unsigned int>(messageType));
+        LOG_WARN("Received client message in an invalid state. Type: {}",
+                 messageType);
         disconnectCallback(handle, asio::error::make_error_code(
                                        asio::error::invalid_argument));
         return;
@@ -91,8 +91,8 @@ void ClientMessageProcessor::processReceivedMessage(
             break;
         }
         default: {
-            LOG_WARN("Received unexpected client message type: %u",
-                     static_cast<unsigned int>(messageType));
+            LOG_WARN("Received unexpected client message type: {}",
+                     messageType);
             disconnectCallback(handle, asio::error::make_error_code(
                                            asio::error::invalid_argument));
             break;
@@ -143,8 +143,8 @@ void ClientMessageProcessor::handleMessage(ConnectionHandle handle,
     // Note: A correctly-behaving client will never send an invalid channel,
     //       so we treat it as a malformed message.
     if (!isValidChatChannel(message.channel)) {
-        LOG_WARN("Received chat message with invalid channel: %u",
-                 static_cast<unsigned int>(message.channel));
+        LOG_WARN("Received chat message with invalid channel: {}",
+                 message.channel);
         disconnectCallback(handle, asio::error::make_error_code(
                                        asio::error::invalid_argument));
         return;
@@ -218,8 +218,7 @@ void ClientMessageProcessor::handleAccountBannedNotice(
     }
 
     // Note: Our disconnect handler will clean up the session.
-    LOG_INFO("Disconnecting banned client. AccountID: %lld",
-             static_cast<long long>(notice.accountID));
+    LOG_INFO("Disconnecting banned client. AccountID: {}", notice.accountID);
     disconnectCallback(accountIt->second, asio::error::make_error_code(
                                               asio::error::connection_aborted));
 }
@@ -259,7 +258,7 @@ void ClientMessageProcessor::handleTicketResponse(
             (response.result == ConsumeServiceTicketResponse::InvalidTicket)
                 ? ChatConnectionResponse::InvalidTicket
                 : ChatConnectionResponse::InternalError};
-        LOG_WARN("Rejected chat client: %s",
+        LOG_WARN("Rejected chat client: {}",
                  (result == ChatConnectionResponse::InvalidTicket)
                      ? "Invalid ticket."
                      : "Internal error.");
@@ -272,8 +271,8 @@ void ClientMessageProcessor::handleTicketResponse(
     auto accountIt{accountClients.find(response.accountID)};
     if (accountIt != accountClients.end()) {
         LOG_INFO("Disconnecting chat client: Account logged in from another "
-                 "connection. AccountID: %lld",
-                 static_cast<long long>(response.accountID));
+                 "connection. AccountID: {}",
+                 response.accountID);
         ConnectionHandle oldHandle{accountIt->second};
         accountClients.erase(accountIt);
         disconnectCallback(
@@ -293,8 +292,7 @@ void ClientMessageProcessor::handleTicketResponse(
     session.lastRefillTime = std::chrono::steady_clock::now();
     accountClients[response.accountID] = handle;
 
-    LOG_INFO("Chat client authenticated. AccountID: %lld",
-             static_cast<long long>(response.accountID));
+    LOG_INFO("Chat client authenticated. AccountID: {}", response.accountID);
     sendCallback(handle, messageFramer.frameMessage(ChatConnectionResponse{
                              .result{ChatConnectionResponse::Success}}));
 }

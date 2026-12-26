@@ -29,6 +29,7 @@ target_sources(SharedLib
         Public/IDPool.h
         Public/OSEventHandler.h
         Public/Log.h
+        Public/LogFormatString.h
         Public/LoopTimingStats.h
         Public/Morton.h
         Public/Paths.h

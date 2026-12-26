@@ -50,7 +50,7 @@ void WorldClientEndpoint::start()
 {
     asio::post(ioContext, [this]() {
         if (!(acceptor.start())) {
-            LOG_FATAL("Failed to start listening for clients on port %u.",
+            LOG_FATAL("Failed to start listening for clients on port {}.",
                       Config::SERVER_PORT);
         }
     });
@@ -130,8 +130,7 @@ std::shared_ptr<WorldClientConnection>
     asio::error_code error{};
     socket.set_option(asio::ip::tcp::no_delay{true}, error);
     if (error) {
-        LOG_WARN("Failed to configure client socket: %s",
-                 error.message().c_str());
+        LOG_WARN("Failed to configure client socket: {}", error.message());
         return {};
     }
 
@@ -170,7 +169,7 @@ void WorldClientEndpoint::onConnectionAccepted(
         return;
     }
     client->setHandle(*handle);
-    LOG_INFO("New client connected. Assigning clientID: %u",
+    LOG_INFO("New client connected. Assigning clientID: {}",
              client->getHandle().id());
 
     // Successfully added. Register callbacks and start the handshake process.
@@ -193,7 +192,7 @@ void WorldClientEndpoint::onConnectionAccepted(
 
 void WorldClientEndpoint::onAcceptorError(const asio::error_code& error)
 {
-    LOG_WARN("World client acceptor error: %s", error.message().c_str());
+    LOG_WARN("World client acceptor error: {}", error.message());
 }
 
 void WorldClientEndpoint::onConnectionDisconnected(
@@ -210,12 +209,12 @@ void WorldClientEndpoint::onConnectionDisconnected(
         // Note: Timeouts are common, and the OS's message for them is long,
         //       so we print a short message instead.
         if (error == asio::error::timed_out) {
-            LOG_INFO("Client disconnected: Timeout. ClientID: %u",
+            LOG_INFO("Client disconnected: Timeout. ClientID: {}",
                      clientHandle.id());
         }
         else {
-            LOG_INFO("Client disconnected: %s ClientID: %u",
-                     error.message().c_str(), clientHandle.id());
+            LOG_INFO("Client disconnected: {} ClientID: {}", error.message(),
+                     clientHandle.id());
         }
 
         // If the sim knows about this client, tell it.
@@ -241,7 +240,7 @@ void WorldClientEndpoint::onMessageReceived(
                                       + message.payload.size());
 
     if (!(client->processAdjustmentIteration(message.adjustmentIteration))) {
-        LOG_WARN("Dropped client: Invalid adjustment iteration. ClientID: %u",
+        LOG_WARN("Dropped client: Invalid adjustment iteration. ClientID: {}",
                  client->getHandle().id());
         client->getConnection().disconnect(
             asio::error::make_error_code(asio::error::invalid_argument));
@@ -264,7 +263,7 @@ void WorldClientEndpoint::processConnectionRequest(Client& client,
 {
     ConnectionHandle clientHandle{client.getHandle()};
     if (client.getAuthState() != Client::AuthState::AwaitingRequest) {
-        LOG_WARN("Ignoring unexpected ConnectionRequest. ClientID: %u",
+        LOG_WARN("Ignoring unexpected ConnectionRequest. ClientID: {}",
                  clientHandle.id());
         return;
     }
@@ -275,7 +274,7 @@ void WorldClientEndpoint::processConnectionRequest(Client& client,
     OPENSSL_cleanse(payload.data(), payload.size());
     if (!deserialized) {
         LOG_WARN("Rejected client: Failed to deserialize ConnectionRequest. "
-                 "ClientID: %u",
+                 "ClientID: {}",
                  clientHandle.id());
         rejectClient(client, ConnectionResponse::InvalidTicket);
         return;
@@ -308,7 +307,7 @@ void WorldClientEndpoint::onTicketResult(
     ConnectionHandle clientHandle{client->getHandle()};
     if (client->getAuthState() != Client::AuthState::Validating) {
         LOG_ERROR("Received ticket result for client that isn't validating. "
-                  "ClientID: %u",
+                  "ClientID: {}",
                   clientHandle.id());
         return;
     }
@@ -328,9 +327,8 @@ void WorldClientEndpoint::onTicketResult(
             client->getConnection().setMaxReadPayloadSize(
                 CLIENT_MAX_MESSAGE_SIZE - CLIENT_HEADER_SIZE
                 - MESSAGE_HEADER_SIZE);
-            LOG_INFO("Client authenticated. ClientID: %u, AccountID: %lld",
-                     clientHandle.id(),
-                     static_cast<long long>(response.accountID));
+            LOG_INFO("Client authenticated. ClientID: {}, AccountID: {}",
+                     clientHandle.id(), response.accountID);
 
             // Notify the sim that a client was connected.
             networkEventDispatcher.emplace<ClientConnectionEvent>(
@@ -343,13 +341,13 @@ void WorldClientEndpoint::onTicketResult(
             break;
         }
         case ConsumeServiceTicketResponse::InvalidTicket: {
-            LOG_WARN("Rejected client: Invalid ticket. ClientID: %u",
+            LOG_WARN("Rejected client: Invalid ticket. ClientID: {}",
                      clientHandle.id());
             rejectClient(*client, ConnectionResponse::InvalidTicket);
             break;
         }
         default: {
-            LOG_WARN("Rejected client: Failed to validate ticket. ClientID: %u",
+            LOG_WARN("Rejected client: Failed to validate ticket. ClientID: {}",
                      clientHandle.id());
             rejectClient(*client, ConnectionResponse::InternalError);
             break;
@@ -377,9 +375,8 @@ void WorldClientEndpoint::disconnectAccountClients(Sint64 accountID)
                 && !(client->isDisconnecting())
                 && (client->getAccountID() == accountID)) {
                 LOG_INFO("Disconnecting client: Account logged in from "
-                         "another connection. ClientID: %u, AccountID: %lld",
-                         client->getHandle().id(),
-                         static_cast<long long>(accountID));
+                         "another connection. ClientID: {}, AccountID: {}",
+                         client->getHandle().id(), accountID);
                 disconnectClient(*client, DisconnectNotice::LoggedInElsewhere);
             }
         });
@@ -399,9 +396,9 @@ void WorldClientEndpoint::processReceivedMessage(Client& client,
     if (messageTick != -1) {
         Sint64 tickDiff{messageTick - static_cast<Sint64>(getCurrentTick())};
         if (!(client.recordTickDiff(tickDiff))) {
-            LOG_WARN("Dropped client: tickDiff out of range. tickDiff: %lld, "
-                     "ClientID: %u",
-                     static_cast<long long>(tickDiff), client.getHandle().id());
+            LOG_WARN("Dropped client: tickDiff out of range. tickDiff: {}, "
+                     "ClientID: {}",
+                     tickDiff, client.getHandle().id());
             client.getConnection().disconnect(
                 asio::error::make_error_code(asio::error::invalid_argument));
         }
@@ -524,7 +521,7 @@ void WorldClientEndpoint::logNetworkStatistics()
                              / static_cast<float>(SECONDS_TILL_STATS_DUMP)};
     float bytesReceivedPerSecond{netStats.bytesReceived
                                  / static_cast<float>(SECONDS_TILL_STATS_DUMP)};
-    LOG_INFO("Bytes sent per second: %.0f, Bytes received per second: %.0f",
+    LOG_INFO("Bytes sent per second: {:.0f}, Bytes received per second: {:.0f}",
              bytesSentPerSecond, bytesReceivedPerSecond);
 }
 

@@ -148,7 +148,7 @@ std::size_t Client::sendQueuedMessages(WorldBatchFramer& framer,
         std::size_t messageSize{queuedMessage.message->size()};
         if (!WorldBatchFramer::canEverFit(messageSize)) {
             LOG_ERROR("Dropped a message that's too large to fit in a batch. "
-                      "Size: %zu, ClientID: %u",
+                      "Size: {}, ClientID: {}",
                       messageSize, getHandle().id());
             continue;
         }
@@ -273,11 +273,11 @@ Sint8 Client::calcAdjustment()
 
 void Client::printAdjustmentInfo([[maybe_unused]] int truncatedAverage)
 {
-    LOG_DEBUG("Calc'd adjustment. ClientID: %u, adjustment: %lld, "
-              "iteration: %u",
+    LOG_DEBUG("Calc'd adjustment. ClientID: {}, adjustment: {}, "
+              "iteration: {}",
               getHandle().id(), (Config::TICKDIFF_TARGET - truncatedAverage),
               latestAdjIteration);
-    LOG_DEBUG("truncatedAverage: %d, numFreshDiffs: %u. Values:",
+    LOG_DEBUG("truncatedAverage: {}, numFreshDiffs: {}. Values:",
               truncatedAverage, numFreshDiffs);
 #ifdef DEBUG
     std::printf("[");

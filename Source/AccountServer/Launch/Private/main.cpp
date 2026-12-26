@@ -33,6 +33,6 @@ try {
 
     return 0;
 } catch (std::exception& e) {
-    LOG_INFO("%s", e.what());
+    LOG_INFO("{}", e.what());
     return 1;
 }

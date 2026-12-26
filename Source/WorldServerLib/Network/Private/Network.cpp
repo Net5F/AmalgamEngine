@@ -106,21 +106,21 @@ void Network::loadServiceCredentials(asio::ssl::context& context)
     try {
         context.use_certificate_chain_file(certificatePath);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load WorldServer certificate '%s': %s",
-                  certificatePath.c_str(), e.what());
+        LOG_FATAL("Failed to load WorldServer certificate '{}': {}",
+                  certificatePath, e.what());
     }
 
     try {
         context.use_private_key_file(privateKeyPath, asio::ssl::context::pem);
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to load WorldServer private key '%s': %s",
-                  privateKeyPath.c_str(), e.what());
+        LOG_FATAL("Failed to load WorldServer private key '{}': {}",
+                  privateKeyPath, e.what());
     }
 
     if (SSL_CTX_check_private_key(context.native_handle()) != 1) {
         LOG_FATAL("WorldServer certificate and private key do not match: "
-                  "'%s', '%s'",
-                  certificatePath.c_str(), privateKeyPath.c_str());
+                  "'{}', '{}'",
+                  certificatePath, privateKeyPath);
     }
 }
 
@@ -131,7 +131,7 @@ void Network::configureServerVerification(asio::ssl::context& context,
     const std::string pinPath{Paths::BASE_PATH + pinFileName};
     auto certificatePinOpt{TlsHelpers::loadCertificatePin(pinPath)};
     if (!certificatePinOpt) {
-        LOG_FATAL("Failed to load %s certificate pin.", serverName);
+        LOG_FATAL("Failed to load {} certificate pin.", serverName);
     }
 
     // Require the server to present a certificate that matches the pin.
@@ -146,8 +146,8 @@ void Network::configureServerVerification(asio::ssl::context& context,
                     TlsHelpers::PeerRole::Server);
             });
     } catch (const asio::system_error& e) {
-        LOG_FATAL("Failed to configure %s certificate pin '%s': %s", serverName,
-                  pinPath.c_str(), e.what());
+        LOG_FATAL("Failed to configure {} certificate pin '{}': {}", serverName,
+                  pinPath, e.what());
     }
 }
 

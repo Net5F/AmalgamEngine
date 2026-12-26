@@ -52,10 +52,11 @@ void LoopTimingStats::logStats(double elapsedS)
     std::sort(osLatenesses.begin(), osLatenesses.end());
     std::sort(deadlineLatenesses.begin(), deadlineLatenesses.end());
 
-    LOG_INFO("%s: %u iterations (%.1f/s), %u idle. %zu OS waits, "
-             "lateness (ms): p50 %.3f, p90 %.3f, p99 %.3f, max %.3f. "
-             "Deadline lateness (ms): p50 %.3f, p90 %.3f, p99 %.3f, max %.3f.",
-             debugName.c_str(), iterationCount, (iterationCount / elapsedS),
+    LOG_INFO("{}: {} iterations ({:.1f}/s), {} idle. {} OS waits, "
+             "lateness (ms): p50 {:.3f}, p90 {:.3f}, p99 {:.3f}, max {:.3f}. "
+             "Deadline lateness (ms): p50 {:.3f}, p90 {:.3f}, p99 {:.3f}, max "
+             "{:.3f}.",
+             debugName, iterationCount, (iterationCount / elapsedS),
              idleIterationCount, osLatenesses.size(),
              getPercentile(osLatenesses, .5) * 1000,
              getPercentile(osLatenesses, .9) * 1000,

@@ -49,11 +49,11 @@ void EntityLifetimeSystem::processEntityDeletes(Uint32 desiredTick)
             world.collisionLocator.removeEntity(entityDelete->entity);
             registry.destroy(entityDelete->entity);
 
-            LOG_INFO("Entity removed: %u. Desired tick: %u, Message tick: %u",
+            LOG_INFO("Entity removed: {}. Desired tick: {}, Message tick: {}",
                      entityDelete->entity, desiredTick, entityDelete->tickNum);
         }
         else {
-            LOG_FATAL("Asked to delete invalid entity: %u",
+            LOG_FATAL("Asked to delete invalid entity: {}",
                       entityDelete->entity);
         }
 
@@ -74,7 +74,7 @@ void EntityLifetimeSystem::processEntityInits(Uint32 desiredTick)
              entityInit->entityData) {
             entt::entity newEntity{EntityInitHelpers::createEntity(
                 world, graphicData, entityData)};
-            LOG_INFO("Peer entity added: %u. Message tick: %u", newEntity,
+            LOG_INFO("Peer entity added: {}. Message tick: {}", newEntity,
                      entityInit->tickNum);
         }
 

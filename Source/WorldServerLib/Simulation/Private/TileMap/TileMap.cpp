@@ -32,7 +32,7 @@ TileMap::TileMap(const GraphicData& inGraphicData,
     std::string mapPath{Paths::BASE_PATH + "TileMap.bin"};
     bool loadSuccessful{Deserialize::fromFile(mapPath, mapSnapshot)};
     if (!loadSuccessful) {
-        LOG_FATAL("Failed to deserialize map at path: %s", mapPath.c_str());
+        LOG_FATAL("Failed to deserialize map at path: {}", mapPath);
     }
 
     // Load the map snapshot.
@@ -40,7 +40,7 @@ TileMap::TileMap(const GraphicData& inGraphicData,
 
     // Print the time taken.
     double timeTaken{timer.getTime()};
-    LOG_INFO("Map loaded in %.6fs. Size: (%u, %u, %u)ch.", timeTaken,
+    LOG_INFO("Map loaded in {:.6f}s. Size: ({}, {}, {})ch.", timeTaken,
              chunkExtent.xLength, chunkExtent.yLength, chunkExtent.zLength);
 }
 
@@ -71,7 +71,7 @@ void TileMap::save(const std::string& fileName)
     if (saveSuccessful) {
         // Print the time taken.
         double timeTaken{timer.getTime()};
-        LOG_INFO("Saved %zu chunks in %.6fs.", chunkExtent.size(), timeTaken);
+        LOG_INFO("Saved {} chunks in {:.6f}s.", chunkExtent.size(), timeTaken);
     }
     else {
         LOG_FATAL("Failed to serialize and save the map.");

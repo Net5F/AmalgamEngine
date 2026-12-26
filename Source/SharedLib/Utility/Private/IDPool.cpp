@@ -90,7 +90,7 @@ void IDPool::markIDAsReserved(unsigned int ID)
 void IDPool::freeID(unsigned int ID)
 {
     if (ID >= IDs.size()) {
-        LOG_FATAL("ID out of bounds: %u", ID);
+        LOG_FATAL("ID out of bounds: {}", ID);
         return;
     }
 
@@ -106,7 +106,7 @@ void IDPool::freeID(unsigned int ID)
         }
     }
     else {
-        LOG_FATAL("Tried to free an unused ID: %u", ID);
+        LOG_FATAL("Tried to free an unused ID: {}", ID);
     }
 }
 

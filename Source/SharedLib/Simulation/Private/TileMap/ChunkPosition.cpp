@@ -44,7 +44,7 @@ ChunkPosition::ChunkPosition(const TilePosition& tilePosition)
 
 void ChunkPosition::print() const
 {
-    LOG_INFO("(%d, %d, %d)", x, y, z);
+    LOG_INFO("({}, {}, {})", x, y, z);
 }
 
 } // End namespace AM

@@ -249,7 +249,7 @@ const EditorIcon& IconModel::getIcon(IconID iconID)
 {
     auto iconIt{iconMap.find(iconID)};
     if (iconIt == iconMap.end()) {
-        LOG_FATAL("Tried to get icon with invalid ID: %d", iconID);
+        LOG_FATAL("Tried to get icon with invalid ID: {}", iconID);
     }
 
     return iconIt->second;

@@ -54,7 +54,7 @@ const Sprite& EntityGraphicSet::getThumbnailSprite() const
 BoundingBox EntityGraphicSet::getCollisionModelBounds() const
 {
     AM_ASSERT(graphics.contains(EntityGraphicType::Idle),
-              "Entity graphic set is missing Idle: %s.", displayName.c_str());
+              "Entity graphic set is missing Idle: {}.", displayName);
 
     // Note: Entity collision always comes from its Idle South graphic.
     const auto& idleGraphicArray{graphics.at(EntityGraphicType::Idle)};

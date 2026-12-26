@@ -9,7 +9,7 @@ SDLRenderer::SDLRenderer(SDL_Window* window, const char* name)
 : renderer{SDL_CreateRenderer(window, name)}
 {
     if (!renderer) {
-        LOG_INFO("SDL_Renderer init error: %s", SDL_GetError());
+        LOG_INFO("SDL_Renderer init error: {}", SDL_GetError());
         std::abort();
     }
 }

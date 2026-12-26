@@ -40,7 +40,7 @@ bool EntityLocator::updateEntity(entt::entity entity, const Position& position)
     CellPosition cellPosition(position, CELL_WORLD_WIDTH, CELL_WORLD_HEIGHT);
     if (!(gridCellExtent.contains(cellPosition))) {
         LOG_ERROR("Tried to track entity that is outside of the locator's "
-                  "grid: (%d, %d, %d)ce.",
+                  "grid: ({}, {}, {})ce.",
                   cellPosition.x, cellPosition.y, cellPosition.z);
         return false;
     }

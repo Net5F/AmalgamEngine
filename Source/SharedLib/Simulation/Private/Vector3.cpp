@@ -160,7 +160,7 @@ float Vector3::squaredDistanceTo(const Vector3& other) const
 
 void Vector3::print() const
 {
-    LOG_INFO("(%.4f, %.4f, %.4f)", x, y, z);
+    LOG_INFO("({:.4f}, {:.4f}, {:.4f})", x, y, z);
 }
 
 } // End namespace AM

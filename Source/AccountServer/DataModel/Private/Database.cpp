@@ -12,7 +12,7 @@ namespace SQLite
 void assertion_failed(char const* apFile, int apLine, char const* apFunc,
                       char const* apExpr, char const* apMsg)
 {
-    LOG_ERROR("%s: %d: error: assertion failed(%s) in %s() with message \"%s\"",
+    LOG_ERROR("{}: {}: error: assertion failed({}) in {}() with message \"{}\"",
               apFile, apLine, apExpr, apFunc, apMsg);
 }
 } // namespace SQLite
@@ -416,7 +416,7 @@ Database::RegisterResult
         // Ensure the pre-built statement is reusable after a failed insert.
         registerAccountQuery->tryReset();
         insertRecoveryKeyQuery->tryReset();
-        LOG_ERROR("Failed to register account: %s", e.what());
+        LOG_ERROR("Failed to register account: {}", e.what());
         return RegisterResult::DatabaseError;
     }
 }
@@ -452,7 +452,7 @@ Database::AccountLoginInfo
         loginInfo.result = AccountLoginInfo::Result::Success;
     } catch (std::exception& e) {
         getAccountLoginInfoQuery->tryReset();
-        LOG_ERROR("Failed to get account login info: %s", e.what());
+        LOG_ERROR("Failed to get account login info: {}", e.what());
         loginInfo.result = AccountLoginInfo::Result::DatabaseError;
     }
 
@@ -511,7 +511,7 @@ Database::RecoverAccountResult Database::recoverAccount(
         updatePasswordQuery->tryReset();
         insertRecoveryKeyQuery->tryReset();
         revokeAllSessionsQuery->tryReset();
-        LOG_ERROR("Failed to recover account: %s", e.what());
+        LOG_ERROR("Failed to recover account: {}", e.what());
         return RecoverAccountResult::DatabaseError;
     }
 }
@@ -539,7 +539,7 @@ Database::CreateSessionResult
         return CreateSessionResult::Success;
     } catch (std::exception& e) {
         createSessionQuery->tryReset();
-        LOG_ERROR("Failed to create account session: %s", e.what());
+        LOG_ERROR("Failed to create account session: {}", e.what());
         return CreateSessionResult::DatabaseError;
     }
 }
@@ -576,7 +576,7 @@ Database::AccountSessionInfo
         return sessionInfo;
     } catch (std::exception& e) {
         validateSessionQuery->tryReset();
-        LOG_ERROR("Failed to validate account session: %s", e.what());
+        LOG_ERROR("Failed to validate account session: {}", e.what());
         sessionInfo.result = AccountSessionInfo::Result::DatabaseError;
         return sessionInfo;
     }
@@ -601,7 +601,7 @@ Database::RevokeSessionResult
         return RevokeSessionResult::Success;
     } catch (std::exception& e) {
         revokeSessionQuery->tryReset();
-        LOG_ERROR("Failed to revoke account session: %s", e.what());
+        LOG_ERROR("Failed to revoke account session: {}", e.what());
         return RevokeSessionResult::DatabaseError;
     }
 }
@@ -617,7 +617,7 @@ Database::RevokeAllSessionsResult Database::revokeAllSessions(Sint64 accountID)
         return RevokeAllSessionsResult::Success;
     } catch (std::exception& e) {
         revokeAllSessionsQuery->tryReset();
-        LOG_ERROR("Failed to revoke account sessions: %s", e.what());
+        LOG_ERROR("Failed to revoke account sessions: {}", e.what());
         return RevokeAllSessionsResult::DatabaseError;
     }
 }
@@ -638,7 +638,7 @@ Database::DeleteExpiredSessionsResult Database::deleteExpiredSessions()
         transaction.commit();
 
         if ((deletedSessionCount > 0) || (deletedTicketCount > 0)) {
-            LOG_INFO("Deleted %d expired sessions and %d expired service "
+            LOG_INFO("Deleted {} expired sessions and {} expired service "
                      "tickets.",
                      deletedSessionCount, deletedTicketCount);
         }
@@ -646,7 +646,7 @@ Database::DeleteExpiredSessionsResult Database::deleteExpiredSessions()
     } catch (std::exception& e) {
         deleteExpiredServiceTicketsQuery->tryReset();
         deleteExpiredSessionsQuery->tryReset();
-        LOG_ERROR("Failed to delete expired sessions: %s", e.what());
+        LOG_ERROR("Failed to delete expired sessions: {}", e.what());
         return DeleteExpiredSessionsResult::DatabaseError;
     }
 }
@@ -674,7 +674,7 @@ Database::CreateServiceTicketResult Database::createServiceTicket(
         return CreateServiceTicketResult::Success;
     } catch (std::exception& e) {
         createServiceTicketQuery->tryReset();
-        LOG_ERROR("Failed to create service ticket: %s", e.what());
+        LOG_ERROR("Failed to create service ticket: {}", e.what());
         return CreateServiceTicketResult::DatabaseError;
     }
 }
@@ -731,7 +731,7 @@ Database::ConsumedServiceTicketInfo
     } catch (std::exception& e) {
         consumeServiceTicketQuery->tryReset();
         getActiveSilenceQuery->tryReset();
-        LOG_ERROR("Failed to consume service ticket: %s", e.what());
+        LOG_ERROR("Failed to consume service ticket: {}", e.what());
         ticketInfo.result = ConsumedServiceTicketInfo::Result::DatabaseError;
         return ticketInfo;
     }
@@ -762,7 +762,7 @@ Database::GetAccountDataResult
         return GetAccountDataResult::Success;
     } catch (std::exception& e) {
         getAccountDataQuery->tryReset();
-        LOG_ERROR("Failed to get account data: %s", e.what());
+        LOG_ERROR("Failed to get account data: {}", e.what());
         return GetAccountDataResult::DatabaseError;
     }
 }
@@ -796,7 +796,7 @@ Database::SaveAccountDataResult
         return SaveAccountDataResult::Success;
     } catch (std::exception& e) {
         saveAccountDataQuery->tryReset();
-        LOG_ERROR("Failed to save account data: %s", e.what());
+        LOG_ERROR("Failed to save account data: {}", e.what());
         return SaveAccountDataResult::DatabaseError;
     }
 }
@@ -972,7 +972,7 @@ Database::ConsoleSetRoleResult
         getAccountByUsernameQuery->tryReset();
         setRoleQuery->tryReset();
         insertModerationLogQuery->tryReset();
-        LOG_ERROR("Failed to set role: %s", e.what());
+        LOG_ERROR("Failed to set role: {}", e.what());
         setRoleResult = {};
         setRoleResult.result = ConsoleSetRoleResult::Result::DatabaseError;
         return setRoleResult;
@@ -1280,7 +1280,7 @@ void Database::initTables()
             )");
         }
     } catch (std::exception& e) {
-        LOG_ERROR("Failed to init table: %s", e.what());
+        LOG_ERROR("Failed to init table: {}", e.what());
     }
 }
 
@@ -1369,7 +1369,7 @@ Database::ModerationOutcome<Result>
         liftSilencesQuery->tryReset();
         insertSilenceQuery->tryReset();
         insertModerationLogQuery->tryReset();
-        LOG_ERROR("Failed to apply moderation action (%s): %s", logAction,
+        LOG_ERROR("Failed to apply moderation action ({}): {}", logAction,
                   e.what());
         outcome = {};
         outcome.result = Result::InternalError;

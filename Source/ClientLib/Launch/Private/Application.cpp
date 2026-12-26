@@ -84,16 +84,15 @@ Application::Application()
     AUI::Core::setLogCallback([](const AUI::LogMessage& message) {
         switch (message.level) {
             case AUI::LogMessage::Level::Info: {
-                Log::info("%s", message.text.c_str());
+                Log::info("{}", message.text);
                 break;
             }
             case AUI::LogMessage::Level::Warning: {
-                Log::warn("%s", message.text.c_str());
+                Log::warn("{}", message.text);
                 break;
             }
             case AUI::LogMessage::Level::Error: {
-                Log::error(message.fileName, message.line, "%s",
-                           message.text.c_str());
+                Log::error(message.fileName, message.line, "{}", message.text);
                 break;
             }
         }
@@ -118,7 +117,7 @@ Application::Application()
         //       causing network timeouts, and having just windowed and
         //       borderless seems fine.
         default: {
-            LOG_FATAL("Invalid fullscreen value: %d", fullscreenMode);
+            LOG_FATAL("Invalid fullscreen value: {}", fullscreenMode);
             break;
         }
     }

@@ -53,8 +53,7 @@ public:
             static_cast<ConnectionHandle::ID>(connectionIDPool.reserveID())};
         Entry& entry{entries[id]};
         if (entry.connection) {
-            LOG_ERROR("Reserved connection ID is already in use: %u",
-                      static_cast<unsigned int>(id));
+            LOG_ERROR("Reserved connection ID is already in use: {}", id);
             connectionIDPool.freeID(id);
             return std::nullopt;
         }
@@ -187,8 +186,8 @@ private:
         if ((requestedCapacity == 0)
             || (requestedCapacity
                 > std::numeric_limits<ConnectionHandle::ID>::max())) {
-            LOG_WARN("Invalid connection registry capacity: %zu. Defaulting to "
-                     "%zu.",
+            LOG_WARN("Invalid connection registry capacity: {}. Defaulting to "
+                     "{}.",
                      requestedCapacity, DEFAULT_CAPACITY);
             return DEFAULT_CAPACITY;
         }

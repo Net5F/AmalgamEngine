@@ -84,12 +84,10 @@ public:
     T& add(IDType id, T entry)
     {
         if ((id == 0) || (id >= indices.size())) {
-            LOG_FATAL("Invalid ID while adding entry: %u",
-                      static_cast<unsigned int>(id));
+            LOG_FATAL("Invalid ID while adding entry: {}", id);
         }
         else if (indices[id] != 0) {
-            LOG_FATAL("Duplicate ID while adding entry: %u",
-                      static_cast<unsigned int>(id));
+            LOG_FATAL("Duplicate ID while adding entry: {}", id);
         }
         else if (entries.size() == entries.capacity()) {
             // Adding would reallocate, invalidating references.
@@ -118,8 +116,7 @@ public:
 
         // If the ID is stale and we haven't logged it yet, log it.
         if ((index == 0) && (id != 0) && reportedIDs.insert(id).second) {
-            LOG_ERROR("Invalid numeric ID while getting %s: %u",
-                      typeName.c_str(), static_cast<unsigned int>(id));
+            LOG_ERROR("Invalid numeric ID while getting {}: {}", typeName, id);
         }
 
         return index;
