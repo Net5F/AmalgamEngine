@@ -6,6 +6,7 @@
 #include "Paths.h"
 #include "SDLHelpers.h"
 #include "Log.h"
+#include "AUI/Core.h"
 #include <SDL3/SDL.h>
 #include <memory>
 
@@ -76,6 +77,28 @@ Application::Application()
 , eventHandlers{this, &renderer, &userInterface, &simulation}
 , exitRequested{false}
 {
+    // Forward AmalgamUI's log messages to our log.
+    // Note: We call the Log functions directly instead of using the macros, so
+    //       that errors report AmalgamUI's file and line. AmalgamUI handles
+    //       aborting, if necessary.
+    AUI::Core::setLogCallback([](const AUI::LogMessage& message) {
+        switch (message.level) {
+            case AUI::LogMessage::Level::Info: {
+                Log::info("%s", message.text.c_str());
+                break;
+            }
+            case AUI::LogMessage::Level::Warning: {
+                Log::warn("%s", message.text.c_str());
+                break;
+            }
+            case AUI::LogMessage::Level::Error: {
+                Log::error(message.fileName, message.line, "%s",
+                           message.text.c_str());
+                break;
+            }
+        }
+    });
+
     // Initialize the global timer.
     Timer::getGlobalTime();
 
