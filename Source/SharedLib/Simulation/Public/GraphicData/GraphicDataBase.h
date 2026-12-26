@@ -8,10 +8,13 @@
 #include "GraphicSetIDs.h"
 #include "ResourceStore.h"
 #include "nlohmann/json_fwd.hpp"
+#include <array>
+#include <cstddef>
 #include <span>
 #include <unordered_map>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace AM
 {
@@ -187,6 +190,20 @@ protected:
         entityGraphicSetStringMap;
 
 private:
+    /**
+     * Used to fill our non-default-constructible GraphicRef arrays.
+     */
+    template<std::size_t N, class T>
+    std::array<T, N> constructAndFillArray(const T& x) const;
+
+    /**
+     * Returns the number of resources in the given json array, and the highest
+     * numeric ID among them (0 if there are none).
+     */
+    template<typename IDType>
+    std::pair<std::size_t, IDType>
+        getCountAndMaxID(const nlohmann::json& resourcesJson) const;
+
     /** A scratch buffer used while processing string IDs. */
     mutable std::string workStringID;
 };

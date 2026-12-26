@@ -7,41 +7,6 @@
 #include <algorithm>
 #include <utility>
 
-namespace
-{
-/**
- * Used to fill our non-default-constructible GraphicRef arrays.
- */
-template<std::size_t N, class T>
-constexpr std::array<T, N> constructAndFillArray(const T& x)
-{
-    // Note: This makes an index sequence of size N, then passes it into the
-    //       lambda. The lambda expands the index pack to fill the array's brace
-    //       initializer with N copies of x. The indices themselves are unused.
-    return [&]<std::size_t... Indices>(std::index_sequence<Indices...>) {
-        return std::array<T, N>{(static_cast<void>(Indices), x)...};
-    }(std::make_index_sequence<N>());
-}
-
-/**
- * Returns the number of resources in the given json array, and the highest
- * numeric ID among them (0 if there are none).
- */
-template<typename IDType>
-std::pair<std::size_t, IDType>
-    getCountAndMaxID(const nlohmann::json& resourcesJson)
-{
-    std::size_t count{0};
-    IDType maxID{0};
-    for (auto& resourceJson : resourcesJson.items()) {
-        IDType id{resourceJson.value().at("numericID").get<IDType>()};
-        maxID = std::max(maxID, id);
-        count++;
-    }
-    return {count, maxID};
-}
-} // namespace
-
 namespace AM
 {
 
@@ -601,6 +566,31 @@ void GraphicDataBase::parseEntityGraphicSet(
             graphicArr[j] = getGraphic(graphicIDArr.at(j).get<GraphicID>());
         }
     }
+}
+
+template<std::size_t N, class T>
+std::array<T, N> GraphicDataBase::constructAndFillArray(const T& x) const
+{
+    // Note: This makes an index sequence of size N, then passes it into the
+    //       lambda. The lambda expands the index pack to fill the array's brace
+    //       initializer with N copies of x. The indices themselves are unused.
+    return [&]<std::size_t... Indices>(std::index_sequence<Indices...>) {
+        return std::array<T, N>{(static_cast<void>(Indices), x)...};
+    }(std::make_index_sequence<N>());
+}
+
+template<typename IDType>
+std::pair<std::size_t, IDType> GraphicDataBase::getCountAndMaxID(
+    const nlohmann::json& resourcesJson) const
+{
+    std::size_t count{0};
+    IDType maxID{0};
+    for (auto& resourceJson : resourcesJson.items()) {
+        IDType id{resourceJson.value().at("numericID").get<IDType>()};
+        maxID = std::max(maxID, id);
+        count++;
+    }
+    return {count, maxID};
 }
 
 } // End namespace AM
