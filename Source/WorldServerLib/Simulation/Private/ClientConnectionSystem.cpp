@@ -29,7 +29,7 @@
 #include "IsPlayerEntity.h"
 #include "GraphicState.h"
 #include "CollisionBitSets.h"
-#include "VariantTools.h"
+#include "VariantHelpers.h"
 #include "Log.h"
 #include "tracy/Tracy.hpp"
 
@@ -67,7 +67,7 @@ void ClientConnectionSystem::processConnectionEvents()
             LOG_ERROR("Expected element but pop failed.");
         }
 
-        std::visit(VariantTools::Overload{
+        std::visit(VariantHelpers::Overload{
                        [&](const ClientConnected& clientConnected) {
                            processConnectEvent(clientConnected);
                        },

@@ -1,5 +1,5 @@
 #include "IconDataBase.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Paths.h"
 #include "Log.h"
 #include "nlohmann/json.hpp"
@@ -19,7 +19,7 @@ IconDataBase::IconDataBase(const nlohmann::json& resourceDataJson)
 const Icon& IconDataBase::getIcon(std::string_view stringID) const
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     // Attempt to find the given string ID.
     auto it{iconStringMap.find(workStringID)};

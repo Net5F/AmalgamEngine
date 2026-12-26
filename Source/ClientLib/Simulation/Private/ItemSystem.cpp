@@ -9,7 +9,7 @@
 #include "ItemCache.h"
 #include "Serialize.h"
 #include "Deserialize.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Paths.h"
 #include "Log.h"
 #include <filesystem>

@@ -2,7 +2,7 @@
 
 #include "Item.h"
 #include "ItemInitScript.h"
-#include "HashTools.h"
+#include "HashHelpers.h"
 #include "entt/signal/sigh.hpp"
 #include <SDL3/SDL_stdinc.h>
 #include <vector>

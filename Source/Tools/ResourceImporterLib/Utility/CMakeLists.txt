@@ -1,8 +1,8 @@
 target_sources(ResourceImporterLib
     PRIVATE
-        Private/SpriteTools.cpp
+        Private/SpriteHelpers.cpp
     PUBLIC
-        Public/SpriteTools.h
+        Public/SpriteHelpers.h
 )
 
 target_include_directories(ResourceImporterLib

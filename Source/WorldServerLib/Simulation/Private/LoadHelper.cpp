@@ -21,7 +21,7 @@
 #include "SharedConfig.h"
 #include "Transforms.h"
 #include "Deserialize.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "Log.h"
 #include "entt/core/type_info.hpp"
 #include "boost/mp11/algorithm.hpp"
@@ -299,9 +299,9 @@ bool LoadHelper::parseComponents(std::span<const Uint8> serializedComponents,
         }
 
         const Uint8* header{serializedComponents.data() + readOffset};
-        Uint16 typeID{ByteTools::read16(header + TYPE_ID_OFFSET)};
-        Uint16 version{ByteTools::read16(header + VERSION_OFFSET)};
-        Uint32 payloadSize{ByteTools::read32(header + PAYLOAD_SIZE_OFFSET)};
+        Uint16 typeID{ByteHelpers::read16(header + TYPE_ID_OFFSET)};
+        Uint16 version{ByteHelpers::read16(header + VERSION_OFFSET)};
+        Uint32 payloadSize{ByteHelpers::read32(header + PAYLOAD_SIZE_OFFSET)};
         readOffset += COMPONENT_HEADER_SIZE;
 
         remainingSize = serializedComponents.size() - readOffset;

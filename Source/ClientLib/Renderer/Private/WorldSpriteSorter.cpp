@@ -18,7 +18,7 @@
 #include "AVEntityState.h"
 #include "AVEffects.h"
 #include "Floor.h"
-#include "VariantTools.h"
+#include "VariantHelpers.h"
 #include "Timer.h"
 #include <SDL3/SDL_rect.h>
 #include <cmath>

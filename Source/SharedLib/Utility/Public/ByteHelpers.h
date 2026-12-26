@@ -10,7 +10,7 @@
  */
 namespace AM
 {
-class ByteTools
+class ByteHelpers
 {
 public:
     //-------------------------------------------------------------------------

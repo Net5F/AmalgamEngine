@@ -13,7 +13,7 @@
 #include "ConsumeServiceTicketResponse.h"
 #include "DisconnectNotice.h"
 #include "Serialize.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "QueuedEvents.h"
 #include "asio/io_context.hpp"
 #include "asio/ssl/context.hpp"
@@ -328,8 +328,8 @@ BinaryBufferSharedPtr WorldClientEndpoint::serialize(const Message& message)
         = static_cast<Uint8>(Message::MESSAGE_TYPE);
 
     // Copy the messageSize into the buffer.
-    ByteTools::write16(static_cast<Uint16>(messageSize),
-                       (messageBuffer->data() + MessageHeaderIndex::Size));
+    ByteHelpers::write16(static_cast<Uint16>(messageSize),
+                         (messageBuffer->data() + MessageHeaderIndex::Size));
 
     return messageBuffer;
 }

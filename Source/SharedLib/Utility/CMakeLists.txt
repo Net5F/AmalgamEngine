@@ -1,7 +1,7 @@
 target_sources(SharedLib
     PRIVATE
         Private/AssetCache.cpp
-        Private/ByteTools.cpp
+        Private/ByteHelpers.cpp
         Private/IDPool.cpp
         Private/Log.cpp
         Private/LoopTimingStats.cpp
@@ -14,7 +14,7 @@ target_sources(SharedLib
         Private/SDLHelpers.cpp
         Private/SDLRenderer.cpp
         Private/SDLWindow.cpp
-        Private/StringTools.cpp
+        Private/StringHelpers.cpp
         Private/Timer.cpp
         Private/TlsHelpers.cpp
         Private/Transforms.cpp
@@ -22,10 +22,10 @@ target_sources(SharedLib
         Public/AMAssert.h
         Public/AssetCache.h
         Public/BinaryBuffer.h
-        Public/ByteTools.h
-        Public/ConstexprTools.h
+        Public/ByteHelpers.h
+        Public/ConstexprHelpers.h
         Public/Deserialize.h
-        Public/HashTools.h
+        Public/HashHelpers.h
         Public/IDPool.h
         Public/OSEventHandler.h
         Public/Log.h
@@ -41,11 +41,11 @@ target_sources(SharedLib
         Public/SecretString.h
         Public/Serialize.h
         Public/SerializeBuffer.h
-        Public/StringTools.h
+        Public/StringHelpers.h
         Public/Timer.h
         Public/TlsHelpers.h
         Public/Transforms.h
-        Public/VariantTools.h
+        Public/VariantHelpers.h
         Public/SDL_Wrappers/SDL.h
         Public/SDL_Wrappers/SDLRenderer.h
         Public/SDL_Wrappers/SDLWindow.h

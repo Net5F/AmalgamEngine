@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BinaryBuffer.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "NetworkDefs.h"
 #include "Serialize.h"
 #include "Log.h"
@@ -62,7 +62,8 @@ BinaryBufferSharedPtr
     // headers.
     BinaryBufferSharedPtr buffer{};
     if constexpr (SensitiveMessage<Message>) {
-        buffer = ByteTools::makeWipedOnRelease(BinaryBuffer(totalMessageSize));
+        buffer
+            = ByteHelpers::makeWipedOnRelease(BinaryBuffer(totalMessageSize));
     }
     else {
         buffer = std::make_shared<BinaryBuffer>(totalMessageSize);
@@ -81,7 +82,7 @@ BinaryBufferSharedPtr
     // Fill in the message header.
     buffer->at(CLIENT_HEADER_SIZE + MessageHeaderIndex::MessageType)
         = static_cast<Uint8>(Message::MESSAGE_TYPE);
-    ByteTools::write16(
+    ByteHelpers::write16(
         static_cast<Uint16>(payloadSize),
         (buffer->data() + CLIENT_HEADER_SIZE + MessageHeaderIndex::Size));
 

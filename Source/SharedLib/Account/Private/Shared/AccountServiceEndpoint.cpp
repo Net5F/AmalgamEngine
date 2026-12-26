@@ -4,7 +4,7 @@
 #include "ServiceHeartbeat.h"
 #include "Deserialize.h"
 #include "Log.h"
-#include "VariantTools.h"
+#include "VariantHelpers.h"
 #include "asio/error.hpp"
 #include "asio/ip/address.hpp"
 #include "asio/post.hpp"
@@ -395,7 +395,7 @@ void AccountServiceEndpoint::failCallback(Uint32 requestID,
                                           PendingCallback& callback)
 {
     std::visit(
-        VariantTools::Overload{
+        VariantHelpers::Overload{
             [&](ConsumeServiceTicketCallback& consumeCallback) {
                 consumeCallback(ConsumeServiceTicketResponse{
                     .requestID{requestID},

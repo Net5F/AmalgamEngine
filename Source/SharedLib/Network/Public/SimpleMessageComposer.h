@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BinaryBuffer.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "NetworkDefs.h"
 #include "Log.h"
 #include "asio/buffer.hpp"
@@ -63,8 +63,8 @@ public:
     {
         // Wipe anything we received, since it may hold secrets (e.g. if we
         // disconnected partway through a message).
-        ByteTools::wipe(headerBuffer.data(), headerBuffer.size());
-        ByteTools::wipe(payloadBuffer.data(), payloadBuffer.size());
+        ByteHelpers::wipe(headerBuffer.data(), headerBuffer.size());
+        ByteHelpers::wipe(payloadBuffer.data(), payloadBuffer.size());
     }
 
     struct ComposedMessage {
@@ -150,8 +150,8 @@ private:
     {
         pendingType = static_cast<MessageType>(
             headerBuffer[MessageHeaderIndex::MessageType]);
-        pendingPayloadSize
-            = ByteTools::read16(headerBuffer.data() + MessageHeaderIndex::Size);
+        pendingPayloadSize = ByteHelpers::read16(headerBuffer.data()
+                                                 + MessageHeaderIndex::Size);
 
         if (pendingPayloadSize > maxPayloadSize) {
             return makeError(
@@ -166,7 +166,7 @@ private:
         // If this message doesn't fit, grow straight to the max so that we
         // only grow once. Wipe first, since growing frees the old storage.
         if (pendingPayloadSize > payloadBuffer.size()) {
-            ByteTools::wipe(payloadBuffer.data(), payloadBuffer.size());
+            ByteHelpers::wipe(payloadBuffer.data(), payloadBuffer.size());
             payloadBuffer.resize(maxPayloadSize);
         }
 

@@ -6,7 +6,7 @@
 #include "Position.h"
 #include "Serialize.h"
 #include "Deserialize.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "TileMapSnapshot.h"
 #include "Tile.h"
 #include "ChunkSnapshot.h"

@@ -2,7 +2,7 @@
 #include "MainScreen.h"
 #include "DataModel.h"
 #include "EditorSpriteSheet.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Paths.h"
 #include "SharedConfig.h"
 #include "nfd.hpp"
@@ -121,7 +121,7 @@ void SpriteSheetPropertiesWindow::onAddImagesButtonPressed()
             NFD::UniquePathSetPath path{};
             NFD::PathSet::GetPath(selectedPaths, i, path);
 
-            if (!(StringTools::pathStartsWith(
+            if (!(StringHelpers::pathStartsWith(
                     path.get(), dataModel.getWorkingIndividualSpritesDir()))) {
                 std::string errorString{
                     "Failed to add images: Sprite images must be placed in the "

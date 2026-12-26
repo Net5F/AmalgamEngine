@@ -2,7 +2,7 @@
 #include "MainScreen.h"
 #include "EditorSpriteSheet.h"
 #include "DataModel.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "Paths.h"
 #include "AUI/ScalingHelpers.h"
 #include "AUI/Core.h"
@@ -129,7 +129,7 @@ void SpriteSheetEditView::refreshSpriteSheetImage(
     }
 
     // Generate the sheet's texture and load it into the Image widget.
-    SDL_Texture* spriteSheetTexture{SpriteTools::generateSpriteSheetTexture(
+    SDL_Texture* spriteSheetTexture{SpriteHelpers::generateSpriteSheetTexture(
         AUI::Core::getRenderer(), dataModel, spriteSheet)};
     spriteSheetImage.setSimpleImage(spriteSheetTexture, "GenSpriteSheet");
 

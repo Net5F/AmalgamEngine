@@ -23,7 +23,7 @@ namespace ResourceImporter
  * If a removed resource is still referenced, the reference then resolves to
  * the null resource, instead of silently resolving to a newer one.
  */
-class PersistentIDTools
+class PersistentIDHelpers
 {
 public:
     /**

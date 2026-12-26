@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HashTools.h"
+#include "HashHelpers.h"
 #include "bitsery/ext/std_map.h"
 #include <SDL3/SDL_stdinc.h>
 #include <unordered_map>
@@ -47,7 +47,7 @@ struct StoredValues {
      *       underlying type is always Uint32.
      *
      * @param stringID The string ID of the value to add or overwrite. Must
-     *                 already be derived (see StringTools::deriveStringID()).
+     *                 already be derived (see StringHelpers::deriveStringID()).
      * @param newValue The new value to use.
      * @return True if the value was successfully set, else false (string ID is
      *         too long, or value with the given ID doesn't exist and value
@@ -62,7 +62,7 @@ struct StoredValues {
      *       underlying type is always Uint32.
      *
      * @param stringID The string ID of the value to get. Must already be
-     *                 derived (see StringTools::deriveStringID()).
+     *                 derived (see StringHelpers::deriveStringID()).
      * @return The requested value. If not found, returns 0 (the default value
      *         that the value would have if it existed).
      */

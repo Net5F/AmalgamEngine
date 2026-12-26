@@ -1,5 +1,5 @@
 #include "ItemData.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Log.h"
 #include <algorithm>
 
@@ -29,7 +29,7 @@ const Item* ItemData::createItem(const Item& referenceItem,
 
     // If no string ID was given, derive it from displayName.
     if (referenceItem.stringID == "") {
-        StringTools::deriveStringID(referenceItem.displayName, workStringID);
+        StringHelpers::deriveStringID(referenceItem.displayName, workStringID);
     }
     else {
         workStringID = referenceItem.stringID;
@@ -84,7 +84,7 @@ const Item* ItemData::updateItem(const Item& referenceItem,
 
     // If no string ID was given, derive it from displayName.
     if (referenceItem.stringID == "") {
-        StringTools::deriveStringID(referenceItem.displayName, workStringID);
+        StringHelpers::deriveStringID(referenceItem.displayName, workStringID);
     }
     else {
         workStringID = referenceItem.stringID;

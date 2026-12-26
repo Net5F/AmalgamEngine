@@ -1,5 +1,5 @@
 #include "TlsHelpers.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Log.h"
 #include "asio/ssl/verify_context.hpp"
 #include "asio/system_error.hpp"
@@ -37,7 +37,7 @@ std::optional<TlsHelpers::CertificatePin>
 
     bool hasValidCharacters{(encodedPin.size() == SHA256_BASE64_LENGTH)
                             && (encodedPin.back() == '=')
-                            && StringTools::isBase64(encodedPin)};
+                            && StringHelpers::isBase64(encodedPin)};
     if (!hasValidCharacters) {
         LOG_WARN("Certificate pin '{}' is malformed. Expected "
                  "one padded base64-encoded SHA-256 pin.",

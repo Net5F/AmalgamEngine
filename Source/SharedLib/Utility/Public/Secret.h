@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include <type_traits>
 
 namespace AM
@@ -65,7 +65,7 @@ public:
     /**
      * Overwrites the value with zeros.
      */
-    void wipe() noexcept { ByteTools::wipe(&value, sizeof(T)); }
+    void wipe() noexcept { ByteHelpers::wipe(&value, sizeof(T)); }
 
 private:
     T value;

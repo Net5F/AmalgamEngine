@@ -13,7 +13,7 @@
 #include "ItemUpdate.h"
 #include "ItemError.h"
 #include "CombineItems.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "SystemMessage.h"
 #include "Log.h"
 #include "sol/sol.hpp"

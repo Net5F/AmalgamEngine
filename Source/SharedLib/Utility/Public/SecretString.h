@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "Log.h"
 #include "bitsery/traits/core/std_defaults.h"
 #include <array>
@@ -80,7 +80,7 @@ public:
         return *this;
     }
 
-    ~SecretString() { ByteTools::wipe(chars.data(), chars.size()); }
+    ~SecretString() { ByteHelpers::wipe(chars.data(), chars.size()); }
 
     /**
      * Replaces this string's text with the given text.
@@ -111,7 +111,7 @@ public:
      */
     void clear() noexcept
     {
-        ByteTools::wipe(chars.data(), chars.size());
+        ByteHelpers::wipe(chars.data(), chars.size());
         length = 0;
     }
 
@@ -153,7 +153,7 @@ private:
      */
     void wipeTail(std::size_t oldLength) noexcept
     {
-        ByteTools::wipe(chars.data() + length, oldLength - length);
+        ByteHelpers::wipe(chars.data() + length, oldLength - length);
     }
 
     /** The text, followed by zeros.

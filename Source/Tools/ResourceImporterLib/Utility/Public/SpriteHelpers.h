@@ -18,7 +18,7 @@ struct EditorSpriteSheet;
 /**
  * Helper functions for working with sprite images.
  */
-class SpriteTools
+class SpriteHelpers
 {
 public:
     /**

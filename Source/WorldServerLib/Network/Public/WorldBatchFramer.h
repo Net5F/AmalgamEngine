@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BinaryBuffer.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "NetworkDefs.h"
 #include "Serialize.h"
 #include "SharedConfig.h"
@@ -126,7 +126,7 @@ bool WorldBatchFramer::appendMessage(const Message& message)
     // Fill in the message header.
     batchBuffer[currentIndex + MessageHeaderIndex::MessageType]
         = static_cast<Uint8>(Message::MESSAGE_TYPE);
-    ByteTools::write16(
+    ByteHelpers::write16(
         static_cast<Uint16>(payloadSize),
         (batchBuffer.data() + currentIndex + MessageHeaderIndex::Size));
 

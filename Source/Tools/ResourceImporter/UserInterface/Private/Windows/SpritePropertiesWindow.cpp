@@ -6,7 +6,7 @@
 #include "Paths.h"
 #include "Camera.h"
 #include "Transforms.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "SharedConfig.h"
 #include "AUI/ScalingHelpers.h"
 #include <string>
@@ -548,7 +548,7 @@ void SpritePropertiesWindow::saveMaxX()
             dataModel.spriteModel.getSprite(activeSpriteID)};
         BoundingBox newModelBounds{
             activeSprite.getModelBounds(dataModel.boundingBoxModel)};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             activeSprite.textureExtent, activeSprite.stageOrigin)};
         newModelBounds.max.x
             = std::clamp(newMaxX, newModelBounds.min.x, stageWorldExtent.max.x);
@@ -574,7 +574,7 @@ void SpritePropertiesWindow::saveMaxY()
             dataModel.spriteModel.getSprite(activeSpriteID)};
         BoundingBox newModelBounds{
             activeSprite.getModelBounds(dataModel.boundingBoxModel)};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             activeSprite.textureExtent, activeSprite.stageOrigin)};
         newModelBounds.max.y
             = std::clamp(newMaxY, newModelBounds.min.y, stageWorldExtent.max.y);
@@ -600,7 +600,7 @@ void SpritePropertiesWindow::saveMaxZ()
             dataModel.spriteModel.getSprite(activeSpriteID)};
         BoundingBox newModelBounds{
             activeSprite.getModelBounds(dataModel.boundingBoxModel)};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             activeSprite.textureExtent, activeSprite.stageOrigin)};
         newModelBounds.max.z
             = std::clamp(newMaxZ, newModelBounds.min.z, stageWorldExtent.max.z);

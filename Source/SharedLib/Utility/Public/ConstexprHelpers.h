@@ -9,7 +9,7 @@ namespace AM
  * Note: This shouldn't be necessary since a lot of std algorithms are
  *       constexpr in gcc, but they aren't constexpr in msvc yet.
  */
-class ConstexprTools
+class ConstexprHelpers
 {
 public:
     /**

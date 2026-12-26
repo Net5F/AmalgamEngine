@@ -8,7 +8,7 @@
  */
 namespace AM
 {
-class StringTools
+class StringHelpers
 {
 public:
     /**

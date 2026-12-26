@@ -2,7 +2,7 @@
 #include "Transforms.h"
 #include "Camera.h"
 #include "Position.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "SDLHelpers.h"
 #include "SharedConfig.h"
 #include "Log.h"
@@ -251,7 +251,7 @@ void BoundingBoxGizmo::refreshScaling()
 
 void BoundingBoxGizmo::updateStageExtent()
 {
-    stageWorldExtent = SpriteTools::calcSpriteStageWorldExtent(
+    stageWorldExtent = SpriteHelpers::calcSpriteStageWorldExtent(
         logicalSpriteImageExtent, logicalStageOrigin);
 }
 

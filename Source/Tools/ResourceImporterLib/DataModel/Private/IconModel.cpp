@@ -1,7 +1,7 @@
 #include "IconModel.h"
 #include "DataModel.h"
-#include "PersistentIDTools.h"
-#include "StringTools.h"
+#include "PersistentIDHelpers.h"
+#include "StringHelpers.h"
 #include "nlohmann/json.hpp"
 #include <SDL3/SDL_render.h>
 #include <SDL3_image/SDL_image.h>
@@ -19,7 +19,7 @@ IconModel::IconModel(DataModel& inDataModel, SDL_Renderer* inSdlRenderer)
 , iconMap{}
 , sheetIDPool{IDPool::ReservationStrategy::ReuseLowest, 32}
 , iconIDPool{IDPool::ReservationStrategy::MarchForward,
-             PersistentIDTools::getIDCount<IconID>()}
+             PersistentIDHelpers::getIDCount<IconID>()}
 , errorString{}
 , sheetAddedSig{}
 , sheetRemovedSig{}
@@ -47,8 +47,8 @@ bool IconModel::load(const nlohmann::json& json)
         }
 
         // Restore the next ID, so removed IDs aren't reused.
-        if (!PersistentIDTools::loadNextID<IconID>(json, "icons", iconIDPool,
-                                                   errorString)) {
+        if (!PersistentIDHelpers::loadNextID<IconID>(json, "icons", iconIDPool,
+                                                     errorString)) {
             resetModelState();
             return false;
         }
@@ -82,7 +82,7 @@ void IconModel::save(nlohmann::json& json)
 
             // Derive the string ID from the display name and add it.
             std::string stringID{};
-            StringTools::deriveStringID(icon.displayName, stringID);
+            StringHelpers::deriveStringID(icon.displayName, stringID);
             json["iconSheets"][i]["icons"][j]["stringID"] = stringID;
 
             // Add the numeric ID.
@@ -102,7 +102,7 @@ void IconModel::save(nlohmann::json& json)
         i++;
     }
 
-    PersistentIDTools::saveNextID(json, "icons", iconIDPool);
+    PersistentIDHelpers::saveNextID(json, "icons", iconIDPool);
 }
 
 bool IconModel::addIconSheet(const std::string& relPath,
@@ -179,8 +179,8 @@ bool IconModel::addIconSheet(const std::string& relPath,
             // Note: If we run out of IDs, undo this sheet's additions. We
             //       haven't signaled anything yet, so the UI is unaffected.
             IconID iconID{};
-            if (!PersistentIDTools::reserveNewID(iconIDPool, "icon", iconID,
-                                                 errorString)) {
+            if (!PersistentIDHelpers::reserveNewID(iconIDPool, "icon", iconID,
+                                                   errorString)) {
                 for (IconID addedIconID : iconSheet.iconIDs) {
                     iconMap.erase(addedIconID);
                     iconIDPool.freeID(addedIconID);
@@ -328,8 +328,8 @@ bool IconModel::parseIcon(const nlohmann::json& iconJson,
 {
     // Load the saved ID, so that world data that refers to it stays valid.
     IconID iconID{};
-    if (!PersistentIDTools::reserveSavedID(iconJson, iconMap, iconIDPool,
-                                           "Icon", iconID, errorString)) {
+    if (!PersistentIDHelpers::reserveSavedID(iconJson, iconMap, iconIDPool,
+                                             "Icon", iconID, errorString)) {
         return false;
     }
 

@@ -28,7 +28,7 @@ struct StableID {
     static constexpr std::string_view UNIQUE_PREFIX{"_gen_"};
 
     /** The ID. Always a derived string ID (see
-        StringTools::deriveStringID()). */
+        StringHelpers::deriveStringID()). */
     std::string value{};
 };
 

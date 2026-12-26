@@ -1,5 +1,5 @@
 #include "WorldClientMessageComposer.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "asio/error.hpp"
 
 namespace AM
@@ -57,7 +57,7 @@ WorldClientMessageComposer::ComposeResult
         = headerBuffer[ClientHeaderIndex::AdjustmentIteration];
     pendingType
         = headerBuffer[CLIENT_HEADER_SIZE + MessageHeaderIndex::MessageType];
-    pendingPayloadSize = ByteTools::read16(
+    pendingPayloadSize = ByteHelpers::read16(
         &(headerBuffer[CLIENT_HEADER_SIZE + MessageHeaderIndex::Size]));
 
     if (pendingPayloadSize > maxPayloadSize) {

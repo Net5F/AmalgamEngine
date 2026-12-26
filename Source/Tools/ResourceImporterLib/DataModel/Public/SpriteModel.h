@@ -5,7 +5,7 @@
 #include "SpriteSheetID.h"
 #include "BoundingBox.h"
 #include "IDPool.h"
-#include "HashTools.h"
+#include "HashHelpers.h"
 #include "entt/signal/sigh.hpp"
 #include "nlohmann/json_fwd.hpp"
 #include <map>

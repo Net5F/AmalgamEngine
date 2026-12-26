@@ -10,7 +10,7 @@
 #include "ClientSimData.h"
 #include "SaveTimestamp.h"
 #include "Serialize.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "Log.h"
 #include "boost/mp11/algorithm.hpp"
 #include "entt/core/type_info.hpp"
@@ -217,10 +217,10 @@ void SaveHelper::serializeComponent(typename Entry::Component& component,
     outputBuffer.resize(payloadOffset + payloadSize);
 
     Uint8* header{outputBuffer.data() + recordOffset};
-    ByteTools::write16(Entry::TYPE_ID, header + TYPE_ID_OFFSET);
-    ByteTools::write16(Entry::VERSION, header + VERSION_OFFSET);
-    ByteTools::write32(static_cast<Uint32>(payloadSize),
-                       header + PAYLOAD_SIZE_OFFSET);
+    ByteHelpers::write16(Entry::TYPE_ID, header + TYPE_ID_OFFSET);
+    ByteHelpers::write16(Entry::VERSION, header + VERSION_OFFSET);
+    ByteHelpers::write32(static_cast<Uint32>(payloadSize),
+                         header + PAYLOAD_SIZE_OFFSET);
 
     std::size_t bytesWritten{Serialize::toBuffer(
         outputBuffer.data(), outputBuffer.size(), component, payloadOffset)};

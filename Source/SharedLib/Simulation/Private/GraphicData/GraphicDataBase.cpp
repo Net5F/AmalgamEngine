@@ -1,5 +1,5 @@
 #include "GraphicDataBase.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Paths.h"
 #include "Log.h"
 #include "AMAssert.h"
@@ -34,7 +34,7 @@ GraphicDataBase::GraphicDataBase(const nlohmann::json& resourceDataJson)
 const Sprite& GraphicDataBase::getSprite(std::string_view stringID) const
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     // Attempt to find the string ID.
     auto it{spriteStringMap.find(workStringID)};
@@ -54,7 +54,7 @@ const Sprite& GraphicDataBase::getSprite(SpriteID numericID) const
 const Animation& GraphicDataBase::getAnimation(std::string_view stringID) const
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     // Attempt to find the string ID.
     auto it{animationStringMap.find(workStringID)};
@@ -86,7 +86,7 @@ GraphicRef GraphicDataBase::getGraphic(GraphicID numericID) const
 const TerrainGraphicSet&
     GraphicDataBase::getTerrainGraphicSet(std::string_view stringID) const
 {
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
     auto it{terrainGraphicSetStringMap.find(workStringID)};
     if (it == terrainGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: {}",
@@ -101,7 +101,7 @@ const FloorGraphicSet&
     GraphicDataBase::getFloorGraphicSet(std::string_view stringID) const
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     auto it{floorGraphicSetStringMap.find(workStringID)};
     if (it == floorGraphicSetStringMap.end()) {
@@ -116,7 +116,7 @@ const FloorGraphicSet&
 const WallGraphicSet&
     GraphicDataBase::getWallGraphicSet(std::string_view stringID) const
 {
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
     auto it{wallGraphicSetStringMap.find(workStringID)};
     if (it == wallGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: {}",
@@ -130,7 +130,7 @@ const WallGraphicSet&
 const ObjectGraphicSet&
     GraphicDataBase::getObjectGraphicSet(std::string_view stringID) const
 {
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
     auto it{objectGraphicSetStringMap.find(workStringID)};
     if (it == objectGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: {}",
@@ -144,7 +144,7 @@ const ObjectGraphicSet&
 const EntityGraphicSet&
     GraphicDataBase::getEntityGraphicSet(std::string_view stringID) const
 {
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
     auto it{entityGraphicSetStringMap.find(workStringID)};
     if (it == entityGraphicSetStringMap.end()) {
         LOG_ERROR("Failed to find graphic set with string ID: {}",
@@ -356,7 +356,7 @@ void GraphicDataBase::parseSprite(const nlohmann::json& spriteJson)
     // Add the display name and IDs.
     sprite.numericID = numericID;
     sprite.displayName = spriteJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(sprite.displayName, sprite.stringID);
+    StringHelpers::deriveStringID(sprite.displayName, sprite.stringID);
 
     // Add whether the sprite has a bounding box or not.
     sprite.collisionEnabled = spriteJson.at("collisionEnabled");
@@ -379,7 +379,7 @@ void GraphicDataBase::parseAnimation(const nlohmann::json& animationJson)
     // Add the display name and IDs.
     animation.numericID = numericID;
     animation.displayName = animationJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(animation.displayName, animation.stringID);
+    StringHelpers::deriveStringID(animation.displayName, animation.stringID);
 
     // Add the frame count, fps, and loop start frame.
     animation.frameCount = animationJson.at("frameCount");
@@ -423,7 +423,7 @@ void GraphicDataBase::parseTerrainGraphicSet(
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
+    StringHelpers::deriveStringID(graphicSet.displayName, graphicSet.stringID);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -451,7 +451,7 @@ void GraphicDataBase::parseFloorGraphicSet(const nlohmann::json& graphicSetJson)
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
+    StringHelpers::deriveStringID(graphicSet.displayName, graphicSet.stringID);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -491,7 +491,7 @@ void GraphicDataBase::parseWallGraphicSet(const nlohmann::json& graphicSetJson)
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
+    StringHelpers::deriveStringID(graphicSet.displayName, graphicSet.stringID);
     graphicSet.graphics = std::array<GraphicRef, Wall::Type::Count>{
         westGraphic, northGraphic, northwestGraphic, northeastGraphic};
 }
@@ -508,7 +508,7 @@ void GraphicDataBase::parseObjectGraphicSet(
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
+    StringHelpers::deriveStringID(graphicSet.displayName, graphicSet.stringID);
 
     // Add the graphics.
     const nlohmann::json& graphicIDJsonArr{graphicSetJson.at("graphicIDs")};
@@ -537,7 +537,7 @@ void GraphicDataBase::parseEntityGraphicSet(
     graphicSet.numericID = numericID;
     graphicSet.displayName
         = graphicSetJson.at("displayName").get<std::string>();
-    StringTools::deriveStringID(graphicSet.displayName, graphicSet.stringID);
+    StringHelpers::deriveStringID(graphicSet.displayName, graphicSet.stringID);
 
     // Add the graphics.
     const auto& graphicIDTypesJson{graphicSetJson.at("graphicIDTypes")};

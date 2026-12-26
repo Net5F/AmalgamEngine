@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HashTools.h"
+#include "HashHelpers.h"
 #include "bitsery/ext/std_map.h"
 #include <SDL3/SDL_stdinc.h>
 #include <unordered_map>

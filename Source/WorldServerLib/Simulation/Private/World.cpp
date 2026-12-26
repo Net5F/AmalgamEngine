@@ -25,7 +25,7 @@
 #include "Transforms.h"
 #include "SharedConfig.h"
 #include "Config.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "Timer.h"
 #include "Log.h"
 #include "AMAssert.h"
@@ -336,7 +336,7 @@ std::string World::runItemInitScript(Item& item, std::string_view initScript)
 void World::storeGlobalValue(std::string_view stringID, Uint32 newValue)
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     // If we're setting the value to 0, don't add it to the map (default values
     // don't need to be stored).
@@ -356,7 +356,7 @@ void World::storeGlobalValue(std::string_view stringID, Uint32 newValue)
 bool World::setStableID(entt::entity entity, std::string_view stableID)
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stableID, workStringID);
+    StringHelpers::deriveStringID(stableID, workStringID);
     if (workStringID.empty() || (workStringID.size() > StableID::MAX_LENGTH)) {
         return false;
     }
@@ -396,7 +396,7 @@ const std::string& World::assignUniqueStableID(entt::entity entity)
 entt::entity World::getEntityByStableID(std::string_view stableID)
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stableID, workStringID);
+    StringHelpers::deriveStringID(stableID, workStringID);
 
     auto stableIDIt{stableIDMap.find(workStringID)};
     if (stableIDIt == stableIDMap.end()) {
@@ -409,7 +409,7 @@ entt::entity World::getEntityByStableID(std::string_view stableID)
 Uint32 World::getStoredValue(std::string_view stringID)
 {
     // Derive string ID in case the user accidentally passed a display name.
-    StringTools::deriveStringID(stringID, workStringID);
+    StringHelpers::deriveStringID(stringID, workStringID);
 
     // If the value exists, return it.
     auto valueIt{globalStoredValueMap.find(workStringID)};

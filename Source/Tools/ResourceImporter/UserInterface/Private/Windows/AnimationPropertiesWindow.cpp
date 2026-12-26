@@ -6,7 +6,7 @@
 #include "Paths.h"
 #include "Camera.h"
 #include "Transforms.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "SharedConfig.h"
 #include <string>
 #include <iomanip>
@@ -708,7 +708,7 @@ void AnimationPropertiesWindow::saveMaxX()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         BoundingBox newModelBounds(
@@ -738,7 +738,7 @@ void AnimationPropertiesWindow::saveMaxY()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         BoundingBox newModelBounds(
@@ -769,7 +769,7 @@ void AnimationPropertiesWindow::saveMaxZ()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         BoundingBox newModelBounds(
@@ -807,7 +807,7 @@ void AnimationPropertiesWindow::saveAlignX()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         AM_ASSERT(activeAnimation.entityAlignmentAnchor,
@@ -839,7 +839,7 @@ void AnimationPropertiesWindow::saveAlignY()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         AM_ASSERT(activeAnimation.entityAlignmentAnchor,
@@ -871,7 +871,7 @@ void AnimationPropertiesWindow::saveAlignZ()
         AM_ASSERT(activeAnimation.frames.size() > 0,
                   "Animation must always have at least 1 frame.");
         const EditorSprite& firstSprite{activeAnimation.frames[0].sprite.get()};
-        BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+        BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
             firstSprite.textureExtent, firstSprite.stageOrigin)};
 
         AM_ASSERT(activeAnimation.entityAlignmentAnchor,

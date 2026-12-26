@@ -9,7 +9,7 @@ namespace WorldServer
 
 WorldBatchFramer::WorldBatchFramer()
 : batchBuffer(SharedConfig::MAX_BATCH_SIZE)
-, compressedBuffer(ByteTools::compressBound(SharedConfig::MAX_BATCH_SIZE))
+, compressedBuffer(ByteHelpers::compressBound(SharedConfig::MAX_BATCH_SIZE))
 , currentIndex{SERVER_HEADER_SIZE}
 , bufferPool{std::make_shared<BufferPool>()}
 {
@@ -51,9 +51,9 @@ BinaryBufferSharedPtr WorldBatchFramer::finish(Sint8 tickAdjustment,
     const Uint8* batchToSend{batchBuffer.data() + SERVER_HEADER_SIZE};
     bool isCompressed{false};
     if (batchSize > SharedConfig::BATCH_COMPRESSION_THRESHOLD) {
-        std::size_t compressedSize{
-            ByteTools::compress(batchToSend, batchSize, compressedBuffer.data(),
-                                compressedBuffer.size())};
+        std::size_t compressedSize{ByteHelpers::compress(
+            batchToSend, batchSize, compressedBuffer.data(),
+            compressedBuffer.size())};
 
         // Only use the compressed batch if it's actually smaller.
         if (compressedSize < batchSize) {
@@ -78,8 +78,8 @@ BinaryBufferSharedPtr WorldBatchFramer::finish(Sint8 tickAdjustment,
     if (isCompressed) {
         batchSizeField |= (1U << 15);
     }
-    ByteTools::write16(batchSizeField,
-                       &((*batch)[ServerHeaderIndex::BatchSize]));
+    ByteHelpers::write16(batchSizeField,
+                         &((*batch)[ServerHeaderIndex::BatchSize]));
 
     begin();
     return batch;

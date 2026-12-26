@@ -2,7 +2,7 @@
 
 #include "SpawnStrategy.h"
 #include "SharedConfig.h"
-#include "ConstexprTools.h"
+#include "ConstexprHelpers.h"
 #include <SDL3/SDL_stdinc.h>
 #include <string>
 
@@ -108,8 +108,8 @@ public:
     static constexpr double TICKDIFF_HISTORY_S{.5};
     /** The integer number of diffs that we'll remember in the history. */
     static constexpr unsigned int TICKDIFF_HISTORY_LENGTH{
-        ConstexprTools::ceilInt(TICKDIFF_HISTORY_S
-                                / SharedConfig::SIM_TICK_TIMESTEP_S)};
+        ConstexprHelpers::ceilInt(TICKDIFF_HISTORY_S
+                                  / SharedConfig::SIM_TICK_TIMESTEP_S)};
 
     /** The range of difference (inclusive) between a received message's tickNum
         and our current tickNum that we won't send an adjustment for. */
@@ -122,7 +122,7 @@ public:
     /** The range of difference (inclusive) between a received message's tickNum
         and our current tickNum that will cause us to disconnect a client. */
     static constexpr Sint64 TICKDIFF_MAX_BOUND_LOWER{SDL_MIN_SINT8};
-    static constexpr Sint64 TICKDIFF_MAX_BOUND_UPPER{ConstexprTools::ceilInt(
+    static constexpr Sint64 TICKDIFF_MAX_BOUND_UPPER{ConstexprHelpers::ceilInt(
         CLIENT_TIMEOUT_S / SharedConfig::SIM_TICK_TIMESTEP_S)};
     static_assert(TICKDIFF_MAX_BOUND_UPPER <= SDL_MAX_SINT8,
                   "Bound is too high (must fit in SINT8).");

@@ -15,7 +15,7 @@
 #include "StoredValues.h"
 #include "StableID.h"
 #include "SystemMessage.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "ItemProperty.h"
 #include "sol/sol.hpp"
 #include <time.h>
@@ -543,7 +543,7 @@ void EngineLuaBindings::storeUint(StoreTarget target, std::string_view stringID,
 
         // Derive string ID in case the user accidentally passed a display
         // name.
-        StringTools::deriveStringID(stringID, workStringID);
+        StringHelpers::deriveStringID(stringID, workStringID);
 
         // Try to store the value.
         StoredValues& storedValues{
@@ -635,7 +635,7 @@ Uint32 EngineLuaBindings::getStoredUint(StoreTarget target,
         if (auto* storedValues{world.registry.try_get<StoredValues>(entity)}) {
             // Derive string ID in case the user accidentally passed a display
             // name.
-            StringTools::deriveStringID(stringID, workStringID);
+            StringHelpers::deriveStringID(stringID, workStringID);
             return storedValues->getStoredValue(workStringID);
         }
     }

@@ -7,7 +7,7 @@
 #include "Config.h"
 #include "UserConfig.h"
 #include "NetworkStats.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "IMessageProcessorExtension.h"
 #include "asio/error.hpp"
 #include "asio/ip/address.hpp"

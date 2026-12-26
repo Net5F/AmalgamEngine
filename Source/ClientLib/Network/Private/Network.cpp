@@ -1,6 +1,6 @@
 #include "Network.h"
 #include "MessageProcessorContext.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "TlsHelpers.h"
 #include "Paths.h"
 #include "Log.h"

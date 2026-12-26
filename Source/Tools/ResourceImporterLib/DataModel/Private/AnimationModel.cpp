@@ -1,6 +1,6 @@
 #include "AnimationModel.h"
 #include "DataModel.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include "nlohmann/json.hpp"
 #include "Log.h"
 

@@ -3,8 +3,8 @@
 #include "GraphicSetModel.h"
 #include "EntityGraphicSetModel.h"
 #include "SpriteID.h"
-#include "StringTools.h"
-#include "SpriteTools.h"
+#include "StringHelpers.h"
+#include "SpriteHelpers.h"
 #include "SDLHelpers.h"
 #include "Log.h"
 #include "nlohmann/json.hpp"
@@ -214,8 +214,9 @@ bool SpriteModel::exportSpriteSheetImages()
         }
 
         std::vector<std::string> failedImagePaths{};
-        SDL_Texture* spriteSheetTexture{SpriteTools::generateSpriteSheetTexture(
-            sdlRenderer, dataModel, spriteSheet, &failedImagePaths)};
+        SDL_Texture* spriteSheetTexture{
+            SpriteHelpers::generateSpriteSheetTexture(
+                sdlRenderer, dataModel, spriteSheet, &failedImagePaths)};
         for (const std::string& failedImagePath : failedImagePaths) {
             errorString += "Sheet \"" + spriteSheet.displayName
                            + "\": Failed to load sprite image: "
@@ -306,7 +307,8 @@ bool SpriteModel::addSprite(const std::string& imageRelPath,
 {
     // Get the file name from the image path (we use the file name as the
     // sprite's display name).
-    std::string displayName{StringTools::getFileNameNoExtension(imageRelPath)};
+    std::string displayName{
+        StringHelpers::getFileNameNoExtension(imageRelPath)};
 
     // If the given name isn't unique, fail.
     if (!spriteNameIsUnique(NULL_SPRITE_ID, displayName)) {

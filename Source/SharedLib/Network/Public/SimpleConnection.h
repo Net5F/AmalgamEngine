@@ -4,7 +4,7 @@
 #include "SimpleMessageFramer.h"
 #include "SimpleMessageComposer.h"
 #include "BinaryBuffer.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "Log.h"
 #include "asio/buffer.hpp"
 #include "asio/error.hpp"
@@ -182,7 +182,7 @@ private:
         // it may hold secrets.
         std::span<Uint8> payload{composeResult.message.payload};
         bool keepReading{processMessage(composeResult.message.type, payload)};
-        ByteTools::wipe(payload.data(), payload.size());
+        ByteHelpers::wipe(payload.data(), payload.size());
         if (keepReading) {
             readNext();
         }

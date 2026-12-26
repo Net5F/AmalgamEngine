@@ -1,6 +1,6 @@
 #include "EditorGraphicRef.h"
 #include "BoundingBoxModel.h"
-#include "VariantTools.h"
+#include "VariantHelpers.h"
 #include "Log.h"
 
 namespace AM
@@ -12,7 +12,7 @@ GraphicID EditorGraphicRef::getGraphicID() const
 {
     GraphicID graphicID{NULL_GRAPHIC_ID};
     std::visit(
-        VariantTools::Overload{
+        VariantHelpers::Overload{
             [&](std::reference_wrapper<const EditorSprite> sprite) {
                 graphicID = toGraphicID(sprite.get().numericID);
             },
@@ -65,7 +65,7 @@ const EditorSprite* EditorGraphicRef::getFirstSprite() const
 {
     const EditorSprite* spritePtr{nullptr};
     std::visit(
-        VariantTools::Overload{
+        VariantHelpers::Overload{
             [&](std::reference_wrapper<const EditorSprite> sprite) {
                 spritePtr = &(sprite.get());
             },
@@ -84,7 +84,7 @@ const EditorSprite*
 {
     const EditorSprite* spritePtr{nullptr};
     std::visit(
-        VariantTools::Overload{
+        VariantHelpers::Overload{
             [&](std::reference_wrapper<const EditorSprite> sprite) {
                 spritePtr = &(sprite.get());
             },

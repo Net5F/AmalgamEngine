@@ -1,4 +1,4 @@
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "DataModel.h"
 #include "EditorSpriteSheet.h"
 #include "Position.h"
@@ -12,9 +12,8 @@ namespace AM
 {
 namespace ResourceImporter
 {
-BoundingBox
-    SpriteTools::calcSpriteStageWorldExtent(const SDL_FRect& spriteImageExtent,
-                                            const SDL_FPoint& stageOrigin)
+BoundingBox SpriteHelpers::calcSpriteStageWorldExtent(
+    const SDL_FRect& spriteImageExtent, const SDL_FPoint& stageOrigin)
 {
     // There are 3 options for how we could've sized the stage:
     //   1. Clamp max values to stay within the image bounds (would form an
@@ -55,7 +54,7 @@ BoundingBox
     return stageWorldExtent;
 }
 
-SDL_Texture* SpriteTools::generateSpriteSheetTexture(
+SDL_Texture* SpriteHelpers::generateSpriteSheetTexture(
     SDL_Renderer* renderer, const DataModel& dataModel,
     const EditorSpriteSheet& spriteSheet,
     std::vector<std::string>* failedImagePaths)
@@ -132,8 +131,8 @@ SDL_Texture* SpriteTools::generateSpriteSheetTexture(
 }
 
 SDL_Texture*
-    SpriteTools::loadAndPremultiplyTexture(SDL_Renderer* renderer,
-                                           const std::string& fullImagePath)
+    SpriteHelpers::loadAndPremultiplyTexture(SDL_Renderer* renderer,
+                                             const std::string& fullImagePath)
 {
     // Load the image as a surface so we can manipulate it.
     SDL_Surface* spriteSurface{IMG_Load(fullImagePath.c_str())};

@@ -13,7 +13,7 @@
 #include "SaveHelper.h"
 #include "AccountSaveQueue.h"
 #include "SpawnStrategy.h"
-#include "HashTools.h"
+#include "HashHelpers.h"
 #include "entt/entity/registry.hpp"
 #include <unordered_map>
 #include <string_view>
@@ -247,7 +247,7 @@ public:
      * Gives the entity the given stable ID, replacing any ID it already has.
      *
      * @param stableID The ID to set. Will be derived (see
-     *                 StringTools::deriveStringID()).
+     *                 StringHelpers::deriveStringID()).
      * @return true if successful, else false (ID is empty, too long, uses
      *         the reserved StableID::UNIQUE_PREFIX, or already in use by a
      *         different entity).
@@ -274,7 +274,7 @@ public:
      * Use this instead of directly using stableIDMap.
      *
      * @param stableID The ID to look up. Will be derived (see
-     *                 StringTools::deriveStringID()).
+     *                 StringHelpers::deriveStringID()).
      */
     entt::entity getEntityByStableID(std::string_view stableID);
 

@@ -1,7 +1,7 @@
 #include "WorldBatchComposer.h"
 #include "SharedConfig.h"
 #include "NetworkDefs.h"
-#include "ByteTools.h"
+#include "ByteHelpers.h"
 #include "asio/error.hpp"
 
 namespace AM
@@ -57,7 +57,7 @@ WorldBatchComposer::ComposeResult WorldBatchComposer::parseHeader()
     // Read the high bit of batchSize to tell whether the batch is compressed
     // or not. If the high bit is set, the batch is compressed.
     Uint16 batchSize{
-        ByteTools::read16(&(headerBuffer[ServerHeaderIndex::BatchSize]))};
+        ByteHelpers::read16(&(headerBuffer[ServerHeaderIndex::BatchSize]))};
     pendingBatchIsCompressed = ((batchSize & (1U << 15)) != 0);
 
     // Reset the high bit of batchSize to get the real size.
@@ -90,7 +90,7 @@ WorldBatchComposer::ComposeResult WorldBatchComposer::parseBatch()
 
     // If the batch is compressed, decompress it.
     if (pendingBatchIsCompressed) {
-        std::size_t decompressedSize{ByteTools::decompress(
+        std::size_t decompressedSize{ByteHelpers::decompress(
             batchBuffer.data(), pendingBatchSize, decompressedBuffer.data(),
             decompressedBuffer.size())};
         batch = {decompressedBuffer.data(), decompressedSize};
@@ -129,7 +129,7 @@ asio::error_code WorldBatchComposer::splitMessages(std::span<Uint8> batch)
 
         Uint8 messageType{batch[index + MessageHeaderIndex::MessageType]};
         std::size_t messageSize{
-            ByteTools::read16(&(batch[index + MessageHeaderIndex::Size]))};
+            ByteHelpers::read16(&(batch[index + MessageHeaderIndex::Size]))};
         std::size_t payloadStart{index + MESSAGE_HEADER_SIZE};
         if (messageSize > (batch.size() - payloadStart)) {
             return asio::error::make_error_code(asio::error::invalid_argument);

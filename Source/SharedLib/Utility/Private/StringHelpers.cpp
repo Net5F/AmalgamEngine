@@ -1,12 +1,12 @@
-#include "StringTools.h"
+#include "StringHelpers.h"
 #include <algorithm>
 #include <cctype>
 
 namespace AM
 {
 
-void StringTools::deriveStringID(std::string_view displayName,
-                                 std::string& dest)
+void StringHelpers::deriveStringID(std::string_view displayName,
+                                   std::string& dest)
 {
     // Derive a string ID from the given display name.
     dest.resize(displayName.size());
@@ -21,18 +21,20 @@ void StringTools::deriveStringID(std::string_view displayName,
                    });
 }
 
-std::string_view StringTools::getFileName(std::string_view filePath)
+std::string_view StringHelpers::getFileName(std::string_view filePath)
 {
     return filePath.substr(filePath.find_last_of("/\\") + 1);
 }
 
-std::string_view StringTools::getFileNameNoExtension(std::string_view filePath)
+std::string_view
+    StringHelpers::getFileNameNoExtension(std::string_view filePath)
 {
     std::string_view fileName{getFileName(filePath)};
     return fileName.substr(0, fileName.find_last_of('.'));
 }
 
-bool StringTools::pathStartsWith(std::string_view pathA, std::string_view pathB)
+bool StringHelpers::pathStartsWith(std::string_view pathA,
+                                   std::string_view pathB)
 {
     // If pathB is longer than pathA, pathA can't possibly start with it.
     if (pathB.size() > pathA.size()) {
@@ -60,7 +62,7 @@ bool StringTools::pathStartsWith(std::string_view pathA, std::string_view pathB)
     return true;
 }
 
-bool StringTools::isAscii(std::string_view stringToCheck)
+bool StringHelpers::isAscii(std::string_view stringToCheck)
 {
     for (char character : stringToCheck) {
         unsigned char castChar{static_cast<unsigned char>(character)};
@@ -72,7 +74,7 @@ bool StringTools::isAscii(std::string_view stringToCheck)
     return true;
 }
 
-bool StringTools::isBase64(std::string_view stringToCheck)
+bool StringHelpers::isBase64(std::string_view stringToCheck)
 {
     for (char character : stringToCheck) {
         unsigned char castChar{static_cast<unsigned char>(character)};

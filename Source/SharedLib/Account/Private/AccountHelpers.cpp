@@ -1,6 +1,6 @@
 #include "AccountHelpers.h"
 #include "AccountDefs.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 
 namespace AM
 {
@@ -13,7 +13,7 @@ AccountHelpers::ValidateResult
         result.tooShort = true;
     }
 
-    if (!StringTools::isAscii(username)) {
+    if (!StringHelpers::isAscii(username)) {
         result.invalidCharacter = true;
     }
 
@@ -31,7 +31,7 @@ AccountHelpers::ValidateResult
         result.tooLong = true;
     }
 
-    if (!StringTools::isAscii(password)) {
+    if (!StringHelpers::isAscii(password)) {
         result.invalidCharacter = true;
     }
 

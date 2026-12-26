@@ -2,7 +2,7 @@
 #include "Transforms.h"
 #include "Camera.h"
 #include "Position.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "SDLHelpers.h"
 #include "SharedConfig.h"
 #include "Log.h"
@@ -220,7 +220,7 @@ void PointGizmo::refreshScaling()
 
 void PointGizmo::updateStageExtent()
 {
-    stageWorldExtent = SpriteTools::calcSpriteStageWorldExtent(
+    stageWorldExtent = SpriteHelpers::calcSpriteStageWorldExtent(
         logicalSpriteImageExtent, logicalStageOrigin);
 }
 

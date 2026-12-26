@@ -1,5 +1,5 @@
 #include "StageGraphic.h"
-#include "SpriteTools.h"
+#include "SpriteHelpers.h"
 #include "Transforms.h"
 #include "BoundingBox.h"
 #include "SDLHelpers.h"
@@ -26,7 +26,7 @@ void StageGraphic::updateStage(const SDL_FRect& spriteTextureExtent,
     std::array<SDL_FPoint, 4> screenPoints{};
 
     // Push the points in the correct order.
-    BoundingBox stageWorldExtent{SpriteTools::calcSpriteStageWorldExtent(
+    BoundingBox stageWorldExtent{SpriteHelpers::calcSpriteStageWorldExtent(
         spriteTextureExtent, stageOrigin)};
     const Vector3& minPoint{stageWorldExtent.min};
     const Vector3& maxPoint{stageWorldExtent.max};

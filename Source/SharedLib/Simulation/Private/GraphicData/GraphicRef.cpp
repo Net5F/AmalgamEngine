@@ -1,5 +1,5 @@
 #include "GraphicRef.h"
-#include "VariantTools.h"
+#include "VariantHelpers.h"
 #include "Log.h"
 
 namespace AM
@@ -8,7 +8,7 @@ namespace AM
 GraphicID GraphicRef::getGraphicID() const
 {
     GraphicID graphicID{NULL_GRAPHIC_ID};
-    std::visit(VariantTools::Overload{
+    std::visit(VariantHelpers::Overload{
                    [&](std::reference_wrapper<const Sprite> sprite) {
                        graphicID = toGraphicID(sprite.get().numericID);
                    },
@@ -59,7 +59,7 @@ const BoundingBox& GraphicRef::getModelBounds() const
 const Sprite& GraphicRef::getFirstSprite() const
 {
     const Sprite* spritePtr{nullptr};
-    std::visit(VariantTools::Overload{
+    std::visit(VariantHelpers::Overload{
                    [&](std::reference_wrapper<const Sprite> sprite) {
                        spritePtr = &(sprite.get());
                    },
@@ -77,7 +77,7 @@ const Sprite& GraphicRef::getFirstSprite() const
 const Sprite* GraphicRef::getSpriteAtTime(double animationTime) const
 {
     const Sprite* spritePtr{nullptr};
-    std::visit(VariantTools::Overload{
+    std::visit(VariantHelpers::Overload{
                    [&](std::reference_wrapper<const Sprite> sprite) {
                        spritePtr = &(sprite.get());
                    },

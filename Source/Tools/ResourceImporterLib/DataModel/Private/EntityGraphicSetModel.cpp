@@ -1,7 +1,7 @@
 #include "EntityGraphicSetModel.h"
 #include "DataModel.h"
-#include "PersistentIDTools.h"
-#include "StringTools.h"
+#include "PersistentIDHelpers.h"
+#include "StringHelpers.h"
 #include "nlohmann/json.hpp"
 #include <algorithm>
 
@@ -12,7 +12,7 @@ namespace ResourceImporter
 EntityGraphicSetModel::EntityGraphicSetModel(DataModel& inDataModel)
 : dataModel{inDataModel}
 , entityIDPool{IDPool::ReservationStrategy::MarchForward,
-               PersistentIDTools::getIDCount<EntityGraphicSetID>()}
+               PersistentIDHelpers::getIDCount<EntityGraphicSetID>()}
 , errorString{}
 , entityAddedSig{}
 , entityRemovedSig{}
@@ -39,7 +39,7 @@ bool EntityGraphicSetModel::load(const nlohmann::json& json)
         }
 
         // Restore the next ID, so removed IDs aren't reused.
-        if (!PersistentIDTools::loadNextID<EntityGraphicSetID>(
+        if (!PersistentIDHelpers::loadNextID<EntityGraphicSetID>(
                 json, "entities", entityIDPool, errorString)) {
             resetModelState();
             return false;
@@ -81,14 +81,14 @@ void EntityGraphicSetModel::save(nlohmann::json& json)
         i++;
     }
 
-    PersistentIDTools::saveNextID(json, "entities", entityIDPool);
+    PersistentIDHelpers::saveNextID(json, "entities", entityIDPool);
 }
 
 EntityGraphicSetID EntityGraphicSetModel::addEntity()
 {
     EntityGraphicSetID numericID{};
-    if (!PersistentIDTools::reserveNewID(entityIDPool, "entity graphic set",
-                                         numericID, errorString)) {
+    if (!PersistentIDHelpers::reserveNewID(entityIDPool, "entity graphic set",
+                                           numericID, errorString)) {
         return NULL_ENTITY_GRAPHIC_SET_ID;
     }
 
@@ -263,9 +263,9 @@ bool EntityGraphicSetModel::parseEntityGraphicSet(
 {
     // Load the saved ID, so that world data that refers to it stays valid.
     EntityGraphicSetID numericID{};
-    if (!PersistentIDTools::reserveSavedID(graphicSetJson, entityMap,
-                                           entityIDPool, "Entity graphic set",
-                                           numericID, errorString)) {
+    if (!PersistentIDHelpers::reserveSavedID(graphicSetJson, entityMap,
+                                             entityIDPool, "Entity graphic set",
+                                             numericID, errorString)) {
         return false;
     }
 

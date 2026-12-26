@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DiscretePosition.h"
-#include "HashTools.h"
+#include "HashHelpers.h"
 
 namespace AM
 {

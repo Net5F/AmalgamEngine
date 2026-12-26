@@ -6,7 +6,7 @@ namespace AM
 /**
  * Common helper functions for std::variant use.
  */
-namespace VariantTools
+namespace VariantHelpers
 {
 
 template<typename... Ts>
@@ -17,6 +17,6 @@ struct Overload : Ts... {
 template<class... Ts>
 Overload(Ts...) -> Overload<Ts...>;
 
-} // namespace VariantTools
+} // namespace VariantHelpers
 
 } // End namespace AM

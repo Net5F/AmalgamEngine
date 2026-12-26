@@ -1,6 +1,6 @@
 #include "ChatHelpers.h"
 #include "ChatDefs.h"
-#include "StringTools.h"
+#include "StringHelpers.h"
 
 namespace AM
 {
@@ -15,7 +15,7 @@ ChatHelpers::ValidateResult ChatHelpers::validateChatText(std::string_view text)
         result.tooLong = true;
     }
 
-    if (!StringTools::isAscii(text)) {
+    if (!StringHelpers::isAscii(text)) {
         result.invalidCharacter = true;
     }
 
