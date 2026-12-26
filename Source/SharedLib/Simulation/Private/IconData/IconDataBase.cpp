@@ -5,18 +5,12 @@
 #include "nlohmann/json.hpp"
 #include <algorithm>
 
-namespace
-{
-/** A scratch buffer used while processing string IDs.
-    Must be file-local so it can be accessed by const functions. */
-std::string workStringID{};
-} // namespace
-
 namespace AM
 {
 IconDataBase::IconDataBase(const nlohmann::json& resourceDataJson)
 : icons{"icon"}
 , iconStringMap{}
+, workStringID{}
 {
     // Parse the json structure to construct our icons.
     parseJson(resourceDataJson);

@@ -23,10 +23,6 @@ constexpr std::array<T, N> constructAndFillArray(const T& x)
     }(std::make_index_sequence<N>());
 }
 
-/** A scratch buffer used while processing string IDs.
-    Must be file-local so it can be accessed by const functions. */
-std::string workStringID{};
-
 /**
  * Returns the number of resources in the given json array, and the highest
  * numeric ID among them (0 if there are none).
@@ -64,6 +60,7 @@ GraphicDataBase::GraphicDataBase(const nlohmann::json& resourceDataJson)
 , wallGraphicSetStringMap{}
 , objectGraphicSetStringMap{}
 , entityGraphicSetStringMap{}
+, workStringID{}
 {
     // Parse the json structure to construct our sprites and animations.
     parseJson(resourceDataJson);

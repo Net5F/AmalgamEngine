@@ -185,6 +185,10 @@ protected:
         objectGraphicSetStringMap;
     std::unordered_map<std::string, const EntityGraphicSet*>
         entityGraphicSetStringMap;
+
+private:
+    /** A scratch buffer used while processing string IDs. */
+    mutable std::string workStringID;
 };
 
 } // End namespace AM

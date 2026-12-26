@@ -72,6 +72,10 @@ protected:
 
     /** A map for easily looking up icons by their string ID. */
     std::unordered_map<std::string, const Icon*> iconStringMap;
+
+private:
+    /** A scratch buffer used while processing string IDs. */
+    mutable std::string workStringID;
 };
 
 } // End namespace AM
