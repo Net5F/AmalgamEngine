@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <string_view>
 
 /**
  * Use these macros instead of calling the functions directly.
@@ -155,6 +156,19 @@ private:
      */
     static void print(const char* prefix, const char* expression,
                       std::va_list arg);
+
+    /**
+     * Formats the given printf-style expression and appends it to the given
+     * message.
+     */
+    static void appendFormatted(std::string& message, const char* expression,
+                                std::va_list arg);
+
+    /**
+     * Writes the given message to the log file (if enabled) and the given
+     * console stream (if non-null).
+     */
+    static void write(std::string_view message, std::FILE* consoleStream);
 
     /**
      * Returns the stream that console info and warnings should be written to,

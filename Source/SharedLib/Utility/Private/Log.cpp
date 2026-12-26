@@ -1,4 +1,7 @@
 #include "Log.h"
+#include "PrintHelpers.h"
+#include "fmt/format.h"
+#include <array>
 #include <cstdio>
 #include <cstdarg>
 
@@ -33,38 +36,17 @@ void Log::warn(const char* expression, ...)
 
 void Log::error(const char* fileName, int line, const char* expression, ...)
 {
-    Uint32 currentTick{getCurrentTick()};
+    std::string message{
+        fmt::format("Error at file: {}, line: {}, during tick: {}\n", fileName,
+                    line, getCurrentTick())};
 
-    // Get the va_list into arg.
     std::va_list arg;
     va_start(arg, expression);
-
-    // If enabled, write to file.
-    if (logFilePtr != nullptr) {
-        // Copy the va_list since it's undefined to use it twice.
-        std::va_list argCopy;
-        va_copy(argCopy, arg);
-
-        std::fprintf(logFilePtr,
-                     "Error at file: %s, line: %d, during tick: %u\n", fileName,
-                     line, currentTick);
-        std::vfprintf(logFilePtr, expression, argCopy);
-        std::fprintf(logFilePtr, "\n");
-        std::fflush(logFilePtr);
-
-        va_end(argCopy);
-    }
-
-    // Write to the console.
-    std::FILE* consoleErrorStream{getConsoleErrorStream()};
-    std::fprintf(consoleErrorStream,
-                 "Error at file: %s, line: %d, during tick: %u\n", fileName,
-                 line, currentTick);
-    std::vfprintf(consoleErrorStream, expression, arg);
-    std::fprintf(consoleErrorStream, "\n");
-    std::fflush(consoleErrorStream);
-
+    appendFormatted(message, expression, arg);
     va_end(arg);
+    message += '\n';
+
+    write(message, getConsoleErrorStream());
 }
 
 void Log::enableFileLogging(const std::string& fileName)
@@ -72,11 +54,9 @@ void Log::enableFileLogging(const std::string& fileName)
     // Open the log file.
     logFilePtr = std::fopen(fileName.c_str(), "w");
     if (logFilePtr == nullptr) {
-        std::FILE* consoleErrorStream{getConsoleErrorStream()};
-        std::fprintf(consoleErrorStream,
-                     "Failed to open log file for writing: %s\n",
-                     fileName.c_str());
-        std::fflush(consoleErrorStream);
+        PrintHelpers::print(getConsoleErrorStream(),
+                            "Failed to open log file for writing: " + fileName
+                                + "\n");
     }
 }
 
@@ -96,28 +76,58 @@ Uint32 Log::getCurrentTick()
 
 void Log::print(const char* prefix, const char* expression, std::va_list arg)
 {
-    Uint32 currentTick{getCurrentTick()};
-
-    // If enabled, write to file.
-    if (logFilePtr != nullptr) {
-        // Copy the va_list since it's undefined to use it twice.
-        std::va_list argCopy;
-        va_copy(argCopy, arg);
-
-        std::fprintf(logFilePtr, "Tick %u: %s", currentTick, prefix);
-        std::vfprintf(logFilePtr, expression, argCopy);
-        std::fprintf(logFilePtr, "\n");
-        std::fflush(logFilePtr);
-
-        va_end(argCopy);
+    // If there's nowhere to write to, skip formatting the message.
+    std::FILE* consoleStream{getConsoleStream()};
+    if ((logFilePtr == nullptr) && (consoleStream == nullptr)) {
+        return;
     }
 
-    // If enabled, write to the console.
-    if (std::FILE* consoleStream{getConsoleStream()}) {
-        std::fprintf(consoleStream, "Tick %u: %s", currentTick, prefix);
-        std::vfprintf(consoleStream, expression, arg);
-        std::fprintf(consoleStream, "\n");
-        std::fflush(consoleStream);
+    std::string message{fmt::format("Tick {}: {}", getCurrentTick(), prefix)};
+    appendFormatted(message, expression, arg);
+    message += '\n';
+
+    write(message, consoleStream);
+}
+
+void Log::appendFormatted(std::string& message, const char* expression,
+                          std::va_list arg)
+{
+    // Copy the va_list in case we need to format twice, since it's undefined
+    // to use it twice.
+    std::va_list argCopy;
+    va_copy(argCopy, arg);
+
+    // Try to format into a stack buffer that's large enough for most messages.
+    std::array<char, 1024> buffer{};
+    int length{std::vsnprintf(buffer.data(), buffer.size(), expression, arg)};
+    if (length < 0) {
+        // Failed to format. The raw expression is better than nothing.
+        message += expression;
+    }
+    else if (static_cast<std::size_t>(length) < buffer.size()) {
+        message.append(buffer.data(), length);
+    }
+    else {
+        // The message didn't fit. Format it directly into the string.
+        // Note: vsnprintf's size includes the null terminator, which lands on
+        //       the string's own terminator.
+        std::size_t oldSize{message.size()};
+        message.resize(oldSize + length);
+        std::vsnprintf(message.data() + oldSize,
+                       static_cast<std::size_t>(length) + 1, expression,
+                       argCopy);
+    }
+
+    va_end(argCopy);
+}
+
+void Log::write(std::string_view message, std::FILE* consoleStream)
+{
+    if (logFilePtr != nullptr) {
+        PrintHelpers::print(logFilePtr, message);
+    }
+    if (consoleStream != nullptr) {
+        PrintHelpers::print(consoleStream, message);
     }
 }
 

@@ -4,7 +4,6 @@
 #include "CommandArgs.h"
 #include "CommandError.h"
 #include "nlohmann/json.hpp"
-#include <cstdio>
 #include <functional>
 #include <optional>
 #include <string>
@@ -177,16 +176,6 @@ private:
         const std::vector<std::pair<std::string, std::string>>& lines) const;
 
     nlohmann::ordered_json toJson(const OptionDef& optionDef) const;
-
-    /**
-     * Prints the given UTF-8 text to the given stream, and flushes it.
-     *
-     * We use fmt::print() because it properly prints non-ASCII text to the
-     * Windows console. It throws on failure, but a printing issue (e.g. a
-     * closed pipe) shouldn't interrupt a command or batch, so we handle that
-     * here.
-     */
-    void printText(std::FILE* stream, std::string_view text) const;
 
     /** Prints the given JSON to stdout. */
     void printJson(const nlohmann::ordered_json& json) const;

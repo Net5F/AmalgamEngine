@@ -2,13 +2,13 @@
 #include "OutputFormatter.h"
 #include "BatchLineTokenizer.h"
 #include "Log.h"
+#include "PrintHelpers.h"
 #include "fmt/format.h"
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <algorithm>
-#include <stdexcept>
-#include <system_error>
+#include <exception>
 
 namespace AM
 {
@@ -312,8 +312,8 @@ int CliTool::runHelp(const std::string* commandName)
         printJson({{"result", result}});
     }
     else {
-        printText(stdout, commandDef ? getCommandHelpText(*commandDef)
-                                     : getToolHelpText());
+        PrintHelpers::print(stdout, commandDef ? getCommandHelpText(*commandDef)
+                                               : getToolHelpText());
     }
 
     return 0;
@@ -407,7 +407,7 @@ int CliTool::runBatch(const std::vector<std::string>& commandArgs,
 
         // In text mode, print each result as we go.
         if (!jsonOutput) {
-            printText(stdout, fmt::format("> {}\n", lineText));
+            PrintHelpers::print(stdout, fmt::format("> {}\n", lineText));
             printResult(*(parsedLine.commandDef), result);
         }
         completed.push_back(
@@ -432,8 +432,9 @@ int CliTool::runBatch(const std::vector<std::string>& commandArgs,
         printJson({{"result", results}});
     }
     else {
-        printText(stdout, fmt::format("Batch completed: {} command(s).\n",
-                                      completed.size()));
+        PrintHelpers::print(
+            stdout,
+            fmt::format("Batch completed: {} command(s).\n", completed.size()));
     }
 
     return 0;
@@ -481,7 +482,7 @@ void CliTool::printResult(const CommandDef& commandDef,
         if (!(text.empty()) && (text.back() != '\n')) {
             text += '\n';
         }
-        printText(stdout, text);
+        PrintHelpers::print(stdout, text);
     }
 }
 
@@ -510,13 +511,15 @@ int CliTool::printFailure(const Failure& failure,
     }
     else {
         if (failure.line) {
-            printText(stderr, fmt::format("Error at line {} ({}): {}\n"
-                                          "Batch stopped at line {}.\n",
-                                          *(failure.line), failure.lineText,
-                                          failure.message, *(failure.line)));
+            PrintHelpers::print(stderr,
+                                fmt::format("Error at line {} ({}): {}\n"
+                                            "Batch stopped at line {}.\n",
+                                            *(failure.line), failure.lineText,
+                                            failure.message, *(failure.line)));
         }
         else {
-            printText(stderr, fmt::format("Error: {}\n", failure.message));
+            PrintHelpers::print(stderr,
+                                fmt::format("Error: {}\n", failure.message));
         }
     }
 
@@ -673,23 +676,9 @@ nlohmann::ordered_json CliTool::toJson(const OptionDef& optionDef) const
     return json;
 }
 
-void CliTool::printText(std::FILE* stream, std::string_view text) const
-{
-    try {
-        fmt::print(stream, "{}", text);
-    } catch (const std::system_error&) {
-        // Failed to write. There's nothing useful to do.
-    } catch (const std::runtime_error&) {
-        // The text isn't valid UTF-8, so it can't be converted for the Windows
-        // console. Write it as is.
-        std::fwrite(text.data(), 1, text.size(), stream);
-    }
-    std::fflush(stream);
-}
-
 void CliTool::printJson(const nlohmann::ordered_json& json) const
 {
-    printText(stdout, json.dump(2) + "\n");
+    PrintHelpers::print(stdout, json.dump(2) + "\n");
 }
 
 } // End namespace CliTool

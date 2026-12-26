@@ -9,6 +9,7 @@ target_sources(SharedLib
         Private/Paths.cpp
         Private/PeriodicCaller.cpp
         Private/PeriodicCallerGroup.cpp
+        Private/PrintHelpers.cpp
         Private/SDL.cpp
         Private/SDLHelpers.cpp
         Private/SDLRenderer.cpp
@@ -33,6 +34,7 @@ target_sources(SharedLib
         Public/Paths.h
         Public/PeriodicCaller.h
         Public/PeriodicCallerGroup.h
+        Public/PrintHelpers.h
         Public/SDLHelpers.h
         Public/Secret.h
         Public/SecretString.h
