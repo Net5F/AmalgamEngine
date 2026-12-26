@@ -9,26 +9,18 @@
 
 namespace
 {
-template<size_t, class T>
-constexpr T&& identity(T&& x)
-{
-    return std::forward<T>(x);
-}
-
-template<class T, size_t... Indices>
-constexpr auto array_repeat_impl(T&& x, std::index_sequence<Indices...>)
-{
-    return std::array{identity<Indices>(x)...};
-}
-
 /**
  * Used to fill our non-default-constructible GraphicRef arrays.
- * Ref: https://stackoverflow.com/a/63821008/4258629
  */
-template<size_t N, class T>
-constexpr auto constructAndFillArray(T&& x)
+template<std::size_t N, class T>
+constexpr std::array<T, N> constructAndFillArray(const T& x)
 {
-    return array_repeat_impl(std::forward<T>(x), std::make_index_sequence<N>());
+    // Note: This makes an index sequence of size N, then passes it into the
+    //       lambda. The lambda expands the index pack to fill the array's brace
+    //       initializer with N copies of x. The indices themselves are unused.
+    return [&]<std::size_t... Indices>(std::index_sequence<Indices...>) {
+        return std::array<T, N>{(static_cast<void>(Indices), x)...};
+    }(std::make_index_sequence<N>());
 }
 
 /** A scratch buffer used while processing string IDs.
