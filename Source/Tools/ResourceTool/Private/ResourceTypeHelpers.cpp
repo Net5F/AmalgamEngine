@@ -11,6 +11,27 @@ namespace ResourceTool
 using CliTool::CommandError;
 using CliTool::ErrorKind;
 
+const std::array<ResourceTypeHelpers::TypeInfo, 10>
+    ResourceTypeHelpers::TYPE_INFO{{
+        {ResourceType::SpriteSheet, "sprite-sheets", "sprite-sheet",
+         "sprite sheet"},
+        {ResourceType::Sprite, "sprites", "sprite", "sprite"},
+        {ResourceType::Animation, "animations", "animation", "animation"},
+        {ResourceType::BoundingBox, "bounding-boxes", "bounding-box",
+         "bounding box"},
+        {ResourceType::Terrain, "terrain", "terrain", "terrain graphic set"},
+        {ResourceType::Floor, "floors", "floor", "floor graphic set"},
+        {ResourceType::Wall, "walls", "wall", "wall graphic set"},
+        {ResourceType::Object, "objects", "object", "object graphic set"},
+        {ResourceType::Entity, "entities", "entity", "entity graphic set"},
+        {ResourceType::Icon, "icons", "icon", "icon"},
+    }};
+
+const std::array<std::string_view, Rotation::Direction::Count>
+    ResourceTypeHelpers::DIRECTION_NAMES{"South", "SouthWest", "West",
+                                         "NorthWest", "North", "NorthEast",
+                                         "East", "SouthEast"};
+
 ResourceType ResourceTypeHelpers::parseResourceType(std::string_view typeName)
 {
     for (const TypeInfo& typeInfo : TYPE_INFO) {

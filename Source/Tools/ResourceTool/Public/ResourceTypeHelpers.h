@@ -69,24 +69,12 @@ private:
         std::string_view displayName;
     };
 
-    static constexpr std::array<TypeInfo, 10> TYPE_INFO{{
-        {ResourceType::SpriteSheet, "sprite-sheets", "sprite-sheet",
-         "sprite sheet"},
-        {ResourceType::Sprite, "sprites", "sprite", "sprite"},
-        {ResourceType::Animation, "animations", "animation", "animation"},
-        {ResourceType::BoundingBox, "bounding-boxes", "bounding-box",
-         "bounding box"},
-        {ResourceType::Terrain, "terrain", "terrain", "terrain graphic set"},
-        {ResourceType::Floor, "floors", "floor", "floor graphic set"},
-        {ResourceType::Wall, "walls", "wall", "wall graphic set"},
-        {ResourceType::Object, "objects", "object", "object graphic set"},
-        {ResourceType::Entity, "entities", "entity", "entity graphic set"},
-        {ResourceType::Icon, "icons", "icon", "icon"},
-    }};
+    /** The names of each resource type. */
+    static const std::array<TypeInfo, 10> TYPE_INFO;
 
-    static constexpr std::array<std::string_view, Rotation::Direction::Count>
-        DIRECTION_NAMES{"South", "SouthWest", "West", "NorthWest",
-                        "North", "NorthEast", "East", "SouthEast"};
+    /** The full name of each direction. */
+    static const std::array<std::string_view, Rotation::Direction::Count>
+        DIRECTION_NAMES;
 
     static const TypeInfo& getTypeInfo(ResourceType type);
 
