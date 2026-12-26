@@ -150,6 +150,14 @@ private:
     void setGraphicSetSlot(GraphicSet::Type type, Uint16 graphicSetID,
                            std::size_t index, GraphicID newGraphicID);
 
+    /**
+     * Returns the graphic set in the given map with the given display name, or
+     * nullptr if there isn't one.
+     */
+    template<typename T>
+    const T* findGraphicSetByName(const std::map<Uint16, T>& graphicSetMap,
+                                  std::string_view displayName) const;
+
     // Save functions.
     void saveTerrain(nlohmann::json& json);
     void saveFloors(nlohmann::json& json);

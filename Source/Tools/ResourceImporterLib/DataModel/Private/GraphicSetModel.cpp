@@ -787,26 +787,6 @@ void GraphicSetModel::saveObjects(nlohmann::json& json)
     }
 }
 
-namespace
-{
-/**
- * Returns the graphic set in the given map with the given display name, or
- * nullptr if there isn't one.
- */
-template<typename T>
-const T* findGraphicSetByName(const std::map<Uint16, T>& graphicSetMap,
-                              std::string_view displayName)
-{
-    for (const auto& [graphicSetID, graphicSet] : graphicSetMap) {
-        if (graphicSet.displayName == displayName) {
-            return &graphicSet;
-        }
-    }
-
-    return nullptr;
-}
-} // namespace
-
 const EditorTerrainGraphicSet*
     GraphicSetModel::getTerrain(std::string_view displayName) const
 {
@@ -853,6 +833,20 @@ const std::map<Uint16, EditorObjectGraphicSet>&
     GraphicSetModel::getObjectMap() const
 {
     return objectMap;
+}
+
+template<typename T>
+const T* GraphicSetModel::findGraphicSetByName(
+    const std::map<Uint16, T>& graphicSetMap,
+    std::string_view displayName) const
+{
+    for (const auto& [graphicSetID, graphicSet] : graphicSetMap) {
+        if (graphicSet.displayName == displayName) {
+            return &graphicSet;
+        }
+    }
+
+    return nullptr;
 }
 
 } // End namespace ResourceImporter

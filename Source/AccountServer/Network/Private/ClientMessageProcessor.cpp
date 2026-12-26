@@ -30,17 +30,6 @@ namespace AM
 namespace AccountServer
 {
 
-/**
- * Returns the current Unix timestamp, in seconds.
- */
-static Sint64 getCurrentUnixTime()
-{
-    return static_cast<Sint64>(
-        std::chrono::duration_cast<std::chrono::seconds>(
-            std::chrono::system_clock::now().time_since_epoch())
-            .count());
-}
-
 ClientMessageProcessor::ClientMessageProcessor(
     asio::io_context& inNetworkIoContext, asio::thread_pool& inDatabasePool,
     Database& inDatabase, SendCallback inSendCallback,
@@ -597,6 +586,14 @@ ServiceTicketResponse ClientMessageProcessor::issueServiceTicket(
     response.expiresAt = expiresAt;
     response.result = ServiceTicketResponse::Success;
     return response;
+}
+
+Sint64 ClientMessageProcessor::getCurrentUnixTime() const
+{
+    return static_cast<Sint64>(
+        std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::system_clock::now().time_since_epoch())
+            .count());
 }
 
 template<typename Response, typename Moderate>

@@ -16,16 +16,6 @@
 
 namespace AM
 {
-namespace
-{
-/** Returns the given number of seconds as a timer duration. */
-asio::steady_timer::duration toTimerDuration(double seconds)
-{
-    return std::chrono::duration_cast<asio::steady_timer::duration>(
-        std::chrono::duration<double>(seconds));
-}
-} // namespace
-
 AccountServiceEndpoint::AccountServiceEndpoint(asio::io_context& inIoContext,
                                                asio::ssl::context& inSSLContext,
                                                const std::string& inServerIP,
@@ -608,6 +598,13 @@ void AccountServiceEndpoint::handleNotice(
     if (handler) {
         handler(notice);
     }
+}
+
+asio::steady_timer::duration
+    AccountServiceEndpoint::toTimerDuration(double seconds) const
+{
+    return std::chrono::duration_cast<asio::steady_timer::duration>(
+        std::chrono::duration<double>(seconds));
 }
 
 } // namespace AM

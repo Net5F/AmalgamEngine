@@ -154,6 +154,11 @@ private:
                            const SessionToken& accountSessionToken);
 
     /**
+     * Returns the current Unix timestamp, in seconds.
+     */
+    Sint64 getCurrentUnixTime() const;
+
+    /**
      * On a database worker, validates the requester's session. If it's valid,
      * calls moderate. Either way, sends the response to the given connection.
      *

@@ -3,6 +3,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <atomic>
 #include <cstdarg>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -134,6 +135,15 @@ private:
     /** Used to safely test if currentTickPtr is ready to use. */
     static std::atomic<bool> tickPtrIsRegistered;
 
+    /** The file to write logs to, or nullptr if file logging isn't enabled. */
+    static std::FILE* logFilePtr;
+
+    /** Where console output should go. See setConsoleOutput().
+        Note: We store the setting instead of a FILE*, since stdout/stderr
+              aren't constants and this may be used during static
+              initialization. */
+    static ConsoleOutput consoleOutput;
+
     /**
      * Returns the registered tick, or 0 if none has been registered.
      */
@@ -145,6 +155,17 @@ private:
      */
     static void print(const char* prefix, const char* expression,
                       std::va_list arg);
+
+    /**
+     * Returns the stream that console info and warnings should be written to,
+     * or nullptr if they shouldn't be written to the console.
+     */
+    static std::FILE* getConsoleStream();
+
+    /**
+     * Returns the stream that console errors should be written to.
+     */
+    static std::FILE* getConsoleErrorStream();
 };
 
 } /* End namespace AM */

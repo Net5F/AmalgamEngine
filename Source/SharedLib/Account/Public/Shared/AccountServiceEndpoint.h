@@ -301,6 +301,9 @@ private:
     void handleNotice(std::span<const Uint8> messageBuffer,
                       const std::function<void(const Notice&)>& handler);
 
+    /** Returns the given number of seconds as a timer duration. */
+    asio::steady_timer::duration toTimerDuration(double seconds) const;
+
     asio::io_context& ioContext;
     asio::ssl::context& sslContext;
 
