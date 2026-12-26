@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace detail
+namespace
 {
 template<size_t, class T>
 constexpr T&& identity(T&& x)
@@ -21,10 +21,6 @@ constexpr auto array_repeat_impl(T&& x, std::index_sequence<Indices...>)
     return std::array{identity<Indices>(x)...};
 }
 
-} // namespace detail
-
-namespace
-{
 /**
  * Used to fill our non-default-constructible GraphicRef arrays.
  * Ref: https://stackoverflow.com/a/63821008/4258629
@@ -32,8 +28,7 @@ namespace
 template<size_t N, class T>
 constexpr auto constructAndFillArray(T&& x)
 {
-    return detail::array_repeat_impl(std::forward<T>(x),
-                                     std::make_index_sequence<N>());
+    return array_repeat_impl(std::forward<T>(x), std::make_index_sequence<N>());
 }
 
 /** A scratch buffer used while processing string IDs.
