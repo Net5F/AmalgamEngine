@@ -71,7 +71,7 @@ void TileMap::save(const std::string& fileName)
     if (saveSuccessful) {
         // Print the time taken.
         double timeTaken{timer.getTime()};
-        LOG_INFO("Saved %u chunks in %.6fs.", chunkExtent.size(), timeTaken);
+        LOG_INFO("Saved %zu chunks in %.6fs.", chunkExtent.size(), timeTaken);
     }
     else {
         LOG_FATAL("Failed to serialize and save the map.");

@@ -52,7 +52,7 @@ std::size_t ByteTools::compress(const Uint8* sourceBuffer,
 {
     // Check that destBuffer is large enough for efficient compression.
     AM_ASSERT((destLength >= compressBound(sourceLength)),
-              "Please increase destLength to at least %uB.",
+              "Please increase destLength to at least %zuB.",
               compressBound(sourceLength));
 
     // Compress the data.

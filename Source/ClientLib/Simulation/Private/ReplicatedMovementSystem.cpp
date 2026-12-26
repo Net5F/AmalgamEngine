@@ -75,7 +75,7 @@ void ReplicatedMovementSystem::updateReplicatedEntities()
     if (lastProcessedTick < desiredTick) {
         LOG_WARN("Ran out of replicated movement data. lastProcessed: %u, "
                  "desired: %u, "
-                 "lastReceived: %u, queueSize: %u",
+                 "lastReceived: %u, queueSize: %zu",
                  lastProcessedTick, desiredTick, lastReceivedTick,
                  movementUpdateQueue.size());
     }

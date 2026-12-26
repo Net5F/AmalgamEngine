@@ -82,21 +82,21 @@ public:
      * Prints the given info to the console (see setConsoleOutput()) and a
      * file (if enableFileLogging() was called), then flushes the buffer.
      */
-    static void info(const char* expression, ...);
+    static void info(const char* expression, ...) SDL_PRINTF_VARARG_FUNC(1);
 
     /**
      * Prints "Warning: " followed by the given info to the console (see
      * setConsoleOutput()) and a file (if enableFileLogging() was called), then
      * flushes the buffer.
      */
-    static void warn(const char* expression, ...);
+    static void warn(const char* expression, ...) SDL_PRINTF_VARARG_FUNC(1);
 
     /**
      * Prints the given info to the console (see setConsoleOutput()) and a
      * file (if enableFileLogging() was called), then flushes the buffer.
      */
     static void error(const char* fileName, int line, const char* expression,
-                      ...);
+                      ...) SDL_PRINTF_VARARG_FUNC(3);
 
     /**
      * Opens a file with the given file name and enables file logging.

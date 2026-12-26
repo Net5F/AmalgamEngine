@@ -16,7 +16,7 @@ namespace SQLite
 void assertion_failed(char const* apFile, int apLine, char const* apFunc,
                       char const* apExpr, char const* apMsg)
 {
-    LOG_ERROR("%s: %s: error: assertion failed(%s) in %s() with message \"%s\"",
+    LOG_ERROR("%s: %d: error: assertion failed(%s) in %s() with message \"%s\"",
               apFile, apLine, apExpr, apFunc, apMsg);
 }
 } // namespace SQLite

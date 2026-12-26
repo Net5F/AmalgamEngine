@@ -547,7 +547,7 @@ void GraphicDataBase::parseEntityGraphicSet(
     GraphicRef nullSprite{sprites.getNull()};
     for (std::size_t i{0}; i < graphicIDTypesJson.size(); ++i) {
         if (graphicIDValuesJson.at(i).size() != Rotation::Direction::Count) {
-            LOG_FATAL("Invalid count for entity graphic set: %s, index: %u.",
+            LOG_FATAL("Invalid count for entity graphic set: %s, index: %zu.",
                       graphicSet.displayName.c_str(), i);
         }
 

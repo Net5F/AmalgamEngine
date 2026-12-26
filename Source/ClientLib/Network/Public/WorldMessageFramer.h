@@ -53,7 +53,7 @@ BinaryBufferSharedPtr
     std::size_t totalMessageSize{CLIENT_HEADER_SIZE + MESSAGE_HEADER_SIZE
                                  + payloadSize};
     if (totalMessageSize > CLIENT_MAX_MESSAGE_SIZE) {
-        LOG_WARN("Tried to send a too-large message. Size: %u, max: %u",
+        LOG_WARN("Tried to send a too-large message. Size: %zu, max: %zu",
                  totalMessageSize, CLIENT_MAX_MESSAGE_SIZE);
         return {};
     }
