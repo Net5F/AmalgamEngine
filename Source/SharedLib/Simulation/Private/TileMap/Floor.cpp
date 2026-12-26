@@ -8,7 +8,7 @@ namespace AM
 {
 static constexpr float WIDTH{SharedConfig::TILE_WORLD_WIDTH};
 
-/** World-space bounding boxes for each terrain height. */
+/** The bounding box of a floor, relative to its tile's origin. */
 static constexpr BoundingBox FLOOR_BOX{{0, 0, 0}, {WIDTH, WIDTH, 0}};
 
 BoundingBox Floor::calcWorldBounds(const TilePosition& tilePosition)
