@@ -17,22 +17,22 @@ public:
     // Byte Reading/Writing
     //-------------------------------------------------------------------------
     /**
-     * Returns the 16 byte value at the given buffer address.
+     * Returns the 16 bit value at the given buffer address.
      */
     static Uint16 read16(const Uint8* buffer);
 
     /**
-     * Returns the 32 byte value at the given buffer address.
+     * Returns the 32 bit value at the given buffer address.
      */
     static Uint32 read32(const Uint8* buffer);
 
     /**
-     * Writes the given 16 byte value to the given buffer address.
+     * Writes the given 16 bit value to the given buffer address.
      */
     static void write16(Uint16 value, Uint8* buffer);
 
     /**
-     * Writes the given 32 byte value to the given buffer address.
+     * Writes the given 32 bit value to the given buffer address.
      */
     static void write32(Uint32 value, Uint8* buffer);
 
