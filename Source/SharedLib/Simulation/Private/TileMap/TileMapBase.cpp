@@ -1137,6 +1137,14 @@ void TileMapBase::loadChunkInternal(const T& chunkSnapshot,
             TileOffset tileOffset{};
             switch (paletteEntry.layerType) {
                 case TileLayer::Type::Terrain: {
+                    // Note: We need to check this since we aren't using
+                    //       addTerrain().
+                    if (!Terrain::isValid(paletteEntry.graphicValue)) {
+                        LOG_FATAL("Invalid terrain value in loaded tile "
+                                  "layer: {}",
+                                  paletteEntry.graphicValue);
+                    }
+
                     graphicSet = &(graphicData.getTerrainGraphicSet(
                         paletteEntry.graphicSetID));
                     rebuildCollision = true;
