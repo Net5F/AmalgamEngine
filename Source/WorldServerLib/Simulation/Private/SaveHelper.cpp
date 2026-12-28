@@ -8,6 +8,7 @@
 #include "AccountSaveQueue.h"
 #include "PersistedComponentDefs.h"
 #include "ClientSimData.h"
+#include "NotPersisted.h"
 #include "SaveTimestamp.h"
 #include "Serialize.h"
 #include "ByteHelpers.h"
@@ -39,8 +40,8 @@ void SaveHelper::saveNonPlayerEntities()
 
     // Queue all of our entity save queries.
     Uint32 currentTick{simulation.getCurrentTick()};
-    auto view{
-        world.registry.view<entt::entity>(entt::exclude_t<ClientSimData>{})};
+    auto view{world.registry.view<entt::entity>(
+        entt::exclude_t<ClientSimData, NotPersisted>{})};
     for (entt::entity entity : view) {
         // Update the entity's SaveTimestamp.
         SaveTimestamp& saveTimestamp{

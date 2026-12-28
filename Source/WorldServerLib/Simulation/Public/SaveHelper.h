@@ -39,7 +39,8 @@ public:
     SaveHelper(World& inWorld, Simulation& inSimulation);
 
     /**
-     * Saves all non-player entities to the in-memory database.
+     * Saves all non-player entities to the in-memory database, except for
+     * those with NotPersisted.
      */
     void saveNonPlayerEntities();
 

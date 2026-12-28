@@ -84,6 +84,7 @@ target_sources(WorldServerLib
         Public/Components/Dialogue.h
         Public/Components/InRangeInitComponentList.h
         Public/Components/ItemHandler.h
+        Public/Components/NotPersisted.h
         Public/Components/SaveTimestamp.h
         Public/Components/StableID.h
         Public/Components/StoredValues.h
