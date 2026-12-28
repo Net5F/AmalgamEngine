@@ -60,6 +60,17 @@ private:
     void clearExtentLayers(
         const TileExtentClearLayers& clearExtentLayersRequest);
 
+    /**
+     * Returns true if the given graphic value is valid for the given layer
+     * type.
+     *
+     * Clients can send us any value, and the tile map assumes that it's given
+     * valid ones (it uses them as array indices, and aborts if a wall type is
+     * invalid).
+     */
+    bool isGraphicValueValid(TileLayer::Type layerType,
+                             Uint8 graphicValue) const;
+
     /** Used to access the entity registry, locator, and the tile map. */
     World& world;
     /** Used to send tile update requests and receive tile updates. */

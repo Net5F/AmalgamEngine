@@ -7,6 +7,10 @@
 #include "ClientSimData.h"
 #include "ChunkPosition.h"
 #include "TilePosition.h"
+#include "TileLayer.h"
+#include "Terrain.h"
+#include "Wall.h"
+#include "GraphicSets.h"
 #include "AMAssert.h"
 #include "tracy/Tracy.hpp"
 #include <variant>
@@ -138,11 +142,17 @@ void TileUpdateSystem::setExtension(ISimulationExtension* inExtension)
 
 void TileUpdateSystem::addTileLayer(const TileAddLayer& addLayerRequest)
 {
+    // If the graphic value isn't valid for the layer type, skip this request.
+    if (!isGraphicValueValid(addLayerRequest.layerType,
+                             addLayerRequest.graphicValue)) {
+        return;
+    }
     // If the project says the tile isn't editable, skip this request.
-    if (!(extension->isTileExtentEditable(
-            addLayerRequest.clientHandle,
-            {addLayerRequest.tilePosition.x, addLayerRequest.tilePosition.y,
-             addLayerRequest.tilePosition.z, 1, 1, 1}))) {
+    else if (!(extension->isTileExtentEditable(
+                 addLayerRequest.clientHandle,
+                 {addLayerRequest.tilePosition.x,
+                  addLayerRequest.tilePosition.y,
+                  addLayerRequest.tilePosition.z, 1, 1, 1}))) {
         return;
     }
 
@@ -172,11 +182,17 @@ void TileUpdateSystem::addTileLayer(const TileAddLayer& addLayerRequest)
 
 void TileUpdateSystem::remTileLayer(const TileRemoveLayer& remLayerRequest)
 {
+    // If the graphic value isn't valid for the layer type, skip this request.
+    if (!isGraphicValueValid(remLayerRequest.layerType,
+                             remLayerRequest.graphicValue)) {
+        return;
+    }
     // If the project says the tile isn't editable, skip this request.
-    if (!(extension->isTileExtentEditable(
-            remLayerRequest.clientHandle,
-            {remLayerRequest.tilePosition.x, remLayerRequest.tilePosition.y,
-             remLayerRequest.tilePosition.z, 1, 1, 1}))) {
+    else if (!(extension->isTileExtentEditable(
+                 remLayerRequest.clientHandle,
+                 {remLayerRequest.tilePosition.x,
+                  remLayerRequest.tilePosition.y,
+                  remLayerRequest.tilePosition.z, 1, 1, 1}))) {
         return;
     }
 
@@ -230,6 +246,32 @@ void TileUpdateSystem::clearExtentLayers(
 
     world.tileMap.clearExtentLayers(clearExtentLayersRequest.tileExtent,
                                     clearExtentLayersRequest.layerTypesToClear);
+}
+
+bool TileUpdateSystem::isGraphicValueValid(TileLayer::Type layerType,
+                                           Uint8 graphicValue) const
+{
+    switch (layerType) {
+        case TileLayer::Type::Terrain: {
+            return Terrain::isValid(graphicValue);
+        }
+        case TileLayer::Type::Floor: {
+            return graphicValue < FloorGraphicSet::VARIATION_COUNT;
+        }
+        case TileLayer::Type::Wall: {
+            // Note: The gap fill types can't be requested. The tile map adds
+            //       and removes them automatically.
+            return (graphicValue == Wall::Type::North)
+                   || (graphicValue == Wall::Type::West);
+        }
+        case TileLayer::Type::Object: {
+            return graphicValue < ObjectGraphicSet::VARIATION_COUNT;
+        }
+        default: {
+            // Invalid layer type.
+            return false;
+        }
+    }
 }
 
 } // End namespace WorldServer

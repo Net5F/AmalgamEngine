@@ -49,6 +49,15 @@ struct Terrain {
     static constexpr Uint8 MAX_COMBINED_HEIGHT{4};
 
     /**
+     * Returns true if the given value's heights are valid and fit within a
+     * tile.
+     *
+     * Use this to check values from outside sources (e.g. client requests)
+     * before passing them to the other functions, which assert validity.
+     */
+    static bool isValid(Value value);
+
+    /**
      * Returns the height field from the given terrain value.
      */
     static Height getHeight(Value value);

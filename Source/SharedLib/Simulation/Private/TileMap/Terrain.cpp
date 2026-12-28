@@ -22,6 +22,16 @@ static constexpr std::array<BoundingBox, Terrain::Height::Count> TERRAIN_BOXES{
 static constexpr std::array<float, Terrain::Height::Count> HEIGHT_VALUES{
     0, ONE_THIRD_HEIGHT, TWO_THIRD_HEIGHT, HEIGHT};
 
+bool Terrain::isValid(Value value)
+{
+    // Note: We don't use getInfo() because it asserts that the heights are
+    //       valid.
+    int height{value >> 4};
+    int startHeight{value & START_HEIGHT_MASK};
+    return (height < Height::Count) && (startHeight < Height::Count)
+           && ((height + startHeight) < MAX_COMBINED_HEIGHT);
+}
+
 Terrain::Height Terrain::getHeight(Value value)
 {
     Height height{static_cast<Height>(value >> 4)};
@@ -46,6 +56,9 @@ Terrain::Height Terrain::getTotalHeight(Value value)
 
 Terrain::InfoReturn Terrain::getInfo(Value value)
 {
+    // Note: We assert here to catch issues, but we don't want to take on the
+    //       cost of adding runtime checks since this is in a hot path (through
+    //       calcWorldBounds). Paths that create terrain need to check validity.
     Height height{static_cast<Height>(value >> 4)};
     Height startHeight{static_cast<Height>(value & START_HEIGHT_MASK)};
     AM_ASSERT(height < Height::Count, "Invalid terrain height.");

@@ -41,10 +41,9 @@ void TileMapBase::addTerrain(const TilePosition& tilePosition,
                              const TerrainGraphicSet& graphicSet,
                              Terrain::Value terrainValue)
 {
-    // If the terrain height + start height is too tall to fit in the tile,
-    // return without adding.
-    auto [terrainHeight, terrainStartHeight]{Terrain::getInfo(terrainValue)};
-    if ((terrainHeight + terrainStartHeight) >= Terrain::MAX_COMBINED_HEIGHT) {
+    // If the terrain value is invalid or too tall to fit in the tile, return
+    // without adding.
+    if (!Terrain::isValid(terrainValue)) {
         return;
     }
 
