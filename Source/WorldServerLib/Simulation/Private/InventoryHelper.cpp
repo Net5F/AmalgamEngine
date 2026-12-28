@@ -66,7 +66,8 @@ InventoryHelper::AddResult InventoryHelper::addItem(entt::entity entityToAddTo,
                                                     bool sendFailureMessage)
 {
     if (const Item* item{itemData.getItem(itemID)}) {
-        return addItem(entityToAddTo, item->numericID, count);
+        return addItem(entityToAddTo, item->numericID, count,
+                       sendFailureMessage);
     }
 
     // Failure. Return an error code (and send a message, if appropriate).
@@ -164,7 +165,7 @@ InventoryHelper::RemoveResult
         result = RemoveResult::InsufficientItemCount;
         message = "Failed to remove item: Insufficient amount.";
     }
-    else if (inventory) {
+    else if (item) {
         result = RemoveResult::InventoryNotFound;
         message = "Failed to remove item: Entity has no Inventory component.";
     }
