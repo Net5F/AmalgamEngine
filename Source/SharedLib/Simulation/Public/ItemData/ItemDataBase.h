@@ -21,11 +21,10 @@ namespace AM
  * them in the world, you must copy one of these templates into something like
  * an entity's Inventory.
  *
- * Also adds the "Null" item. The null item can't be overwritten or edited, but
- * it can be accessed through getItem() to get a default item to use.
- *
  * Note: Once created, items can't be deleted. You can, however, repurpose an
  *       ID by updating that item's definition.
+ * Note: There is no "null item". Getting NULL_ITEM_ID returns nullptr, the same
+ *       as any other ID that doesn't exist.
  */
 class ItemDataBase
 {
@@ -55,16 +54,14 @@ public:
     /**
      * @return If no item with the given ID exists, returns nullptr. Else,
      *         returns the requested item.
-     * Note: The null item doesn't technically exist, but we return a useful
-     *       default for it.
+     * Note: This returns nullptr for the null item.
      */
     const Item* getItem(std::string_view stringID) const;
 
     /**
      * @return If no item with the given ID exists, returns nullptr. Else,
      *         returns the requested item.
-     * Note: The null item doesn't technically exist, but we return a useful
-     *       default for it.
+     * Note: This returns nullptr for the null item.
      */
     const Item* getItem(ItemID numericID) const;
 
