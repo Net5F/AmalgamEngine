@@ -19,6 +19,7 @@ struct SimulationContext;
 class World;
 class Network;
 class ItemData;
+class IconData;
 class ISimulationExtension;
 struct EntityItemHandlerLua;
 struct EntityItemHandlerScript;
@@ -90,6 +91,12 @@ private:
     void handleDataRequest(const ItemDataRequest& itemDataRequest);
 
     /**
+     * Returns true if the given icon can be used by an item. NULL_ICON_ID is
+     * valid, since items aren't required to have an icon.
+     */
+    bool isIconIDValid(IconID iconID) const;
+
+    /**
      * Runs the given init script on the given item.
      *
      * @return true if the script ran successfully, else false.
@@ -119,6 +126,8 @@ private:
     Network& network;
     /** Used for getting item data and subscribing to updates. */
     ItemData& itemData;
+    /** Used to check if requested icons exist. */
+    const IconData& iconData;
     /** Used to run entity item handler scripts. */
     EntityItemHandlerLua& entityItemHandlerLua;
     /** If non-nullptr, contains the project's simulation extension functions.

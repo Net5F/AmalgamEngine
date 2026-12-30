@@ -3,6 +3,7 @@
 #include "Simulation.h"
 #include "Network.h"
 #include "ItemData.h"
+#include "IconData.h"
 #include "Database.h"
 #include "EntityItemHandlerLua.h"
 #include "ISimulationExtension.h"
@@ -27,6 +28,7 @@ ItemSystem::ItemSystem(const SimulationContext& inSimContext)
 : world{inSimContext.simulation.getWorld()}
 , network{inSimContext.network}
 , itemData{inSimContext.itemData}
+, iconData{inSimContext.iconData}
 , entityItemHandlerLua{inSimContext.simulation.getEntityItemHandlerLua()}
 , extension{nullptr}
 , updatedItems{}
@@ -210,6 +212,10 @@ void ItemSystem::handleInitRequest(const ItemInitRequest& itemInitRequest)
     else if (itemData.findItem(itemInitRequest.stringID)) {
         errorType = ItemError::StringIDInUse;
     }
+    // Check that the icon exists.
+    else if (!isIconIDValid(itemInitRequest.iconID)) {
+        errorType = ItemError::IconIDNotFound;
+    }
     // Check that the project says the request is valid.
     else if (!(extension->isItemInitRequestValid(itemInitRequest))) {
         errorType = ItemError::PermissionFailure;
@@ -265,6 +271,10 @@ void ItemSystem::handleChangeRequest(const ItemChangeRequest& itemChangeRequest)
     else if (const Item* item{itemData.findItem(itemChangeRequest.stringID)};
              item && (item->numericID != itemChangeRequest.itemID)) {
         errorType = ItemError::StringIDInUse;
+    }
+    // Check that the icon exists.
+    else if (!isIconIDValid(itemChangeRequest.iconID)) {
+        errorType = ItemError::IconIDNotFound;
     }
     // Check that the project says the request is valid.
     else if (!(extension->isItemChangeRequestValid(itemChangeRequest))) {
@@ -347,6 +357,11 @@ void ItemSystem::handleDataRequest(const ItemDataRequest& itemDataRequest)
             itemDataRequest.clientHandle,
             ItemError{"", stringID, numericID, ItemError::StringIDNotFound});
     }
+}
+
+bool ItemSystem::isIconIDValid(IconID iconID) const
+{
+    return (iconID == NULL_ICON_ID) || (iconData.findIcon(iconID) != nullptr);
 }
 
 bool ItemSystem::runItemInitScript(ConnectionHandle clientHandle,

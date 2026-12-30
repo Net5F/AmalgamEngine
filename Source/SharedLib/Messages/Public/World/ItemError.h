@@ -29,6 +29,9 @@ struct ItemError {
         /** Init or change request failed because given string ID is already
             in use. */
         StringIDInUse,
+        /** Init or change request failed because the given icon ID was not
+            found. */
+        IconIDNotFound,
         /** The requester lacks permissions to make the requested change. */
         PermissionFailure,
         /** The given init script failed to execute. */
