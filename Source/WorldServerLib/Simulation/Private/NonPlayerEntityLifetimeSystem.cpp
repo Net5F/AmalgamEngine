@@ -61,14 +61,20 @@ void NonPlayerEntityLifetimeSystem::setExtension(
 void NonPlayerEntityLifetimeSystem::handleInitRequest(
     const EntityInitRequest& entityInitRequest)
 {
-    // If the graphic set doesn't exist, tell the user.
-    // Note: We need to check this before destroying the entity below, so that
+    // If the graphic set or rotation aren't valid, tell the user.
+    // Note: We need to check these before destroying the entity below, so that
     //       a bad re-init request doesn't delete it.
     if (!(graphicData.findEntityGraphicSet(
             entityInitRequest.graphicState.graphicSetID))) {
         network.clientEndpoint.send(
             entityInitRequest.clientHandle,
             SystemMessage{"Failed to create entity: Invalid graphic set"});
+        return;
+    }
+    else if (!(entityInitRequest.rotation.isValid())) {
+        network.clientEndpoint.send(
+            entityInitRequest.clientHandle,
+            SystemMessage{"Failed to create entity: Invalid rotation"});
         return;
     }
     // If the project says the request isn't valid, do nothing.

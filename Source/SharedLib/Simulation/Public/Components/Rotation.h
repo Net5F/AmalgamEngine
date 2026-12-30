@@ -35,6 +35,15 @@ struct Rotation {
 
     /** The current direction that the entity is facing. */
     Direction direction{Direction::South};
+
+    /**
+     * Returns true if direction is one of the 8 directions that an entity can
+     * face.
+     *
+     * Use this to check values that come from an untrusted source (e.g. client
+     * requests), since direction is used to index into graphic arrays.
+     */
+    bool isValid() const { return direction < Direction::Count; }
 };
 
 template<typename S>
