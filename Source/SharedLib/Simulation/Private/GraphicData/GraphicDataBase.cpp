@@ -185,6 +185,86 @@ const EntityGraphicSet&
     return entityGraphicSets.get(numericID);
 }
 
+const Sprite* GraphicDataBase::findSprite(std::string_view stringID) const
+{
+    return findByStringID(spriteStringMap, stringID);
+}
+
+const Sprite* GraphicDataBase::findSprite(SpriteID numericID) const
+{
+    return sprites.find(numericID);
+}
+
+const Animation* GraphicDataBase::findAnimation(std::string_view stringID) const
+{
+    return findByStringID(animationStringMap, stringID);
+}
+
+const Animation* GraphicDataBase::findAnimation(AnimationID numericID) const
+{
+    return animations.find(numericID);
+}
+
+const TerrainGraphicSet*
+    GraphicDataBase::findTerrainGraphicSet(std::string_view stringID) const
+{
+    return findByStringID(terrainGraphicSetStringMap, stringID);
+}
+
+const FloorGraphicSet*
+    GraphicDataBase::findFloorGraphicSet(std::string_view stringID) const
+{
+    return findByStringID(floorGraphicSetStringMap, stringID);
+}
+
+const WallGraphicSet*
+    GraphicDataBase::findWallGraphicSet(std::string_view stringID) const
+{
+    return findByStringID(wallGraphicSetStringMap, stringID);
+}
+
+const ObjectGraphicSet*
+    GraphicDataBase::findObjectGraphicSet(std::string_view stringID) const
+{
+    return findByStringID(objectGraphicSetStringMap, stringID);
+}
+
+const EntityGraphicSet*
+    GraphicDataBase::findEntityGraphicSet(std::string_view stringID) const
+{
+    return findByStringID(entityGraphicSetStringMap, stringID);
+}
+
+const TerrainGraphicSet*
+    GraphicDataBase::findTerrainGraphicSet(TerrainGraphicSetID numericID) const
+{
+    return terrainGraphicSets.find(numericID);
+}
+
+const FloorGraphicSet*
+    GraphicDataBase::findFloorGraphicSet(FloorGraphicSetID numericID) const
+{
+    return floorGraphicSets.find(numericID);
+}
+
+const WallGraphicSet*
+    GraphicDataBase::findWallGraphicSet(WallGraphicSetID numericID) const
+{
+    return wallGraphicSets.find(numericID);
+}
+
+const ObjectGraphicSet*
+    GraphicDataBase::findObjectGraphicSet(ObjectGraphicSetID numericID) const
+{
+    return objectGraphicSets.find(numericID);
+}
+
+const EntityGraphicSet*
+    GraphicDataBase::findEntityGraphicSet(EntityGraphicSetID numericID) const
+{
+    return entityGraphicSets.find(numericID);
+}
+
 std::span<const Sprite> GraphicDataBase::getAllSprites() const
 {
     return sprites.getAll();
@@ -589,6 +669,25 @@ std::pair<std::size_t, IDType> GraphicDataBase::getCountAndMaxID(
         count++;
     }
     return {count, maxID};
+}
+
+template<typename T>
+const T* GraphicDataBase::findByStringID(
+    const std::unordered_map<std::string, const T*>& stringMap,
+    std::string_view stringID) const
+{
+    // Derive string ID in case the user accidentally passed a display name.
+    StringHelpers::deriveStringID(stringID, workStringID);
+
+    // Attempt to find the string ID.
+    // Note: The string maps include the null entries, which we don't want to
+    //       return.
+    auto it{stringMap.find(workStringID)};
+    if ((it == stringMap.end()) || (it->second->numericID == 0)) {
+        return nullptr;
+    }
+
+    return it->second;
 }
 
 } // End namespace AM

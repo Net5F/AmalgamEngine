@@ -36,6 +36,28 @@ const Icon& IconDataBase::getIcon(IconID numericID) const
     return icons.get(numericID);
 }
 
+const Icon* IconDataBase::findIcon(std::string_view stringID) const
+{
+    // Derive string ID in case the user accidentally passed a display name.
+    StringHelpers::deriveStringID(stringID, workStringID);
+
+    // Attempt to find the given string ID.
+    // Note: The string map includes the null icon, which we don't want to
+    //       return.
+    auto it{iconStringMap.find(workStringID)};
+    if ((it == iconStringMap.end())
+        || (it->second->numericID == NULL_ICON_ID)) {
+        return nullptr;
+    }
+
+    return it->second;
+}
+
+const Icon* IconDataBase::findIcon(IconID numericID) const
+{
+    return icons.find(numericID);
+}
+
 std::span<const Icon> IconDataBase::getAllIcons() const
 {
     return icons.getAll();

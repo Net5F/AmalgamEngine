@@ -26,6 +26,11 @@ namespace AM
  *
  * The data in this class is immutable. To modify it, edit ResourceData.json
  * using ResourceImporter.
+ *
+ * Use the get functions when an ID comes from our own code or data, since a
+ * missing ID means that something is wrong. Use the find functions when an ID
+ * comes from an outside source (e.g. a client request or a script), and handle
+ * the case where it doesn't exist.
  */
 class GraphicDataBase
 {
@@ -99,6 +104,49 @@ public:
         getObjectGraphicSet(ObjectGraphicSetID numericID) const;
     const EntityGraphicSet&
         getEntityGraphicSet(EntityGraphicSetID numericID) const;
+
+    /**
+     * Returns the sprite with the given ID, or nullptr if it doesn't exist.
+     * Note: This returns nullptr for the null sprite.
+     */
+    const Sprite* findSprite(std::string_view stringID) const;
+    const Sprite* findSprite(SpriteID numericID) const;
+
+    /**
+     * Returns the animation with the given ID, or nullptr if it doesn't exist.
+     * Note: This returns nullptr for the null animation.
+     */
+    const Animation* findAnimation(std::string_view stringID) const;
+    const Animation* findAnimation(AnimationID numericID) const;
+
+    /**
+     * Returns the graphic set with the given string ID, or nullptr if it
+     * doesn't exist.
+     * Note: This returns nullptr for the null set.
+     */
+    const TerrainGraphicSet*
+        findTerrainGraphicSet(std::string_view stringID) const;
+    const FloorGraphicSet* findFloorGraphicSet(std::string_view stringID) const;
+    const WallGraphicSet* findWallGraphicSet(std::string_view stringID) const;
+    const ObjectGraphicSet*
+        findObjectGraphicSet(std::string_view stringID) const;
+    const EntityGraphicSet*
+        findEntityGraphicSet(std::string_view stringID) const;
+
+    /**
+     * Returns the graphic set with the given numeric ID, or nullptr if it
+     * doesn't exist.
+     * Note: This returns nullptr for the null set.
+     */
+    const TerrainGraphicSet*
+        findTerrainGraphicSet(TerrainGraphicSetID numericID) const;
+    const FloorGraphicSet*
+        findFloorGraphicSet(FloorGraphicSetID numericID) const;
+    const WallGraphicSet* findWallGraphicSet(WallGraphicSetID numericID) const;
+    const ObjectGraphicSet*
+        findObjectGraphicSet(ObjectGraphicSetID numericID) const;
+    const EntityGraphicSet*
+        findEntityGraphicSet(EntityGraphicSetID numericID) const;
 
     /**
      * Returns all of the sprites, not including the null sprite.
@@ -203,6 +251,15 @@ private:
     template<typename IDType>
     std::pair<std::size_t, IDType>
         getCountAndMaxID(const nlohmann::json& resourcesJson) const;
+
+    /**
+     * Returns the resource with the given string ID, or nullptr if it doesn't
+     * exist or is the null resource.
+     */
+    template<typename T>
+    const T* findByStringID(
+        const std::unordered_map<std::string, const T*>& stringMap,
+        std::string_view stringID) const;
 
     /** A scratch buffer used while processing string IDs. */
     mutable std::string workStringID;

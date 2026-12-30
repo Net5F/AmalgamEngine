@@ -20,9 +20,10 @@ namespace AM
  * An ID -> index table ("sparse") maps each ID to its entry's index. Unused
  * and out-of-range IDs map to index 0, so they resolve to the null entry.
  *
- * Looking up a stale ID (e.g. one that refers to a removed resource) logs an
+ * Getting a stale ID (e.g. one that refers to a removed resource) logs an
  * error. Each stale ID is only logged once, since the same lookup may happen
- * every frame. The null ID never logs an error.
+ * every frame. The null ID never logs an error. If an ID isn't expected to
+ * always be valid (e.g. it came from a client), use find() instead.
  *
  * Lookups are two array indexes, and iterating getAll() only visits real
  * entries, without any filler for unused IDs.
@@ -129,6 +130,21 @@ public:
      * Logs an error if the ID is stale (see class comment).
      */
     const T& get(IDType id) const { return entries[getIndex(id)]; }
+
+    /**
+     * Returns the entry with the given ID, or nullptr if the ID is null,
+     * unused, or out of range.
+     *
+     * Never logs an error.
+     */
+    const T* find(IDType id) const
+    {
+        if ((id >= indices.size()) || (indices[id] == 0)) {
+            return nullptr;
+        }
+
+        return &(entries[indices[id]]);
+    }
 
     /**
      * Returns the null entry.

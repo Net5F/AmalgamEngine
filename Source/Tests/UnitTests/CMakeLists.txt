@@ -34,6 +34,7 @@ add_executable(UnitTests
     Private/TestNavSearch.cpp
     Private/TestNetworkBenchmark.cpp
     Private/TestPathfinder.cpp
+    Private/TestResourceData.cpp
     Private/TestSecret.cpp
 )
 

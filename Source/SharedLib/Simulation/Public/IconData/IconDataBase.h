@@ -21,6 +21,11 @@ namespace AM
  *
  * The data in this class is immutable. To modify it, edit ResourceData.json
  * using ResourceImporter.
+ *
+ * Use the get functions when an ID comes from our own code or data, since a
+ * missing ID means that something is wrong. Use the find functions when an ID
+ * comes from an outside source (e.g. a client request or a script), and handle
+ * the case where it doesn't exist.
  */
 class IconDataBase
 {
@@ -43,6 +48,13 @@ public:
      * Errors if the given ID doesn't exist.
      */
     const Icon& getIcon(IconID numericID) const;
+
+    /**
+     * Returns the icon with the given ID, or nullptr if it doesn't exist.
+     * Note: This returns nullptr for the null icon.
+     */
+    const Icon* findIcon(std::string_view stringID) const;
+    const Icon* findIcon(IconID numericID) const;
 
     /**
      * Returns all of the icons, not including the null icon.
