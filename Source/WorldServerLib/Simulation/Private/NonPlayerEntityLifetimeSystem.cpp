@@ -138,9 +138,12 @@ void NonPlayerEntityLifetimeSystem::createEntity(
         return;
     }
 
-    // Try to add the graphic components.
+    // Try to add the graphic components. If it fails, destroy the entity.
+    // Note: Entities without graphics aren't sent to clients, so if we left it
+    //       alive, users wouldn't be able to see or delete it.
     if (!(world.addGraphicsComponents(newEntity,
                                       entityInitRequest.graphicState))) {
+        world.registry.destroy(newEntity);
         network.clientEndpoint.send(
             entityInitRequest.clientHandle,
             SystemMessage{"Failed to create entity: Invalid position"});

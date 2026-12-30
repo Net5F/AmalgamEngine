@@ -42,8 +42,9 @@ void ComponentChangeSystem::processChangeRequests()
     // Process any waiting update requests.
     EntityNameChangeRequest nameChangeRequest{};
     while (entityNameChangeRequestQueue.pop(nameChangeRequest)) {
-        // If the entity isn't valid, skip it.
-        if (!(registry.valid(nameChangeRequest.entity))) {
+        // If the entity isn't valid or doesn't have a name, skip it.
+        if (!(registry.valid(nameChangeRequest.entity))
+            || !(registry.all_of<Name>(nameChangeRequest.entity))) {
             continue;
         }
         // If the project says the request isn't valid, skip it.
@@ -58,8 +59,10 @@ void ComponentChangeSystem::processChangeRequests()
 
     GraphicStateChangeRequest graphicStateChangeRequest{};
     while (graphicStateChangeRequestQueue.pop(graphicStateChangeRequest)) {
-        // If the entity isn't valid, skip it.
-        if (!(registry.valid(graphicStateChangeRequest.entity))) {
+        // If the entity isn't valid or doesn't have graphics, skip it.
+        if (!(registry.valid(graphicStateChangeRequest.entity))
+            || !(registry.all_of<GraphicState>(
+                graphicStateChangeRequest.entity))) {
             continue;
         }
         // If the graphic set doesn't exist, skip it.
