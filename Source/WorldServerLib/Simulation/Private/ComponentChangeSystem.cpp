@@ -62,6 +62,11 @@ void ComponentChangeSystem::processChangeRequests()
         if (!(registry.valid(graphicStateChangeRequest.entity))) {
             continue;
         }
+        // If the graphic set doesn't exist, skip it.
+        else if (!(graphicData.findEntityGraphicSet(
+                     graphicStateChangeRequest.graphicState.graphicSetID))) {
+            continue;
+        }
         // If the project says the request isn't valid, skip it.
         else if (!(extension->isGraphicStateChangeRequestValid(
                      graphicStateChangeRequest))) {

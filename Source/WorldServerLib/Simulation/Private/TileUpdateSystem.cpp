@@ -3,6 +3,7 @@
 #include "Simulation.h"
 #include "World.h"
 #include "Network.h"
+#include "GraphicData.h"
 #include "ISimulationExtension.h"
 #include "ClientSimData.h"
 #include "ChunkPosition.h"
@@ -66,6 +67,7 @@ struct UpdateSender {
 TileUpdateSystem::TileUpdateSystem(const SimulationContext& inSimContext)
 : world{inSimContext.simulation.getWorld()}
 , network{inSimContext.network}
+, graphicData{inSimContext.graphicData}
 , extension{nullptr}
 , addLayerRequestQueue{inSimContext.networkEventDispatcher}
 , removeLayerRequestQueue{inSimContext.networkEventDispatcher}
@@ -144,6 +146,11 @@ void TileUpdateSystem::addTileLayer(const TileAddLayer& addLayerRequest)
     // If the graphic value isn't valid for the layer type, skip this request.
     if (!isGraphicValueValid(addLayerRequest.layerType,
                              addLayerRequest.graphicValue)) {
+        return;
+    }
+    // If the graphic set doesn't exist, skip this request.
+    else if (!isGraphicSetValid(addLayerRequest.layerType,
+                                addLayerRequest.graphicSetID)) {
         return;
     }
     // If the project says the tile isn't editable, skip this request.
@@ -258,6 +265,29 @@ bool TileUpdateSystem::isGraphicValueValid(TileLayer::Type layerType,
     }
 
     return TileLayer::isGraphicValueValid(layerType, graphicValue);
+}
+
+bool TileUpdateSystem::isGraphicSetValid(TileLayer::Type layerType,
+                                         Uint16 graphicSetID) const
+{
+    switch (layerType) {
+        case TileLayer::Type::Terrain: {
+            return graphicData.findTerrainGraphicSet(graphicSetID) != nullptr;
+        }
+        case TileLayer::Type::Floor: {
+            return graphicData.findFloorGraphicSet(graphicSetID) != nullptr;
+        }
+        case TileLayer::Type::Wall: {
+            return graphicData.findWallGraphicSet(graphicSetID) != nullptr;
+        }
+        case TileLayer::Type::Object: {
+            return graphicData.findObjectGraphicSet(graphicSetID) != nullptr;
+        }
+        default: {
+            // Invalid layer type.
+            return false;
+        }
+    }
 }
 
 } // End namespace WorldServer

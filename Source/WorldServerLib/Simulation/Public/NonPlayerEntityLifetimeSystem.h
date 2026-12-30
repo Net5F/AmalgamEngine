@@ -12,6 +12,7 @@ namespace WorldServer
 struct SimulationContext;
 class World;
 class Network;
+class GraphicData;
 class ISimulationExtension;
 
 /**
@@ -54,6 +55,8 @@ private:
     World& world;
     /** Used to send error messages if entity creation fails. */
     Network& network;
+    /** Used to check if requested graphic sets exist. */
+    const GraphicData& graphicData;
     /** Contains the project's simulation extension functions.
         Used for checking if entity creation requests are valid. */
     ISimulationExtension* extension;

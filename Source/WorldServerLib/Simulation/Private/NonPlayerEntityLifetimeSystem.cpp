@@ -3,6 +3,7 @@
 #include "Simulation.h"
 #include "Database.h"
 #include "Network.h"
+#include "GraphicData.h"
 #include "Name.h"
 #include "Position.h"
 #include "EntityInitScript.h"
@@ -21,6 +22,7 @@ NonPlayerEntityLifetimeSystem::NonPlayerEntityLifetimeSystem(
     const SimulationContext& inSimContext)
 : world{inSimContext.simulation.getWorld()}
 , network{inSimContext.network}
+, graphicData{inSimContext.graphicData}
 , extension{nullptr}
 , entityReInitQueue{}
 , entityInitRequestQueue{inSimContext.networkEventDispatcher}
@@ -59,8 +61,18 @@ void NonPlayerEntityLifetimeSystem::setExtension(
 void NonPlayerEntityLifetimeSystem::handleInitRequest(
     const EntityInitRequest& entityInitRequest)
 {
+    // If the graphic set doesn't exist, tell the user.
+    // Note: We need to check this before destroying the entity below, so that
+    //       a bad re-init request doesn't delete it.
+    if (!(graphicData.findEntityGraphicSet(
+            entityInitRequest.graphicState.graphicSetID))) {
+        network.clientEndpoint.send(
+            entityInitRequest.clientHandle,
+            SystemMessage{"Failed to create entity: Invalid graphic set"});
+        return;
+    }
     // If the project says the request isn't valid, do nothing.
-    if (!(extension->isEntityInitRequestValid(entityInitRequest))) {
+    else if (!(extension->isEntityInitRequestValid(entityInitRequest))) {
         return;
     }
 

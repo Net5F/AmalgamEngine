@@ -13,6 +13,7 @@ namespace WorldServer
 struct SimulationContext;
 class World;
 class Network;
+class GraphicData;
 class ISimulationExtension;
 
 /**
@@ -71,10 +72,19 @@ private:
     bool isGraphicValueValid(TileLayer::Type layerType,
                              Uint8 graphicValue) const;
 
+    /**
+     * Returns true if a graphic set with the given ID exists for the given
+     * layer type.
+     */
+    bool isGraphicSetValid(TileLayer::Type layerType,
+                           Uint16 graphicSetID) const;
+
     /** Used to access the entity registry, locator, and the tile map. */
     World& world;
     /** Used to send tile update requests and receive tile updates. */
     Network& network;
+    /** Used to check if requested graphic sets exist. */
+    const GraphicData& graphicData;
 
     /** If non-nullptr, contains the project's simulation extension functions.
         Used for checking if tile updates are valid. */
