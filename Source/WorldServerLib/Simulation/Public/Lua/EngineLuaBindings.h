@@ -70,6 +70,17 @@ private:
     //-------------------------------------------------------------------------
     // Entity init
     //-------------------------------------------------------------------------
+    /**
+     * Sets the entity's name, replacing the one that it was created with.
+     */
+    void setName(std::string_view name);
+
+    /**
+     * Sets the entity's graphic set, replacing the one that it was created
+     * with. Also updates the entity's collision to match.
+     */
+    void setGraphicSet(std::string_view graphicSetID);
+
     void setCollisionLayers(CollisionLayerBitSet collisionLayers);
 
     void setCollisionMask(CollisionLayerBitSet collisionMask);

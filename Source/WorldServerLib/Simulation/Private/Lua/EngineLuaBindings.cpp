@@ -6,6 +6,11 @@
 #include "DialogueChoiceConditionLua.h"
 #include "GraphicData.h"
 #include "ItemData.h"
+#include "Name.h"
+#include "Position.h"
+#include "GraphicState.h"
+#include "BoundingBox.h"
+#include "Transforms.h"
 #include "CollisionBitSets.h"
 #include "World.h"
 #include "Network.h"
@@ -73,6 +78,10 @@ EngineLuaBindings::EngineLuaBindings(
 
 void EngineLuaBindings::addEntityInitBindings()
 {
+    entityInitLua.luaState.set_function("setName", &EngineLuaBindings::setName,
+                                        this);
+    entityInitLua.luaState.set_function(
+        "setGraphicSet", &EngineLuaBindings::setGraphicSet, this);
     entityInitLua.luaState.set_function(
         "setCollisionLayers", &EngineLuaBindings::setCollisionLayers, this);
     entityInitLua.luaState.set_function(
@@ -260,6 +269,55 @@ void EngineLuaBindings::addDialogueChoiceBindings()
     dialogueChoiceLua->set_function("choice", &EngineLuaBindings::choice, this);
     dialogueChoiceLua->set_function("choiceIf", &EngineLuaBindings::choiceIf,
                                     this);
+}
+
+void EngineLuaBindings::setName(std::string_view name)
+{
+    if (name.empty() || (name.size() > Name::MAX_LENGTH)) {
+        // Note: We don't include the name, since it may be too long to send.
+        throw std::runtime_error{
+            "Failed to set name: Name must be between 1 and "
+            + std::to_string(Name::MAX_LENGTH) + " characters."};
+    }
+
+    world.registry.emplace_or_replace<Name>(entityInitLua.selfEntity,
+                                            std::string{name});
+}
+
+void EngineLuaBindings::setGraphicSet(std::string_view graphicSetID)
+{
+    entt::entity selfEntity{entityInitLua.selfEntity};
+    if (!(world.registry.all_of<GraphicState>(selfEntity))) {
+        throw std::runtime_error{"Failed to set graphic set: Entity does not "
+                                 "have graphics components."};
+    }
+
+    // Try to find the requested graphic set.
+    const EntityGraphicSet* graphicSet{
+        graphicData.findEntityGraphicSet(graphicSetID)};
+    if (!graphicSet) {
+        workString.clear();
+        workString.append("Failed to set graphic set: \"");
+        workString.append(graphicSetID);
+        workString.append("\" not found.");
+        throw std::runtime_error{workString};
+    }
+
+    // If the new collision would be outside of the tile map, fail.
+    const Position& position{world.registry.get<Position>(selfEntity)};
+    BoundingBox worldBounds{Transforms::modelToWorldEntity(
+        graphicSet->getCollisionModelBounds(), position)};
+    if (!(world.tileMap.getTileExtent().contains(worldBounds))) {
+        workString.clear();
+        workString.append("Failed to set graphic set \"");
+        workString.append(graphicSetID);
+        workString.append("\": Entity's collision would be outside of the "
+                          "tile map.");
+        throw std::runtime_error{workString};
+    }
+
+    // Note: ComponentChangeSystem will update the entity's collision to match.
+    world.registry.replace<GraphicState>(selfEntity, graphicSet->numericID);
 }
 
 void EngineLuaBindings::setCollisionLayers(CollisionLayerBitSet collisionLayers)
