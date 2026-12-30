@@ -36,6 +36,7 @@ add_executable(UnitTests
     Private/TestPathfinder.cpp
     Private/TestResourceData.cpp
     Private/TestSecret.cpp
+    Private/TestSystemMessage.cpp
 )
 
 # Include our source dir.

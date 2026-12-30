@@ -796,8 +796,7 @@ Uint32 EngineLuaBindings::getCurrentTime()
 void EngineLuaBindings::sendSystemMessage(std::string_view message,
                                           ConnectionHandle clientHandle)
 {
-    network.clientEndpoint.send(clientHandle,
-                                SystemMessage{std::string{message}});
+    network.clientEndpoint.send(clientHandle, SystemMessage{message});
 }
 
 } // namespace WorldServer

@@ -2,6 +2,7 @@
 
 #include "EngineMessageType.h"
 #include <string>
+#include <string_view>
 
 namespace AM
 {
@@ -17,12 +18,45 @@ struct SystemMessage {
     static constexpr EngineMessageType MESSAGE_TYPE{
         EngineMessageType::SystemMessage};
 
-    /** Used as a "we should never hit this" cap on the length of the error
-        string. */
+    /** The maximum length of messageString, in bytes. Longer messages will be
+        truncated. */
     static constexpr std::size_t MAX_LENGTH{500};
 
-    /** The message string to display to the user. */
+    /** The message string to display to the user.
+        Note: Set this through the constructor, so that it gets truncated. */
     std::string messageString{};
+
+    SystemMessage() = default;
+
+    /**
+     * Note: Messages may contain text that we don't control the length of (e.g.
+     *       script errors), so we truncate here instead of relying on every
+     *       sender to check it.
+     */
+    explicit SystemMessage(std::string_view message)
+    : messageString{truncate(message)}
+    {
+    }
+
+private:
+    /**
+     * Returns the given message, truncated to fit within MAX_LENGTH.
+     */
+    static std::string_view truncate(std::string_view message)
+    {
+        if (message.size() <= MAX_LENGTH) {
+            return message;
+        }
+
+        // If the cut would split a multi-byte UTF-8 character, move it back to
+        // the start of that character.
+        std::size_t length{MAX_LENGTH};
+        while ((length > 0) && ((message[length] & 0xC0) == 0x80)) {
+            length--;
+        }
+
+        return message.substr(0, length);
+    }
 };
 
 template<typename S>
