@@ -26,6 +26,7 @@ add_executable(UnitTests
 #    Private/TestBoundingBox.cpp
     Private/TestComponentMigration.cpp
 #    Private/TestEntityLocator.cpp
+    Private/TestEnttObserver.cpp
     Private/TestMain.cpp
     Private/NavTestMap.h
     Private/TestNavGrid.cpp
