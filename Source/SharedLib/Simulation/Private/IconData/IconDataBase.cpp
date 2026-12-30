@@ -42,11 +42,8 @@ const Icon* IconDataBase::findIcon(std::string_view stringID) const
     StringHelpers::deriveStringID(stringID, workStringID);
 
     // Attempt to find the given string ID.
-    // Note: The string map includes the null icon, which we don't want to
-    //       return.
     auto it{iconStringMap.find(workStringID)};
-    if ((it == iconStringMap.end())
-        || (it->second->numericID == NULL_ICON_ID)) {
+    if (it == iconStringMap.end()) {
         return nullptr;
     }
 
@@ -92,8 +89,9 @@ void IconDataBase::parseJson(const nlohmann::json& json)
                   e.what());
     }
 
-    // Add everything (including the null icon) to the string ID map.
-    iconStringMap.emplace(icons.getNull().stringID, &(icons.getNull()));
+    // Add everything to the string ID map.
+    // Note: We leave out the null icon, so that "null" is treated the same as
+    //       any other unknown ID.
     for (const Icon& icon : icons.getAll()) {
         iconStringMap.emplace(icon.stringID, &icon);
     }

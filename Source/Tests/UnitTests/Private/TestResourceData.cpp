@@ -139,12 +139,3 @@ TEST_CASE("TestIconDataFind")
     testFind<IconID>([&](const auto& id) { return iconData.findIcon(id); },
                      "Test Icon", "test_icon", 9);
 }
-
-TEST_CASE("TestGetNullByStringID")
-{
-    // Saved maps refer to null graphic sets by string ID, so getting them must
-    // work (it would abort in debug if it were treated as an error).
-    GraphicDataBase graphicData{RESOURCE_DATA};
-    CHECK(graphicData.getTerrainGraphicSet("null").numericID
-          == NULL_TERRAIN_GRAPHIC_SET_ID);
-}

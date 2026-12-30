@@ -411,9 +411,10 @@ void GraphicDataBase::parseJson(const nlohmann::json& json)
             e.what());
     }
 
-    // Add everything (including the null entries) to the string ID maps.
+    // Add everything to the string ID maps.
+    // Note: We leave out the null entries, so that "null" is treated the same
+    //       as any other unknown ID.
     auto addToStringMap{[](auto& stringMap, const auto& store) {
-        stringMap.emplace(store.getNull().stringID, &(store.getNull()));
         for (const auto& entry : store.getAll()) {
             stringMap.emplace(entry.stringID, &entry);
         }
@@ -680,10 +681,8 @@ const T* GraphicDataBase::findByStringID(
     StringHelpers::deriveStringID(stringID, workStringID);
 
     // Attempt to find the string ID.
-    // Note: The string maps include the null entries, which we don't want to
-    //       return.
     auto it{stringMap.find(workStringID)};
-    if ((it == stringMap.end()) || (it->second->numericID == 0)) {
+    if (it == stringMap.end()) {
         return nullptr;
     }
 
