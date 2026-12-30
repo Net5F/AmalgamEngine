@@ -104,7 +104,7 @@ const Item* Inventory::getItem(Uint8 slotIndex,
 {
     // If the slot is invalid or empty, return nullptr.
     if (ItemID itemID{getItemID(slotIndex)}) {
-        return itemData.getItem(itemID);
+        return itemData.findItem(itemID);
     }
     else {
         return nullptr;
@@ -126,8 +126,8 @@ const ItemCombination* Inventory::combineItems(Uint8 sourceSlotIndex,
     // nothing.
     ItemID sourceItemID{slots[sourceSlotIndex].ID};
     ItemID targetItemID{slots[targetSlotIndex].ID};
-    const Item* sourceItem{itemData.getItem(sourceItemID)};
-    const Item* targetItem{itemData.getItem(targetItemID)};
+    const Item* sourceItem{itemData.findItem(sourceItemID)};
+    const Item* targetItem{itemData.findItem(targetItemID)};
     if (!sourceItem || !targetItem) {
         return nullptr;
     }
@@ -158,7 +158,7 @@ const ItemCombination* Inventory::combineItems(Uint8 sourceSlotIndex,
 
         // Add the new item.
         const Item* resultItem{
-            itemData.getItem(matchingCombination->resultItemID)};
+            itemData.findItem(matchingCombination->resultItemID)};
         addItem(resultItem->numericID, 1, resultItem->maxStackSize);
     }
 

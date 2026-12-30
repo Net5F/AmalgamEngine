@@ -382,8 +382,8 @@ void EngineLuaBindings::addCombination(std::string_view otherItemID,
                                        std::string_view description)
 {
     // Try to add the given combination.
-    const Item* otherItem{itemData.getItem(otherItemID)};
-    const Item* resultItem{itemData.getItem(resultItemID)};
+    const Item* otherItem{itemData.findItem(otherItemID)};
+    const Item* resultItem{itemData.findItem(resultItemID)};
     if (otherItem && resultItem) {
         Item* item{itemInitLua.selfItem};
         item->itemCombinations.emplace_back(otherItem->numericID,
@@ -505,7 +505,7 @@ std::size_t EngineLuaBindings::getItemCount(entt::entity entityToCount,
     }
 
     // Try to return the count for the given item.
-    const Item* item{itemData.getItem(itemID)};
+    const Item* item{itemData.findItem(itemID)};
     auto* inventory{world.registry.try_get<Inventory>(entityToCount)};
     if (item && inventory) {
         return inventory->getItemCount(item->numericID);

@@ -55,7 +55,7 @@ void ScriptDataSystem::sendItemInitScript(
     const ItemInitScriptRequest& initScriptRequest)
 {
     // If the given item is valid, send its init script.
-    if (const Item* item{itemData.getItem(initScriptRequest.itemID)}) {
+    if (const Item* item{itemData.findItem(initScriptRequest.itemID)}) {
         network.clientEndpoint.send(
             initScriptRequest.clientHandle,
             ItemInitScriptResponse{

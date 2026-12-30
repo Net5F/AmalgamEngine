@@ -143,7 +143,7 @@ void SaveSystem::saveItems()
     // Queue all of our item save queries.
     // Note: We keep any items that fail to save, so they're retried next time.
     std::erase_if(updatedItems, [&](ItemID itemID) {
-        const Item* updatedItem{itemData.getItem(itemID)};
+        const Item* updatedItem{itemData.findItem(itemID)};
 
         workBuffer.clear();
         workBuffer.resize(Serialize::measureSize(*updatedItem));

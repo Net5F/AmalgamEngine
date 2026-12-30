@@ -26,7 +26,7 @@ InventoryHelper::AddResult InventoryHelper::addItem(entt::entity entityToAddTo,
                                                     bool sendFailureMessage)
 {
     // Try to add the item.
-    auto* item{itemData.getItem(itemID)};
+    auto* item{itemData.findItem(itemID)};
     auto& inventory{world.registry.get_or_emplace<Inventory>(entityToAddTo)};
     auto* client{world.registry.try_get<ClientSimData>(entityToAddTo)};
     if (item && inventory.addItem(itemID, count, item->maxStackSize)) {
@@ -65,7 +65,7 @@ InventoryHelper::AddResult InventoryHelper::addItem(entt::entity entityToAddTo,
                                                     Uint8 count,
                                                     bool sendFailureMessage)
 {
-    if (const Item* item{itemData.getItem(itemID)}) {
+    if (const Item* item{itemData.findItem(itemID)}) {
         return addItem(entityToAddTo, item->numericID, count,
                        sendFailureMessage);
     }
@@ -124,7 +124,7 @@ InventoryHelper::RemoveResult
 {
     // If the entity's inventory has enough copies of the item to satisfy the
     // requested count, remove them.
-    const Item* item{itemData.getItem(itemID)};
+    const Item* item{itemData.findItem(itemID)};
     auto* inventory{world.registry.try_get<Inventory>(entityToRemoveFrom)};
     auto* client{world.registry.try_get<ClientSimData>(entityToRemoveFrom)};
     if (item && inventory
@@ -184,7 +184,7 @@ InventoryHelper::RemoveResult
 bool InventoryHelper::hasItem(entt::entity entity,
                               std::string_view itemID) const
 {
-    const Item* item{itemData.getItem(itemID)};
+    const Item* item{itemData.findItem(itemID)};
     auto* inventory{world.registry.try_get<Inventory>(entity)};
     if (item && inventory && (inventory->getItemCount(item->numericID) >= 1)) {
         return true;
@@ -195,7 +195,7 @@ bool InventoryHelper::hasItem(entt::entity entity,
 std::size_t InventoryHelper::getItemCount(entt::entity entity,
                                           std::string_view itemID) const
 {
-    const Item* item{itemData.getItem(itemID)};
+    const Item* item{itemData.findItem(itemID)};
     auto* inventory{world.registry.try_get<Inventory>(entity)};
     if (item && inventory) {
         return inventory->getItemCount(item->numericID);

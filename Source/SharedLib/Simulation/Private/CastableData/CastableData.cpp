@@ -24,7 +24,7 @@ CastableData::CastableData(const GraphicDataBase& graphicData)
     //       getters to return nullptr if there isn't a real castable to return.
 }
 
-const Castable* CastableData::getCastable(CastableID castableID) const
+const Castable* CastableData::findCastable(CastableID castableID) const
 {
     // Attempt to find the Castable.
     if (auto* type{std::get_if<ItemInteractionType>(&castableID)}) {

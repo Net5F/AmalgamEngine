@@ -53,7 +53,7 @@ CastFailureType
     }
 
     // Check that the requested interaction has an associated Castable.
-    const Castable* castable{castableData.getCastable(params.interactionType)};
+    const Castable* castable{castableData.findCastable(params.interactionType)};
     if (!castable) {
         return CastFailureType::InvalidCastable;
     }
@@ -82,7 +82,7 @@ CastFailureType
     CastHelper::castEntityInteraction(const CastEntityInteractionParams& params)
 {
     // Check that the requested interaction has an associated Castable.
-    const Castable* castable{castableData.getCastable(params.interactionType)};
+    const Castable* castable{castableData.findCastable(params.interactionType)};
     if (!castable) {
         return CastFailureType::InvalidCastable;
     }
@@ -123,7 +123,7 @@ CastFailureType
 CastFailureType CastHelper::castSpell(const CastSpellParams& params)
 {
     // Check that the requested interaction has an associated Castable.
-    const Castable* castable{castableData.getCastable(params.interactionType)};
+    const Castable* castable{castableData.findCastable(params.interactionType)};
     if (!castable) {
         return CastFailureType::InvalidCastable;
     }

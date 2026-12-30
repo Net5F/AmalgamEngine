@@ -56,7 +56,7 @@ void InventorySystem::initInventory(const InventoryInit& inventoryInit)
                 // If this slot is non-empty and we don't have the latest
                 // definition for the item in it, add it to the vector.
                 if (itemSlot.ID
-                    && (!(itemData.getItem(itemSlot.ID))
+                    && (!(itemData.findItem(itemSlot.ID))
                         || (itemData.getItemVersion(itemSlot.ID)
                             < itemSlot.version))) {
                     itemsToRequest.push_back(itemSlot.ID);
@@ -87,7 +87,7 @@ void InventorySystem::processOperation(const InventoryAddItem& inventoryAddItem)
                 // Successfully added. If we don't have the latest definition
                 // for the item, request it.
                 ItemVersion itemVersion{inventoryAddItem.version};
-                if (!(itemData.getItem(itemID))
+                if (!(itemData.findItem(itemID))
                     || (itemData.getItemVersion(itemID) < itemVersion)) {
                     network.worldEndpoint.send(ItemDataRequest{itemID});
                 }

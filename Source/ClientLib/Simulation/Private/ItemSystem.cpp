@@ -73,7 +73,7 @@ void ItemSystem::processItemUpdates()
         // If we don't have the latest definition for the new item, request
         // it.
         ItemID resultItemID{combineItems.resultItemID};
-        if (!(itemData.getItem(resultItemID))
+        if (!(itemData.findItem(resultItemID))
             || (itemData.getItemVersion(resultItemID)
                 < combineItems.resultItemVersion)) {
             network.worldEndpoint.send(ItemDataRequest{resultItemID});

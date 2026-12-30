@@ -78,7 +78,7 @@ void CastSystem::processCastRequests()
     while (CastRequest * castRequest{castRequestQueue.peek()}) {
         // If the castable doesn't exist, drop this request.
         const Castable* castable{
-            castableData.getCastable(castRequest->castableID)};
+            castableData.findCastable(castRequest->castableID)};
         if (!castable) {
             castRequestQueue.pop();
             continue;

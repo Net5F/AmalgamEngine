@@ -94,7 +94,7 @@ void ItemSystem::processItemUpdates()
                 auto it{std::find(updatedItems.begin(), updatedItems.end(),
                                   itemSlot.ID)};
                 if (it != updatedItems.end()) {
-                    const Item& item{*(itemData.getItem(itemSlot.ID))};
+                    const Item& item{*(itemData.findItem(itemSlot.ID))};
                     network.clientEndpoint.send(
                         client.clientHandle,
                         ItemUpdate{item.displayName, item.stringID,
@@ -149,7 +149,7 @@ void ItemSystem::combineItems(Uint8 sourceSlotIndex, Uint8 targetSlotIndex,
             inventory.combineItems(sourceSlotIndex, targetSlotIndex, itemData)};
         if (combination) {
             ItemID resultItemID{combination->resultItemID};
-            const Item* item{itemData.getItem(resultItemID)};
+            const Item* item{itemData.findItem(resultItemID)};
             ItemVersion resultItemVersion{
                 itemData.getItemVersion(resultItemID)};
             network.clientEndpoint.send(
@@ -182,7 +182,7 @@ void ItemSystem::useItemOnEntity(Uint8 sourceSlotIndex,
         }
 
         // Note: We assume the item exists since it's present in an inventory.
-        const Item* item{itemData.getItem(sourceItemID)};
+        const Item* item{itemData.findItem(sourceItemID)};
 
         // If the entity has a non-empty handler, run it.
         if (const ItemHandler* itemHandler{
@@ -207,7 +207,7 @@ void ItemSystem::handleInitRequest(const ItemInitRequest& itemInitRequest)
         errorType = ItemError::StringIDMissing;
     }
     // Check that the string ID isn't taken by another item.
-    else if (itemData.getItem(itemInitRequest.stringID)) {
+    else if (itemData.findItem(itemInitRequest.stringID)) {
         errorType = ItemError::StringIDInUse;
     }
     // Check that the project says the request is valid.
@@ -254,7 +254,7 @@ void ItemSystem::handleChangeRequest(const ItemChangeRequest& itemChangeRequest)
 {
     // Check that the numeric ID exists.
     ItemError::Type errorType{ItemError::NotSet};
-    if (!(itemData.getItem(itemChangeRequest.itemID))) {
+    if (!(itemData.findItem(itemChangeRequest.itemID))) {
         errorType = ItemError::NumericIDNotFound;
     }
     // Check that a string ID was provided.
@@ -262,7 +262,7 @@ void ItemSystem::handleChangeRequest(const ItemChangeRequest& itemChangeRequest)
         errorType = ItemError::StringIDMissing;
     }
     // Check that the string ID isn't taken by another item.
-    else if (const Item* item{itemData.getItem(itemChangeRequest.stringID)};
+    else if (const Item* item{itemData.findItem(itemChangeRequest.stringID)};
              item && (item->numericID != itemChangeRequest.itemID)) {
         errorType = ItemError::StringIDInUse;
     }
@@ -316,7 +316,7 @@ void ItemSystem::handleDataRequest(const ItemDataRequest& itemDataRequest)
     bool itemWasFound{false};
     std::visit(
         [&](auto& itemID) {
-            if (const Item* item{itemData.getItem(itemID)}) {
+            if (const Item* item{itemData.findItem(itemID)}) {
                 itemWasFound = true;
                 network.clientEndpoint.send(
                     itemDataRequest.clientHandle,

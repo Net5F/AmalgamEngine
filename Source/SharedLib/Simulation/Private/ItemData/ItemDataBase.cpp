@@ -49,7 +49,7 @@ const Item* ItemDataBase::loadItem(const Item& referenceItem,
     return &item;
 }
 
-const Item* ItemDataBase::getItem(std::string_view stringID) const
+const Item* ItemDataBase::findItem(std::string_view stringID) const
 {
     // Attempt to find the string ID.
     auto it{itemStringMap.find(stringID)};
@@ -60,7 +60,7 @@ const Item* ItemDataBase::getItem(std::string_view stringID) const
     return it->second;
 }
 
-const Item* ItemDataBase::getItem(ItemID numericID) const
+const Item* ItemDataBase::findItem(ItemID numericID) const
 {
     // Attempt to find the given numeric ID.
     auto it{itemMap.find(numericID)};

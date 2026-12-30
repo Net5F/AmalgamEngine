@@ -28,7 +28,7 @@ public:
      *         returns the requested castable.
      * Note: This returns nullptr for the null castable.
      */
-    const Castable* getCastable(CastableID castableID) const;
+    const Castable* findCastable(CastableID castableID) const;
 
 private:
     /**

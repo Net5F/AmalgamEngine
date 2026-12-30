@@ -136,7 +136,7 @@ void CastSystem::handleCastStarted(const CastStarted& castStarted)
     registry.remove<ClientCastState>(castStarted.casterEntity);
 
     // Start the cast.
-    const Castable* castable{castableData.getCastable(castStarted.castableID)};
+    const Castable* castable{castableData.findCastable(castStarted.castableID)};
     CastInfo castInfo{castable, castStarted.casterEntity, nullptr,
                       castStarted.targetEntity, castStarted.targetPosition};
     registry.emplace<ClientCastState>(castStarted.casterEntity, castInfo,

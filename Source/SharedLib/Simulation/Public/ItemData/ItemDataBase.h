@@ -23,7 +23,7 @@ namespace AM
  *
  * Note: Once created, items can't be deleted. You can, however, repurpose an
  *       ID by updating that item's definition.
- * Note: There is no "null item". Getting NULL_ITEM_ID returns nullptr, the same
+ * Note: There is no "null item". Finding NULL_ITEM_ID returns nullptr, the same
  *       as any other ID that doesn't exist.
  */
 class ItemDataBase
@@ -56,14 +56,14 @@ public:
      *         returns the requested item.
      * Note: This returns nullptr for the null item.
      */
-    const Item* getItem(std::string_view stringID) const;
+    const Item* findItem(std::string_view stringID) const;
 
     /**
      * @return If no item with the given ID exists, returns nullptr. Else,
      *         returns the requested item.
      * Note: This returns nullptr for the null item.
      */
-    const Item* getItem(ItemID numericID) const;
+    const Item* findItem(ItemID numericID) const;
 
     /**
      * Returns an item's version number.
