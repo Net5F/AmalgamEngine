@@ -1132,19 +1132,20 @@ void TileMapBase::loadChunkInternal(const T& chunkSnapshot,
                 chunkSnapshot.tileLayers[currentTileLayerStartIndex + i]};
             const auto& paletteEntry{chunkSnapshot.palette[paletteIndex]};
 
+            // Check that the layer's type and graphic value are valid.
+            if (!TileLayer::isGraphicValueValid(paletteEntry.layerType,
+                                                paletteEntry.graphicValue)) {
+                LOG_FATAL("Invalid graphic value in loaded tile layer. Type: "
+                          "{}, Value: {}",
+                          static_cast<Uint8>(paletteEntry.layerType),
+                          paletteEntry.graphicValue);
+            }
+
             // Get this layer's graphic set and (if Floor/Object) tile offset.
             const GraphicSet* graphicSet{nullptr};
             TileOffset tileOffset{};
             switch (paletteEntry.layerType) {
                 case TileLayer::Type::Terrain: {
-                    // Note: We need to check this since we aren't using
-                    //       addTerrain().
-                    if (!Terrain::isValid(paletteEntry.graphicValue)) {
-                        LOG_FATAL("Invalid terrain value in loaded tile "
-                                  "layer: {}",
-                                  paletteEntry.graphicValue);
-                    }
-
                     graphicSet = &(graphicData.getTerrainGraphicSet(
                         paletteEntry.graphicSetID));
                     rebuildCollision = true;

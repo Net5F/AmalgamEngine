@@ -61,8 +61,8 @@ private:
         const TileExtentClearLayers& clearExtentLayersRequest);
 
     /**
-     * Returns true if the given graphic value is valid for the given layer
-     * type.
+     * Returns true if clients are allowed to request the given graphic value
+     * for the given layer type.
      *
      * Clients can send us any value, and the tile map assumes that it's given
      * valid ones (it uses them as array indices, and aborts if a wall type is

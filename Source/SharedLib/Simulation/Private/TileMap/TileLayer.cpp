@@ -35,4 +35,26 @@ GraphicRef TileLayer::getGraphic(Type type, const GraphicSet& graphicSet,
     }
 }
 
+bool TileLayer::isGraphicValueValid(Type type, Uint8 graphicValue)
+{
+    switch (type) {
+        case Type::Terrain: {
+            return Terrain::isValid(graphicValue);
+        }
+        case Type::Floor: {
+            return graphicValue < FloorGraphicSet::VARIATION_COUNT;
+        }
+        case Type::Wall: {
+            return graphicValue < Wall::Type::Count;
+        }
+        case Type::Object: {
+            return graphicValue < ObjectGraphicSet::VARIATION_COUNT;
+        }
+        default: {
+            // Invalid layer type.
+            return false;
+        }
+    }
+}
+
 } // End namespace AM

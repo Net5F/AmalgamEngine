@@ -10,7 +10,6 @@
 #include "TileLayer.h"
 #include "Terrain.h"
 #include "Wall.h"
-#include "GraphicSets.h"
 #include "AMAssert.h"
 #include "tracy/Tracy.hpp"
 #include <variant>
@@ -251,27 +250,14 @@ void TileUpdateSystem::clearExtentLayers(
 bool TileUpdateSystem::isGraphicValueValid(TileLayer::Type layerType,
                                            Uint8 graphicValue) const
 {
-    switch (layerType) {
-        case TileLayer::Type::Terrain: {
-            return Terrain::isValid(graphicValue);
-        }
-        case TileLayer::Type::Floor: {
-            return graphicValue < FloorGraphicSet::VARIATION_COUNT;
-        }
-        case TileLayer::Type::Wall: {
-            // Note: The gap fill types can't be requested. The tile map adds
-            //       and removes them automatically.
-            return (graphicValue == Wall::Type::North)
-                   || (graphicValue == Wall::Type::West);
-        }
-        case TileLayer::Type::Object: {
-            return graphicValue < ObjectGraphicSet::VARIATION_COUNT;
-        }
-        default: {
-            // Invalid layer type.
-            return false;
-        }
+    // Note: Gap fill walls are valid in the map, but they can't be requested.
+    //       The tile map adds and removes them automatically.
+    if (layerType == TileLayer::Type::Wall) {
+        return (graphicValue == Wall::Type::North)
+               || (graphicValue == Wall::Type::West);
     }
+
+    return TileLayer::isGraphicValueValid(layerType, graphicValue);
 }
 
 } // End namespace WorldServer

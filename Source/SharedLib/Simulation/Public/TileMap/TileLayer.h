@@ -57,6 +57,16 @@ struct TileLayer {
     GraphicRef getGraphic() const;
     static GraphicRef getGraphic(Type type, const GraphicSet& graphicSet,
                                  Uint8 graphicValue);
+
+    /**
+     * Returns true if the given graphic value is valid for the given layer
+     * type.
+     *
+     * Use this to check values from outside sources (e.g. client requests or
+     * saved maps) before adding them to a tile. getGraphic() uses them as
+     * array indices, without checking validity.
+     */
+    static bool isGraphicValueValid(Type type, Uint8 graphicValue);
 };
 
 } // End namespace AM
