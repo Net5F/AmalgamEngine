@@ -228,8 +228,11 @@ public:
      *
      * @param stringID The string ID of the value to add or overwrite.
      * @param newValue The new value to use.
+     * @return True if the value was successfully set, else false (string ID is
+     *         too long, or value with the given ID doesn't exist and value
+     *         limit is reached).
      */
-    void storeGlobalValue(std::string_view stringID, Uint32 newValue);
+    bool storeGlobalValue(std::string_view stringID, Uint32 newValue);
 
     /**
      * Gets a stored value.

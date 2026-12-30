@@ -20,6 +20,7 @@
 #include "StoredValues.h"
 #include "StableID.h"
 #include "SystemMessage.h"
+#include "DialogueResponse.h"
 #include "StringHelpers.h"
 #include "ItemProperty.h"
 #include "sol/sol.hpp"
@@ -363,6 +364,9 @@ void EngineLuaBindings::addTalkInteraction()
 
 void EngineLuaBindings::setItemHandler(std::string_view handlerScript)
 {
+    checkMax("Failed to set item handler: Script length", handlerScript.size(),
+             EntityItemHandlerScript::MAX_LENGTH);
+
     // Set the handler.
     entt::entity entity{entityInitLua.selfEntity};
     ItemHandler& itemHandler{
@@ -374,15 +378,19 @@ void EngineLuaBindings::topic(std::string_view topicName,
                               std::string_view topicScript,
                               std::string_view choiceScript)
 {
+    // Note: We check these before adding the Dialogue component, since it
+    //       should always have at least 1 topic.
+    checkMax("Failed to add topic: Name length", topicName.size(),
+             Dialogue::MAX_TOPIC_NAME_LENGTH);
+    std::string errorPrefix{"Failed to add topic \"" + std::string{topicName}
+                            + "\": "};
+    checkMax(errorPrefix + "Topic script length", topicScript.size(),
+             Dialogue::MAX_TOPIC_SCRIPT_LENGTH);
+
     entt::entity entity{entityInitLua.selfEntity};
     Dialogue& dialogue{world.registry.get_or_emplace<Dialogue>(entity)};
-    if ((dialogue.topics.size() - 1) == SDL_MAX_UINT8) {
-        workString.clear();
-        workString.append("Failed to add topic \"");
-        workString.append(topicName);
-        workString.append("\": Topic limit reached (256)");
-        throw std::runtime_error{workString};
-    }
+    checkMax(errorPrefix + "Topic count", dialogue.topics.size() + 1,
+             Dialogue::MAX_TOPICS);
 
     // Add the new topic to the vector and the map.
     Dialogue::Topic& topic{dialogue.topics.emplace_back(
@@ -422,6 +430,9 @@ void EngineLuaBindings::setStableID(std::string_view stableID)
 
 void EngineLuaBindings::setDescription(std::string_view description)
 {
+    checkMax("Failed to set description: Length", description.size(),
+             Item::MAX_DESCRIPTION_LENGTH);
+
     // All items support the Examine interaction already, so we only need to
     // add the ItemDescription property.
     Item* item{itemInitLua.selfItem};
@@ -439,11 +450,16 @@ void EngineLuaBindings::addCombination(std::string_view otherItemID,
                                        std::string_view resultItemID,
                                        std::string_view description)
 {
+    Item* item{itemInitLua.selfItem};
+    checkMax("Failed to add item combination: Description length",
+             description.size(), ItemCombination::MAX_DESCRIPTION_LENGTH);
+    checkMax("Failed to add item combination: Combination count",
+             item->itemCombinations.size() + 1, Item::MAX_COMBINATIONS);
+
     // Try to add the given combination.
     const Item* otherItem{itemData.findItem(otherItemID)};
     const Item* resultItem{itemData.findItem(resultItemID)};
     if (otherItem && resultItem) {
-        Item* item{itemInitLua.selfItem};
         item->itemCombinations.emplace_back(otherItem->numericID,
                                             resultItem->numericID,
                                             std::string{description});
@@ -468,11 +484,23 @@ void EngineLuaBindings::addCombination(std::string_view otherItemID,
 
 void EngineLuaBindings::say(std::string_view text)
 {
+    checkMax("Failed to say text: Length", text.size(),
+             MAX_DIALOGUE_LINE_TEXT_LENGTH);
+    checkMax("Failed to say text: Dialogue event count",
+             dialogueLua.dialogueEvents->size() + 1,
+             DialogueResponse::MAX_DIALOGUE_EVENTS);
+
     dialogueLua.dialogueEvents->emplace_back(SayEvent{std::string{text}});
 }
 
 void EngineLuaBindings::narrate(std::string_view text)
 {
+    checkMax("Failed to narrate text: Length", text.size(),
+             MAX_DIALOGUE_LINE_TEXT_LENGTH);
+    checkMax("Failed to narrate text: Dialogue event count",
+             dialogueLua.dialogueEvents->size() + 1,
+             DialogueResponse::MAX_DIALOGUE_EVENTS);
+
     dialogueLua.dialogueEvents->emplace_back(NarrateEvent{std::string{text}});
 }
 
@@ -486,14 +514,23 @@ void EngineLuaBindings::setNextTopic(std::string_view topicName)
 void EngineLuaBindings::choice(std::string_view displayText,
                                std::string_view actionScript)
 {
-    currentDialogueTopic->choices.emplace_back("", std::string{displayText},
-                                               std::string{actionScript});
+    choiceIf("", displayText, actionScript);
 }
 
 void EngineLuaBindings::choiceIf(std::string_view conditionScript,
                                  std::string_view displayText,
                                  std::string_view actionScript)
 {
+    checkMax("Failed to add choice: Condition script length",
+             conditionScript.size(),
+             Dialogue::MAX_CHOICE_CONDITION_SCRIPT_LENGTH);
+    checkMax("Failed to add choice: Display text length", displayText.size(),
+             Dialogue::MAX_CHOICE_DISPLAY_TEXT_LENGTH);
+    checkMax("Failed to add choice: Action script length", actionScript.size(),
+             Dialogue::MAX_CHOICE_ACTION_SCRIPT_LENGTH);
+    checkMax("Failed to add choice: Choice count",
+             currentDialogueTopic->choices.size() + 1, Dialogue::MAX_CHOICES);
+
     currentDialogueTopic->choices.emplace_back(std::string{conditionScript},
                                                std::string{displayText},
                                                std::string{actionScript});
@@ -592,6 +629,7 @@ void EngineLuaBindings::storeUint(StoreTarget target, std::string_view stringID,
                                   Uint32 newValue)
 {
     // If we were given an entity, use its store.
+    bool valueWasStored{false};
     if (std::holds_alternative<entt::entity>(target)) {
         entt::entity entity{std::get<entt::entity>(target)};
         if (!(world.registry.valid(entity))) {
@@ -606,18 +644,20 @@ void EngineLuaBindings::storeUint(StoreTarget target, std::string_view stringID,
         // Try to store the value.
         StoredValues& storedValues{
             world.registry.get_or_emplace<StoredValues>(entity)};
-        if (!(storedValues.storeValue(workStringID, newValue))) {
-            workString.clear();
-            workString.append("Failed to store value \"");
-            workString.append(stringID);
-            workString.append(
-                "\": string ID is too long or value limit is reached");
-            throw std::runtime_error{workString};
-        }
+        valueWasStored = storedValues.storeValue(workStringID, newValue);
     }
     else {
         // We were given GLOBAL, use the global store.
-        world.storeGlobalValue(stringID, newValue);
+        valueWasStored = world.storeGlobalValue(stringID, newValue);
+    }
+
+    if (!valueWasStored) {
+        workString.clear();
+        workString.append("Failed to store value \"");
+        workString.append(stringID);
+        workString.append(
+            "\": string ID is too long or value limit is reached");
+        throw std::runtime_error{workString};
     }
 }
 
@@ -797,6 +837,16 @@ void EngineLuaBindings::sendSystemMessage(std::string_view message,
                                           ConnectionHandle clientHandle)
 {
     network.clientEndpoint.send(clientHandle, SystemMessage{message});
+}
+
+void EngineLuaBindings::checkMax(std::string_view valueName, std::size_t value,
+                                 std::size_t max) const
+{
+    if (value > max) {
+        throw std::runtime_error{std::string{valueName} + " ("
+                                 + std::to_string(value) + ") is over the max ("
+                                 + std::to_string(max) + ")."};
+    }
 }
 
 } // namespace WorldServer

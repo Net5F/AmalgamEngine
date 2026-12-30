@@ -333,7 +333,7 @@ std::string World::runItemInitScript(Item& item, std::string_view initScript)
     return returnString;
 }
 
-void World::storeGlobalValue(std::string_view stringID, Uint32 newValue)
+bool World::storeGlobalValue(std::string_view stringID, Uint32 newValue)
 {
     // Derive string ID in case the user accidentally passed a display name.
     StringHelpers::deriveStringID(stringID, workStringID);
@@ -347,10 +347,24 @@ void World::storeGlobalValue(std::string_view stringID, Uint32 newValue)
             globalStoredValueMap.erase(valueIt);
         }
 
-        return;
+        return true;
     }
 
-    globalStoredValueMap[workStringID] = newValue;
+    // If the value already exists, overwrite it.
+    auto valueIt{globalStoredValueMap.find(workStringID)};
+    if (valueIt != globalStoredValueMap.end()) {
+        valueIt->second = newValue;
+        return true;
+    }
+
+    // Value doesn't exist. Check that we can add it.
+    if ((workStringID.size() > MAX_GLOBAL_STORED_VALUE_STRING_ID_LENGTH)
+        || (globalStoredValueMap.size() >= MAX_GLOBAL_STORED_VALUES)) {
+        return false;
+    }
+
+    globalStoredValueMap.emplace(workStringID, newValue);
+    return true;
 }
 
 bool World::setStableID(entt::entity entity, std::string_view stableID)

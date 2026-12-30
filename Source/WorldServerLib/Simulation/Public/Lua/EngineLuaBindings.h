@@ -301,6 +301,22 @@ private:
     void sendSystemMessage(std::string_view message,
                            ConnectionHandle clientHandle);
 
+    //-------------------------------------------------------------------------
+    // Helpers
+    //-------------------------------------------------------------------------
+    /**
+     * Throws an error if value > max.
+     *
+     * Use this to check the size of anything that a script adds to a component,
+     * item, or message. If we exceed the max that they're serialized with,
+     * they'll fail to load or be received.
+     *
+     * @param valueName What the value is, for use in the error message. E.g.
+     *                  "Failed to add topic: Name length".
+     */
+    void checkMax(std::string_view valueName, std::size_t value,
+                  std::size_t max) const;
+
     EntityInitLua& entityInitLua;
     EntityItemHandlerLua& entityItemHandlerLua;
     ItemInitLua& itemInitLua;
